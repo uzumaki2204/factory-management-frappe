@@ -24,7 +24,6 @@ doctype_js = {
 }
 doctype_list_js = {
     "Trim": "public/js/trim_list.js",
-    "Factory Device": "public/js/factory_device_list.js",
 }
 scheduler_events = {
     "cron": {"* * * * *": ["factory_management.spl_po.schedule.tick"]},
@@ -58,6 +57,7 @@ doc_events = {
 
 app_include_js = [
     "factory_device.bundle.js",
+    "factory_device_list.js",
     "/assets/factory_management/js/dock_url_fix_v1.js",
     "/assets/factory_management/js/desktop_shortcuts.js",
     "/assets/factory_management/js/spl_import_settings.js",
