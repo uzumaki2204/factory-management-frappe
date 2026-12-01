@@ -24,6 +24,7 @@ doctype_js = {
 }
 doctype_list_js = {
     "Trim": "public/js/trim_list.js",
+    "Factory Device": "public/js/factory_device_list.js",
 }
 scheduler_events = {
     "cron": {"* * * * *": ["factory_management.spl_po.schedule.tick"]},

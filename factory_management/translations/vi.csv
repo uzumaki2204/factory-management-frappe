@@ -87,6 +87,10 @@ The registered device was not found.,Không tìm thấy thiết bị đã đăng
 "The device must be approved, active and assigned to a company.","Thiết bị phải được duyệt, kích hoạt và gán công ty."
 The device token is invalid or has been revoked.,Token thiết bị không hợp lệ hoặc đã bị thu hồi.
 Device ID must be a valid UUID.,Device ID phải là UUID hợp lệ.
+Device ID,ID thiết bị
+Device QR Code,Mã QR thiết bị
+Show QR code for device ID {0},Hiển thị mã QR cho ID thiết bị {0}
+Could not generate QR code.,Không thể tạo mã QR.
 The request data is invalid.,Dữ liệu gửi lên không hợp lệ.
 "Select an active line, product, color, size and market.","Vui lòng chọn đầy đủ chuyền, mã hàng, màu, cỡ và thị trường đang hoạt động."
 The line does not belong to the device company.,Chuyền không thuộc công ty của thiết bị.

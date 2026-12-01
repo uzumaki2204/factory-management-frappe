@@ -87,6 +87,10 @@ The registered device was not found.,The registered device was not found.
 "The device must be approved, active and assigned to a company.","The device must be approved, active and assigned to a company."
 The device token is invalid or has been revoked.,The device token is invalid or has been revoked.
 Device ID must be a valid UUID.,Device ID must be a valid UUID.
+Device ID,Device ID
+Device QR Code,Device QR Code
+Show QR code for device ID {0},Show QR code for device ID {0}
+Could not generate QR code.,Could not generate QR code.
 The request data is invalid.,The request data is invalid.
 "Select an active line, product, color, size and market.","Select an active line, product, color, size and market."
 The line does not belong to the device company.,The line does not belong to the device company.

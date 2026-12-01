@@ -31,6 +31,7 @@ factory_management = [
     "public/*.json",
     "public/js/*.js",
     "public/js/*.json",
+    "public/js/*.txt",
     "public/css/*.css",
     "public/images/*",
     "public/vendor/swagger-ui/*",
