@@ -7,9 +7,15 @@
     const epochKey = PREFIX + 'data-epoch';
     let epochGeneration = localStorage.getItem(epochKey) || '';
     let epochReloading = false;
+    let epochCheckPromise = null;
     async function ensureDataEpoch() {
         if (epochReloading) throw new Error(t('apiFailed'));
         if (!navigator.onLine) return epochGeneration;
+        if (epochCheckPromise) return epochCheckPromise;
+        epochCheckPromise = checkDataEpoch().finally(() => { epochCheckPromise = null; });
+        return epochCheckPromise;
+    }
+    async function checkDataEpoch() {
         const response = await fetch('/api/method/factory_management.api.data_epoch',
             { credentials: 'same-origin', cache: 'no-store' });
         if (!response.ok) throw new Error(t('apiFailed'));
