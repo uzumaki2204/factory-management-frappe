@@ -1,5 +1,5 @@
 ((global) => {
-  const VERSION = '20261128g';
+  const VERSION = '20261203a';
   const SEARCH_THRESHOLD = 5;
 
   const FIELD_SPECS = [
@@ -177,6 +177,41 @@
 
     let options = [];
     const selected = new Set();
+    let remoteLoader = null;
+    let nextAfter = null;
+    let remoteRequest = 0;
+    let remoteTimer = null;
+    const selectedLabels = new Map();
+    const moreButton = doc.createElement('button');
+    moreButton.type = 'button';
+    moreButton.textContent = t('Load more');
+    moreButton.hidden = true;
+    footer.append(moreButton);
+    moreButton.addEventListener('click', () => loadRemote(false));
+
+    async function loadRemote(reset = true) {
+      if (!remoteLoader) return;
+      const request = ++remoteRequest;
+      if (reset) nextAfter = null;
+      moreButton.disabled = true;
+      try {
+        const payload = await remoteLoader(search.value.trim(), reset ? null : nextAfter);
+        if (request !== remoteRequest) return;
+        options = reset ? payload.options : [...options, ...payload.options];
+        nextAfter = payload.next_after;
+        moreButton.hidden = !nextAfter;
+        updateTrigger();
+        renderOptions();
+      } catch {
+        if (request !== remoteRequest) return;
+        optionList.replaceChildren();
+        const error = doc.createElement('div');
+        error.textContent = t('Unable to load UQQC report filters.');
+        optionList.append(error);
+      } finally {
+        if (request === remoteRequest) moreButton.disabled = false;
+      }
+    }
 
     function closeMenu() {
       menu.hidden = true;
@@ -193,6 +228,7 @@
       // Close other open dropdowns before positioning this one.
       doc.dispatchEvent(new global.CustomEvent('uqqc-filter-open', { detail: { owner: wrapper } }));
       menu.hidden = false;
+      if (remoteLoader) loadRemote();
       wrapper.classList.add('is-open');
       trigger.setAttribute('aria-expanded', 'true');
 
@@ -213,7 +249,12 @@
       else closeMenu();
     });
 
-    search.addEventListener('input', renderOptions);
+    search.addEventListener('input', () => {
+      if (!remoteLoader) return renderOptions();
+      ++remoteRequest;
+      global.clearTimeout(remoteTimer);
+      remoteTimer = global.setTimeout(() => loadRemote(), 250);
+    });
 
     clearButton.addEventListener('click', () => {
       if (!selected.size) return;
@@ -237,7 +278,12 @@
     });
 
     function updateTrigger() {
-      const chosen = options.filter((item) => selected.has(item.value));
+      for (const item of options) selectedLabels.set(item.value, item.label);
+      const visibleValues = new Set(options.map((item) => item.value));
+      for (const value of selectedLabels.keys()) {
+        if (!selected.has(value) && !visibleValues.has(value)) selectedLabels.delete(value);
+      }
+      const chosen = Array.from(selected).map((value) => ({ value, label: selectedLabels.get(value) || value }));
       clearButton.disabled = chosen.length === 0;
       if (chosen.length === 0) {
         triggerText.textContent = t('All');
@@ -256,13 +302,13 @@
     }
 
     function renderOptions() {
-      const showSearch = options.length > SEARCH_THRESHOLD;
+      const showSearch = Boolean(remoteLoader) || options.length > SEARCH_THRESHOLD;
       search.hidden = !showSearch;
       if (!showSearch && search.value) search.value = '';
 
       const query = search.value.trim().toLocaleLowerCase();
       optionList.replaceChildren();
-      const visible = query
+      const visible = query && !remoteLoader
         ? options.filter((item) => item.label.toLocaleLowerCase().includes(query))
         : options;
 
@@ -302,6 +348,20 @@
     return {
       wrapper,
       getValues: () => Array.from(selected),
+      setRemoteLoader(loader) {
+        remoteLoader = loader;
+        renderOptions();
+      },
+      reloadOptions() {
+        ++remoteRequest;
+        if (!menu.hidden) return loadRemote();
+      },
+      setValues(values) {
+        selected.clear();
+        for (const value of values) selected.add(value);
+        updateTrigger();
+        renderOptions();
+      },
       setOptions(nextOptions) {
         const unchanged = options.length === nextOptions.length && options.every((item, idx) => (
           item.value === nextOptions[idx].value && item.label === nextOptions[idx].label

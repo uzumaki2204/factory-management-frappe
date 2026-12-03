@@ -1,5 +1,5 @@
 frappe.pages['uqqc-report'].on_page_load = function (wrapper) {
-  const version = '20261128g';
+  const version = '20261203a';
   loadFilterScript(version)
     .then(() => initializeUqqcReport(wrapper, version))
     .catch((error) => {
@@ -71,10 +71,11 @@ async function initializeUqqcReport(wrapper, version) {
     active: 'summary',
     ready: false,
     request: 0,
-    lastLoadedDateKey: '',
-    filterRows: { summary: null, device: null },
-    filterCache: new Map(),
-    filterLoading: new Map(),
+    sync: 0,
+    priority: null,
+    cursors: [null],
+    page: 0,
+    nextCursor: null,
   };
   let dateRefreshTimer = null;
   let filterRunTimer = null;
@@ -89,7 +90,12 @@ async function initializeUqqcReport(wrapper, version) {
   filterRow.className = 'uqqc-report__filter-row';
 
   const onFilterChange = (fieldname) => () => {
-    updateFilterOptions(fieldname);
+    state.priority = fieldname;
+    ++state.request;
+    ++state.sync;
+    previousButton.disabled = true;
+    nextButton.disabled = true;
+    for (const spec of UQQCReportFilters.fieldsForTab(state.active)) controls[spec.fieldname].reloadOptions();
     scheduleFilterRun();
   };
   const controls = {
@@ -103,6 +109,18 @@ async function initializeUqqcReport(wrapper, version) {
     color: UQQCReportFilters.makeMultiControl('Color', 'color', onFilterChange('color')),
     size: UQQCReportFilters.makeMultiControl('Size', 'size', onFilterChange('size')),
   };
+
+  for (const spec of UQQCReportFilters.FIELD_SPECS) {
+    controls[spec.fieldname].setRemoteLoader(async (search, after) => {
+      const { fromDate, toDate } = getDateRange();
+      const response = await frappe.call({
+        method: 'factory_management.uqqc.report_filters.get_filter_options', type: 'POST',
+        args: { report_type: state.active, from_date: fromDate, to_date: toDate,
+          field: spec.fieldname, filters: JSON.stringify(getFilterValues()), search, after },
+      });
+      return response.message;
+    });
+  }
 
   for (const key of ['from_date', 'to_date', 'qc', 'company', 'product']) {
     filterRow.append(controls[key].wrapper);
@@ -154,10 +172,83 @@ async function initializeUqqcReport(wrapper, version) {
   root.append(resultsPanel);
   page.body.append(root);
 
+  const pagination = document.createElement('div');
+  pagination.className = 'uqqc-report__pagination';
+  const previousButton = makeAction('Previous', () => {
+    if (state.page === 0) return;
+    state.page -= 1;
+    runReport(state.cursors[state.page]);
+  });
+  const nextButton = makeAction('Next', () => {
+    if (!state.nextCursor) return;
+    state.cursors[++state.page] = state.nextCursor;
+    runReport(state.nextCursor);
+  });
+  const exportButton = makeAction('Export CSV', exportReport);
+  const exportStatus = document.createElement('span');
+  exportStatus.setAttribute('role', 'status');
+  pagination.append(previousButton, nextButton, exportButton, exportStatus);
+  resultsPanel.append(pagination);
+
+  function makeAction(label, action) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'btn btn-default btn-sm';
+    button.textContent = __(label);
+    button.addEventListener('click', action);
+    return button;
+  }
+
+  async function exportReport() {
+    const { fromDate, toDate, valid } = getDateRange();
+    if (!valid) return;
+    exportButton.disabled = true;
+    exportStatus.textContent = __('Preparing CSV…');
+    try {
+      const started = await frappe.call({
+        method: 'factory_management.uqqc.report_export.start_export', type: 'POST',
+        args: { from_date: fromDate, to_date: toDate, report_type: state.active,
+          filters: JSON.stringify(getFilterValues()) },
+      });
+      const name = started.message.name;
+      // Stop polling after leaving the page. The background job still finishes.
+      while (document.body.contains(root) && frappe.get_route().includes('uqqc-report')) {
+        await new Promise((resolve) => window.setTimeout(resolve, 2000));
+        const response = await frappe.call({
+          method: 'factory_management.uqqc.report_export.get_export', type: 'GET', args: { name },
+        });
+        const job = response.message;
+        if (job.status === 'Complete') {
+          const link = document.createElement('a');
+          link.href = job.file_url;
+          link.download = '';
+          link.textContent = __('Download CSV');
+          exportStatus.replaceChildren(link);
+          return;
+        }
+        if (job.status === 'Failed') throw new Error(job.error);
+      }
+    } catch (error) {
+      exportStatus.textContent = errorMessageFrom(error);
+    } finally {
+      exportButton.disabled = false;
+    }
+  }
+
+  function errorMessageFrom(error) {
+    try {
+      const messages = JSON.parse(error.responseJSON._server_messages);
+      return JSON.parse(messages[0]).message;
+    } catch {
+      return error.message || __('Unable to load the UQQC report.');
+    }
+  }
+
   summaryTab.addEventListener('click', () => selectTab('summary'));
   deviceTab.addEventListener('click', () => selectTab('device'));
   await Promise.all([controls.from_date.ready, controls.to_date.ready]);
   state.ready = true;
+  page.set_primary_action(__('Refresh'), () => syncTabData(state.active));
   selectTab('summary');
 
   function getDateRange() {
@@ -172,91 +263,27 @@ async function initializeUqqcReport(wrapper, version) {
     return { fromDate, toDate, valid: true, key: `${fromDate}|${toDate}`, errorMessage: '' };
   }
 
-  function hasActiveFilters(tab) {
-    return UQQCReportFilters.fieldsForTab(tab).some((spec) => controls[spec.fieldname].getValues().length > 0);
+  function getFilterValues() {
+    return Object.fromEntries(UQQCReportFilters.fieldsForTab(state.active)
+      .map((spec) => [spec.fieldname, controls[spec.fieldname].getValues()])
+      .filter(([, values]) => values.length));
   }
 
   function scheduleDateRefresh() {
     if (!state.ready) return;
+    ++state.request;
+    ++state.sync;
+    previousButton.disabled = true;
+    nextButton.disabled = true;
+    window.clearTimeout(filterRunTimer);
     window.clearTimeout(dateRefreshTimer);
-    dateRefreshTimer = window.setTimeout(() => {
-      const { valid, key } = getDateRange();
-      if (valid && key === state.lastLoadedDateKey) return;
-      window.clearTimeout(filterRunTimer);
-      syncTabData(state.active);
-    }, 250);
+    dateRefreshTimer = window.setTimeout(() => syncTabData(state.active), 250);
   }
 
   function scheduleFilterRun() {
     if (!state.ready) return;
     window.clearTimeout(filterRunTimer);
-    filterRunTimer = window.setTimeout(() => {
-      runReport();
-    }, 300);
-  }
-
-  function updateFilterOptions(changedField) {
-    const rows = state.filterRows[state.active];
-    if (!rows) return;
-    UQQCReportFilters.updateOptions(rows, state.active, controls, changedField);
-  }
-
-  async function ensureFilterOptions(tab, fromDate, toDate) {
-    if (!fromDate || !toDate || fromDate > toDate) {
-      state.filterRows[tab] = [];
-      if (state.active === tab) updateFilterOptions();
-      return;
-    }
-
-    const cacheKey = `${tab}|${fromDate}|${toDate}`;
-    if (state.filterCache.has(cacheKey)) {
-      state.filterRows[tab] = state.filterCache.get(cacheKey);
-      if (state.active === tab) updateFilterOptions();
-      return;
-    }
-
-    // Clear stale options from a previous date range while loading the new range.
-    state.filterRows[tab] = [];
-    if (state.active === tab) updateFilterOptions();
-
-    if (state.filterLoading.has(cacheKey)) {
-      await state.filterLoading.get(cacheKey);
-      if (state.active === tab && getDateRange().key === `${fromDate}|${toDate}` && state.filterCache.has(cacheKey)) {
-        state.filterRows[tab] = state.filterCache.get(cacheKey);
-        updateFilterOptions();
-      }
-      return;
-    }
-
-    // frappe.call() returns a jQuery Deferred which lacks .finally().
-    // Wrapping in Promise.resolve() converts it to a native Promise so .finally() works.
-    const pending = Promise.resolve(frappe.call({
-      method: 'factory_management.uqqc.report_filters.get_filter_options',
-      type: 'GET',
-      args: { report_type: tab, from_date: fromDate, to_date: toDate },
-    })).then((response) => {
-      const payload = response && response.message ? response.message : {};
-      const rows = Array.isArray(payload.rows) ? payload.rows : [];
-      if (state.filterCache.size >= 10) {
-        state.filterCache.delete(state.filterCache.keys().next().value);
-      }
-      state.filterCache.set(cacheKey, rows);
-      if (getDateRange().key === `${fromDate}|${toDate}`) {
-        state.filterRows[tab] = rows;
-      }
-    }).catch((error) => {
-      console.error('Failed to load UQQC filter options', error);
-      if (getDateRange().key === `${fromDate}|${toDate}`) {
-        state.filterRows[tab] = null;
-      }
-    }).finally(() => {
-      state.filterLoading.delete(cacheKey);
-    });
-    state.filterLoading.set(cacheKey, pending);
-    await pending;
-    if (state.active === tab && getDateRange().key === `${fromDate}|${toDate}`) {
-      updateFilterOptions();
-    }
+    filterRunTimer = window.setTimeout(() => syncTabData(state.active), 300);
   }
 
   function makeControl(label, fieldname, fieldtype, options = '', defaultValue = '', onChange = null) {
@@ -394,35 +421,46 @@ async function initializeUqqcReport(wrapper, version) {
   }
 
   async function syncTabData(tab) {
+    const sync = ++state.sync;
+    ++state.request;
+    state.page = 0;
+    state.cursors = [null];
+    state.nextCursor = null;
+    previousButton.disabled = true;
+    nextButton.disabled = true;
     const { fromDate, toDate, valid, errorMessage } = getDateRange();
     if (!valid) {
-      state.lastLoadedDateKey = '';
-      state.filterRows[tab] = [];
-      updateFilterOptions();
       clearResults();
       showStatus(errorMessage, 'error');
       return;
     }
-
-    const dateKey = `${fromDate}|${toDate}`;
-    state.lastLoadedDateKey = dateKey;
-    if (hasActiveFilters(tab)) {
-      // Wait for new date-scoped options to drop stale selections before running report.
-      await ensureFilterOptions(tab, fromDate, toDate);
-      if (state.active === tab && getDateRange().key === dateKey) {
-        await runReport();
+    const filters = getFilterValues();
+    try {
+      if (Object.keys(filters).length) {
+        const response = await frappe.call({
+          method: 'factory_management.uqqc.report_filters.resolve_filters', type: 'POST',
+          args: { from_date: fromDate, to_date: toDate, report_type: tab,
+            filters: JSON.stringify(filters), changed_field: state.priority },
+        });
+        if (sync !== state.sync || tab !== state.active) return;
+        const resolved = response.message.filters;
+        for (const spec of UQQCReportFilters.fieldsForTab(tab)) {
+          controls[spec.fieldname].setValues(resolved[spec.fieldname] || []);
+        }
       }
-      return;
+      state.priority = null;
+      for (const spec of UQQCReportFilters.fieldsForTab(tab)) controls[spec.fieldname].reloadOptions();
+      await runReport();
+    } catch (error) {
+      if (sync !== state.sync) return;
+      clearResults();
+      showStatus(errorMessageFrom(error), 'error');
     }
-
-    await Promise.all([
-      ensureFilterOptions(tab, fromDate, toDate),
-      runReport(),
-    ]);
   }
 
   function selectTab(tab) {
     window.clearTimeout(filterRunTimer);
+    window.clearTimeout(dateRefreshTimer);
     state.active = tab;
     for (const button of tabs.querySelectorAll('[role="tab"]')) {
       const active = button.dataset.tab === tab;
@@ -435,7 +473,7 @@ async function initializeUqqcReport(wrapper, version) {
     syncTabData(tab);
   }
 
-  async function runReport() {
+  async function runReport(cursor = null) {
     window.clearTimeout(filterRunTimer);
     const request = ++state.request;
     const { fromDate, toDate, valid, errorMessage } = getDateRange();
@@ -447,6 +485,8 @@ async function initializeUqqcReport(wrapper, version) {
 
     clearResults();
     showSkeleton();
+    previousButton.disabled = true;
+    nextButton.disabled = true;
     try {
       const activeSpecs = UQQCReportFilters.fieldsForTab(state.active);
       const filterValues = {};
@@ -461,6 +501,7 @@ async function initializeUqqcReport(wrapper, version) {
           from_date: fromDate,
           to_date: toDate,
           report_type: state.active,
+          cursor,
           filters: JSON.stringify(filterValues),
         },
       });
@@ -468,23 +509,26 @@ async function initializeUqqcReport(wrapper, version) {
       const result = response.message || {};
       const columns = result.columns || [];
       const rows = result.result || [];
-      renderMetrics(rows);
-      renderTable(columns, rows);
-      resultsMeta.textContent = __('Rows: {0}', [rows.length]);
+      state.nextCursor = result.next_cursor;
+      previousButton.disabled = state.page === 0;
+      nextButton.disabled = !state.nextCursor;
+      renderMetrics(result.metrics || {});
+      renderTable(columns, rows, result.metrics || {});
+      resultsMeta.textContent = __('Page {0} · Rows: {1}', [state.page + 1, rows.length]);
       showStatus('', '');
-    } catch {
+    } catch (error) {
       if (request !== state.request) return;
       clearResults();
-      showStatus(__('Unable to load the UQQC report.'), 'error');
+      showStatus(errorMessageFrom(error), 'error');
       frappe.show_alert({ message: __('Report request failed.'), indicator: 'red' });
     }
   }
 
   // renderMetrics uses fieldnames from new backend (pass, rework, defect — same in both report types).
-  function renderMetrics(rows) {
-    const passed = rows.reduce((s, r) => s + (Number(r.pass) || 0), 0);
-    const rework = rows.reduce((s, r) => s + (Number(r.rework) || 0), 0);
-    const defect = rows.reduce((s, r) => s + (Number(r.defect) || 0), 0);
+  function renderMetrics(metrics) {
+    const passed = Number(metrics.pass) || 0;
+    const rework = Number(metrics.rework) || 0;
+    const defect = Number(metrics.defect) || 0;
     const inspected = passed + defect;
     const rate = inspected ? (defect * 100) / inspected : 0;
     const rateTone = rate > 5 ? 'danger' : rate > 2 ? 'warning' : 'neutral';
@@ -513,7 +557,7 @@ async function initializeUqqcReport(wrapper, version) {
     }
   }
 
-  function renderTable(columns, rows) {
+  function renderTable(columns, rows, metrics) {
     if (!rows.length) {
       const empty = document.createElement('div');
       empty.className = 'uqqc-report__empty';
@@ -552,13 +596,8 @@ async function initializeUqqcReport(wrapper, version) {
 
     // ── Grand Total Row ──────────────────────────────────────────────────────
     const numericColumns = columns.filter(isNumericColumn);
-    if (numericColumns.length > 0 && rows.length > 1) {
-      const totals = {};
-      for (const col of numericColumns) {
-        totals[col.fieldname] = rows.reduce(
-          (sum, row) => sum + (Number(row[col.fieldname]) || 0), 0
-        );
-      }
+    if (numericColumns.length > 0) {
+      const totals = metrics;
       const tfoot = table.createTFoot();
       const totalRow = tfoot.insertRow();
       totalRow.className = 'uqqc-report__total-row';
@@ -566,7 +605,7 @@ async function initializeUqqcReport(wrapper, version) {
         const col = columns[i];
         const cell = totalRow.insertCell();
         if (i === 0) {
-          cell.textContent = __('Total');
+          cell.textContent = __('Total for all matching rows');
           cell.className = 'uqqc-report__total-label';
         } else if (isNumericColumn(col)) {
           // Skip rate/percent columns — summing % values is meaningless

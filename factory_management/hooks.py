@@ -26,9 +26,11 @@ doctype_list_js = {
     "Trim": "public/js/trim_list.js",
 }
 scheduler_events = {
-    "cron": {"* * * * *": ["factory_management.spl_po.schedule.tick"]},
+    "cron": {"* * * * *": ["factory_management.spl_po.schedule.tick",
+                                "factory_management.uqqc.report_schema.enqueue_backfill"]},
     "daily": ["factory_management.spl_po.service.cleanup_snapshots",
-              "factory_management.trim.service.cleanup_snapshots"],
+              "factory_management.trim.service.cleanup_snapshots",
+              "factory_management.uqqc.report_export.cleanup"],
 }
 update_website_context = [
     "factory_management.qc_web_page.update_website_context",
@@ -37,6 +39,11 @@ update_website_context = [
 has_permission = {"Web Page": "factory_management.web_page_permissions.has_permission"}
 permission_query_conditions = {"Web Page": "factory_management.web_page_permissions.query_conditions"}
 doc_events = {
+    "UQQC Inspection Event": {
+        "before_save": "factory_management.uqqc.rollup.before_save",
+        "on_update": "factory_management.uqqc.rollup.on_update",
+        "on_trash": "factory_management.uqqc.rollup.on_trash",
+    },
     "SPL Import Settings": {"validate": "factory_management.spl_po.settings.validate"},
     "API Documentation Service": {"validate": "factory_management.api_docs.validate_service"},
     "API Documentation Endpoint": {"validate": "factory_management.api_docs.validate_endpoint"},
@@ -45,9 +52,15 @@ doc_events = {
     "UQQC Defect": {"validate": "factory_management.catalog.validate_uqqc_defect"},
     "UQQC Defect Position": {"validate": "factory_management.catalog.validate_uqqc_position"},
     "Factory Device": {
+        "after_rename": "factory_management.uqqc.rollup.after_rename",
         "before_naming": "factory_management.device_registry.before_naming",
         "autoname": "factory_management.device_registry.autoname",
     },
+    "Production Line": {"after_rename": "factory_management.uqqc.rollup.after_rename"},
+    "Product": {"after_rename": "factory_management.uqqc.rollup.after_rename"},
+    "Market": {"after_rename": "factory_management.uqqc.rollup.after_rename"},
+    "Product Color": {"after_rename": "factory_management.uqqc.rollup.after_rename"},
+    "ProductSize": {"after_rename": "factory_management.uqqc.rollup.after_rename"},
     "Trim": {"before_validate": "factory_management.trim.identity.set_derived_fields"},
     "Factory": {"before_naming": "factory_management.factory_naming.before_naming"},
     "Line Group Assignment": {

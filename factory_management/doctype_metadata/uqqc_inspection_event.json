@@ -1,6 +1,19 @@
 {
   "custom_actions": [],
-  "custom_fields": [],
+  "custom_fields": [
+    {
+      "doctype": "Custom Field",
+      "name": "UQQC Inspection Event-uqqc_report_counted",
+      "dt": "UQQC Inspection Event",
+      "fieldname": "uqqc_report_counted",
+      "label": "Report Counted",
+      "fieldtype": "Check",
+      "default": "0",
+      "hidden": 1,
+      "read_only": 1,
+      "no_copy": 1
+    }
+  ],
   "custom_links": [],
   "doctype": {
     "actions": [],

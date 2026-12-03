@@ -454,3 +454,17 @@ No data in report,Không có dữ liệu trong báo cáo
 Unable to load UQQC report filters.,Không thể tải bộ lọc báo cáo UQQC.
 Invalid UQQC report type.,Loại báo cáo UQQC không hợp lệ.
 Choose valid report dates.,Vui lòng chọn ngày báo cáo hợp lệ.
+Load more,Tải thêm
+Page {0} · Rows: {1},Trang {0} · Số dòng: {1}
+Total for all matching rows,Tổng theo toàn bộ bộ lọc
+Preparing CSV…,Đang chuẩn bị CSV…
+Download CSV,Tải CSV
+Export CSV,Xuất CSV
+UQQC report is preparing historical data. Try again after the backfill finishes.,Báo cáo UQQC đang chuẩn bị dữ liệu lịch sử. Vui lòng thử lại sau khi xử lý xong.
+Invalid report filter.,Bộ lọc báo cáo không hợp lệ.
+Invalid report filters.,Các bộ lọc báo cáo không hợp lệ.
+Invalid report cursor.,Vị trí trang báo cáo không hợp lệ.
+Page size must be between 1 and 500.,Số dòng mỗi trang phải từ 1 đến 500.
+Select at most 100 values per filter.,Chọn tối đa 100 giá trị cho mỗi bộ lọc.
+Report export failed. Try again.,Xuất báo cáo thất bại. Vui lòng thử lại.
+Showing the first 500 rows. Open UQQC Report for more pages and a complete CSV export.,Đang hiển thị 500 dòng đầu. Mở Báo cáo UQQC để xem các trang tiếp theo và xuất CSV đầy đủ.

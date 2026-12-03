@@ -454,3 +454,17 @@ No data in report,No data in report
 Unable to load UQQC report filters.,Unable to load UQQC report filters.
 Invalid UQQC report type.,Invalid UQQC report type.
 Choose valid report dates.,Choose valid report dates.
+Load more,Load more
+Page {0} · Rows: {1},Page {0} · Rows: {1}
+Total for all matching rows,Total for all matching rows
+Preparing CSV…,Preparing CSV…
+Download CSV,Download CSV
+Export CSV,Export CSV
+UQQC report is preparing historical data. Try again after the backfill finishes.,UQQC report is preparing historical data. Try again after the backfill finishes.
+Invalid report filter.,Invalid report filter.
+Invalid report filters.,Invalid report filters.
+Invalid report cursor.,Invalid report cursor.
+Page size must be between 1 and 500.,Page size must be between 1 and 500.
+Select at most 100 values per filter.,Select at most 100 values per filter.
+Report export failed. Try again.,Report export failed. Try again.
+Showing the first 500 rows. Open UQQC Report for more pages and a complete CSV export.,Showing the first 500 rows. Open UQQC Report for more pages and a complete CSV export.

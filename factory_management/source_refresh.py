@@ -341,6 +341,8 @@ def apply(directory):
             frappe.delete_doc("File", name, ignore_permissions=True)
         for doctype in DELETE_ORDER:
             frappe.db.delete(doctype)
+        from factory_management.uqqc.rollup import clear_after_event_reset
+        clear_after_event_reset()
         for table in TABLES[:-1]:
             for row in _rows(root, table):
                 _import_master(table, row)

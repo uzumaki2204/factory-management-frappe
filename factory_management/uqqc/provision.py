@@ -111,9 +111,10 @@ def ensure_schema():
         _field("occurred_at", "Datetime", reqd=1, in_list_view=1),
         _field("synced_at", "Datetime", reqd=1),
     ], module="UQQC")
-    frappe.db.add_index("UQQC Inspection Event", ["device", "occurred_at"], "uqqc_device_occurred")
-    frappe.db.add_index("UQQC Inspection Event", ["occurred_at"], "uqqc_occurred_at")
-    frappe.db.add_index("UQQC Inspection Event", ["occurred_at", "name"], "uqqc_occurred_name")
+    from factory_management.uqqc.report_schema import ensure_index
+    ensure_index("UQQC Inspection Event", ["device", "occurred_at"], "uqqc_device_occurred")
+    ensure_index("UQQC Inspection Event", ["occurred_at"], "uqqc_occurred_at")
+    ensure_index("UQQC Inspection Event", ["occurred_at", "name"], "uqqc_occurred_name")
     _ensure_report_permission()
 
 
@@ -203,6 +204,8 @@ def ensure_scripts():
 
 def ensure():
     ensure_schema()
+    from factory_management.uqqc.report_schema import ensure as ensure_reports
+    ensure_reports()
     ensure_catalog()
     ensure_scripts()
     from factory_management.uqqc.web_page import ensure_page

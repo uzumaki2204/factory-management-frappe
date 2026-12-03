@@ -113,6 +113,35 @@ Lần làm mới lấy master, thiết bị và `QCInspections` từ SQL Server 
 
 Từ bản `0.1.54`, các trường Link trong **UQQC Inspection Event** hiển thị **Defect Position** và **Defect** theo `code`, **Device** theo `device_name`. Metadata `title_field` và `show_title_field_in_link` áp dụng nhãn này cho form, danh sách và ô chọn Link. Patch `set_uqqc_link_titles` cập nhật site đã cài và xóa cache metadata khi migrate; khóa bản ghi và các liên kết dữ liệu được giữ nguyên.
 
+### Báo cáo UQQC với dữ liệu lớn
+
+Từ bản `0.1.95`, trang `/desk/uqqc/uqqc-report` đọc hai bảng nội bộ **UQQC Report Daily** và **UQQC Report Lifetime**. Bảng daily lưu nhóm ngày UTC+7, thiết bị, chuyền, sản phẩm, thị trường, màu và size. Bảng lifetime lưu nhóm thiết bị, chuyền và sản phẩm. Cả hai dùng bộ đếm BIGINT. Metadata dùng Int tương thích Frappe v16; migration giữ cột database ở dạng 64 bit. Tên hiển thị, công ty và QC vẫn được lấy từ master khi đọc. Các cột lũy kế luôn gồm toàn bộ lịch sử; không cắt theo ngày đang chọn.
+
+Sau khi cập nhật mã, chạy migrate và build của app. Migration tạo index và đưa backfill vào queue `long`; cần worker `long` và scheduler đang chạy. Backfill xử lý tối đa 500 event mỗi giao dịch. Marker `uqqc_report_counted` và bộ đếm được ghi cùng giao dịch, nên chạy lại không cộng trùng. Trước khi chuyển trạng thái sang **Ready**, worker đối chiếu từng nhóm và tổng với dữ liệu gốc. Trang báo cáo hiển thị thông báo chuẩn bị dữ liệu cho đến khi bước này hoàn tất; chọn **Refresh** để tải lại.
+
+```bash
+pilot frappe --site SITE migrate
+pilot -b BENCH build --apps factory_management --force
+pilot frappe --site SITE set-config allow_tests true
+pilot frappe --site SITE run-tests --app factory_management --module factory_management.uqqc.test_report_rollups
+pilot frappe --site SITE set-config allow_tests false
+```
+
+Theo dõi bản ghi `UQQC Report State/current` trong database. Khi backfill lỗi, trạng thái là **Failed** và trường `error` giữ traceback. Sau khi xử lý nguyên nhân, System Manager có thể chạy `pilot frappe --site SITE execute factory_management.uqqc.report_schema.retry_backfill`. Khóa theo kết nối MariaDB tự nhả khi worker bị dừng. Scheduler có thể tạo tác vụ tiếp tục vào phút kế tiếp nếu job RQ cũ bị bỏ dở. Scheduler chỉ tiếp tục tác vụ **Building**, tránh lặp lại query đối chiếu khi dữ liệu đang lỗi. Không sửa bộ đếm hoặc marker bằng SQL. Các đường ghi của app qua Document hooks cập nhật bộ đếm ngay khi thêm, sửa hoặc xóa event. Các luồng reset dữ liệu có sẵn cũng xóa bộ đếm trong cùng giao dịch.
+
+Báo cáo tải 100 dòng mỗi trang, hỗ trợ khoảng ngày dài tùy ý. Nút **Previous/Next** dùng cursor; số liệu trên thẻ và dòng tổng tính cho toàn bộ bộ lọc. Lũy kế cuối bảng chỉ cộng một lần cho mỗi nhóm QC/công ty/mã hàng. Dữ liệu trên các trang là dữ liệu hiện tại; chọn Refresh để thấy các nhóm được nhập bổ sung trước cursor. CSV sử dụng một query với snapshot nhất quán và đọc từng dòng qua unbuffered cursor.
+
+Nút **Export CSV** tạo tác vụ queue `long`. File được lưu riêng và chỉ chủ tác vụ có quyền tải. Link tải xuất hiện khi tác vụ hoàn tất. File hoàn tất hoặc lỗi được dọn sau bảy ngày. Hai báo cáo Desk **UQQC Item Summary** và **UQQC Device Details** dùng cùng nguồn tổng hợp; mỗi lần hiển thị tối đa 500 dòng và thông báo mở trang UQQC Report để xem hoặc xuất đầy đủ.
+
+Các API báo cáo yêu cầu quyền hiện có:
+
+- `factory_management.uqqc.report_filters.run_report`: thêm `cursor`, `page_size` mặc định 100, tối đa 500. Phản hồi `{columns, result, next_cursor, metrics}`; client cũ phải chuyển sang đọc từng trang.
+- `factory_management.uqqc.report_filters.get_filter_options`: bắt buộc `from_date/to_date`; nhận `field`, `filters`, `search`, `after`. Phản hồi `{options: [{value, label}], next_after}`, tối đa 100 lựa chọn mỗi trang. Không còn trả mọi tổ hợp chiều trong `rows`.
+- `factory_management.uqqc.report_filters.resolve_filters`: giữ trường vừa sửa rồi loại các lựa chọn không còn tổ hợp phù hợp theo ngày và các lựa chọn đã giữ.
+- `factory_management.uqqc.report_export.start_export` (POST): nhận cùng ngày/loại/bộ lọc, trả `{name, status}`. `get_export` (GET) nhận `name` và trả trạng thái, số dòng, `file_url` hoặc lỗi.
+
+Trước khi triển khai production, chạy kiểm thử tích hợp trên site MariaDB đã migrate với dữ liệu đại diện vài triệu event. Đối chiếu raw/daily/lifetime, kiểm tra đồng bộ đồng thời với backfill, và đo `EXPLAIN`, thời gian trang đầu/trang sâu, bộ lọc và CSV. Request báo cáo không được đọc bảng `tabUQQC Inspection Event`. Query đối chiếu toàn bảng chỉ chạy trong worker backfill. Các kiểm thử SQL cục bộ dùng SQLite để xác nhận phép tính và cursor; chúng không thay cho đo tải MariaDB.
+
 ### Import sự kiện UQQC bằng mã
 
 Data Import của **UQQC Inspection Event** chỉ nhận **Insert New Records**. Provider của app cho phép dùng ID bản ghi hoặc mã hiển thị ở các cột Link: Device theo `device_name`, Line theo `line_code`, Product theo `product_code`, Color theo `color_code`, Size theo `size_code` hoặc `size_label`, Market/Defect/Defect Position theo `code`. ID bản ghi Frappe trong cột **ID** phải để trống. Provider tự tạo `Local Event ID` ổn định khi ô trống, kể cả khi có nhiều dòng giống nhau; nhập nguyên file nếu dựa vào ID tự tạo. Nếu chia file, điền `Local Event ID` cố định và duy nhất trước khi chia. Nhập lại cùng dữ liệu không tạo bản ghi trùng.

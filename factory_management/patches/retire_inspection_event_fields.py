@@ -98,6 +98,8 @@ def execute():
 
     for doctype in RETIRED_FIELDS:
         frappe.db.delete(doctype)
+    from factory_management.uqqc.rollup import clear_after_event_reset
+    clear_after_event_reset()
     rotate()
 
     for doctype, fields in RETIRED_FIELDS.items():

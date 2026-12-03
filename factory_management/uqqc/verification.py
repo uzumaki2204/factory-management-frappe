@@ -35,7 +35,9 @@ def browser_fixture():
 
 def remove_browser_fixture(device_id: str):
     frappe.get_doc(device_registry.DEVICE_TYPE, device_id)
-    frappe.db.delete(api.EVENT_TYPE, {"device": device_id})
+    while names := frappe.get_all(api.EVENT_TYPE, filters={"device": device_id}, pluck="name", limit_page_length=500):
+        for name in names:
+            frappe.delete_doc(api.EVENT_TYPE, name, ignore_permissions=True)
     frappe.delete_doc(device_registry.DEVICE_TYPE, device_id, ignore_permissions=True)
 
 

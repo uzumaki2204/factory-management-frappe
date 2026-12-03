@@ -185,8 +185,9 @@ class TestParseFilters(ReportFiltersTestCase):
     def test_null_input_returns_empty(self):
         self.assertEqual(self._parse(None), {})
 
-    def test_invalid_json_string_returns_empty(self):
-        self.assertEqual(self._parse("{bad json!!}"), {})
+    def test_invalid_json_is_rejected(self):
+        with self.assertRaises(ValidationError):
+            self._parse("{bad json!!}")
 
     def test_duplicate_values_are_deduplicated(self):
         result = self._parse({"qc": ["QC1", "QC1", "QC1"]})
@@ -194,15 +195,6 @@ class TestParseFilters(ReportFiltersTestCase):
 
 
 class TestInClauseAndNormalization(ReportFiltersTestCase):
-    def test_in_clause_single_and_multiple_values(self):
-        params = {}
-        clause = self.mod._in_clause("e.market", "market", ("EU", "US", "JP"), params)
-        self.assertTrue(clause.startswith("e.market IN ("))
-        for i, expected in enumerate(("EU", "US", "JP")):
-            key = f"market_{i}"
-            self.assertIn(f"%({key})s", clause)
-            self.assertEqual(params[key], expected)
-
     def test_normalize_values_variants(self):
         self.assertEqual(self.mod._normalize_values(["a", "b"]), ["a", "b"])
         self.assertEqual(self.mod._normalize_values("hello"), ["hello"])
@@ -238,100 +230,29 @@ class TestFormatRows(ReportFiltersTestCase):
         self.assertEqual(result[0]["occurredOn"], "2026-01-05")
 
 
-class TestGetFilterOptions(ReportFiltersTestCase):
-    def test_returns_all_time_rows_without_doctype_get_list(self):
-        self.frappe.db.sql.return_value = [{"qc": "QC1", "companyId": "ACME"}]
-        result = self.mod.get_filter_options("summary")
-        self.assertEqual(result, {"rows": [{"qc": "QC1", "companyId": "ACME"}]})
-        self.frappe.get_list.assert_not_called()
-        sql = self.frappe.db.sql.call_args[0][0]
-        self.assertIn("SELECT DISTINCT", sql)
-        self.assertNotIn("occurred_at >=", sql)
+class TestPagedEndpoints(ReportFiltersTestCase):
+    def test_page_is_bounded_and_uses_global_metrics(self):
+        with patch.object(self.mod, "require_ready"), patch.object(self.mod, "ReportReader") as reader:
+            reader.return_value.page.return_value = {"result": [], "next_cursor": "next"}
+            reader.return_value.metrics.return_value = {"pass": 300}
+            result = self.mod.run_report("2000-01-01", "2026-12-03", cursor="old", page_size=100)
+        reader.return_value.page.assert_called_once_with("old", 100)
+        self.assertEqual(result["metrics"]["pass"], 300)
+        self.assertEqual(result["next_cursor"], "next")
 
-    def test_date_scoped_filter_options_apply_utc7_boundaries(self):
-        self.frappe.db.sql.return_value = [{"qc": "QC1", "marketId": "13", "colorId": "09", "sizeId": "M"}]
-        result = self.mod.get_filter_options(
-            report_type="device",
-            from_date="2026-11-01",
-            to_date="2026-11-28",
-        )
-        self.assertEqual(result["rows"][0]["marketId"], "13")
-        sql, params = self.frappe.db.sql.call_args[0][:2]
-        self.assertIn("INTERVAL 7 HOUR", sql)
-        self.assertEqual(params, {"from_date": "2026-11-01", "to_date": "2026-11-28"})
+    def test_invalid_page_sizes_do_not_query(self):
+        for size in (0, -1, 501, True):
+            with self.subTest(size=size), self.assertRaises(ValidationError):
+                self.mod.run_report("2026-01-01", "2026-01-01", page_size=size)
 
-    def test_date_scoped_reversed_dates_raise_validation(self):
+    def test_no_filter_query_without_dates(self):
         with self.assertRaises(ValidationError):
-            self.mod.get_filter_options("summary", from_date="2026-11-28", to_date="2026-11-01")
+            self.mod.get_filter_options()
 
-    def test_device_filter_options_join_variant_tables(self):
-        self.frappe.db.sql.return_value = []
-        self.mod.get_filter_options("device")
-        self.frappe.get_list.assert_not_called()
-        sql = self.frappe.db.sql.call_args[0][0]
-        for table in ("`tabFactory Device`", "`tabMarket`", "`tabProduct Color`", "`tabProductSize`"):
-            self.assertIn(table, sql)
-
-    def test_guest_cannot_get_options(self):
+    def test_guest_is_denied_before_query(self):
         mod, _ = _load_report_filters(user="Guest", roles=[])
         with self.assertRaises(PermissionError):
-            mod.get_filter_options("summary")
-
-
-class TestRunReport(ReportFiltersTestCase):
-    def test_summary_returns_summary_columns_and_uses_utc7_boundaries(self):
-        self.frappe.db.sql.return_value = [{
-            "occurredOn": date(2026, 11, 28),
-            "deviceQc": "QC1",
-            "companyName": "ACME",
-            "sampleCode": "P001",
-            "pass": 10,
-            "rework": 1,
-            "defect": 0,
-            "inspected": 10,
-            "defectRate": 0.0,
-            "totalRework": 1,
-            "totalPass": 10,
-            "totalDefect": 0,
-            "totalInspected": 10,
-            "totalDefectRate": 0.0,
-        }]
-        result = self.mod.run_report("2026-11-01", "2026-11-28", "summary", "{}")
-        self.assertEqual(result["columns"], self.mod.SUMMARY_COLUMNS)
-        sql, params = self.frappe.db.sql.call_args[0][:2]
-        self.assertIn("INTERVAL 7 HOUR", sql)
-        self.assertEqual(params["from_date"], "2026-11-01")
-        self.assertEqual(params["to_date"], "2026-11-28")
-
-    def test_device_returns_device_columns(self):
-        self.frappe.db.sql.return_value = []
-        result = self.mod.run_report("2026-11-01", "2026-11-28", "device", "{}")
-        self.assertEqual(result["columns"], self.mod.DEVICE_COLUMNS)
-        sql = self.frappe.db.sql.call_args[0][0]
-        self.assertIn("ORDER BY company.company_name, occurredOn", sql)
-
-    def test_multi_value_filter_applied_via_bound_parameters(self):
-        self.mod.run_report(
-            "2026-11-01",
-            "2026-11-28",
-            "summary",
-            json.dumps({"company": ["ACME", "GLOBAL"], "qc": ["QC1", "QC2"]}),
-        )
-        sql, params = self.frappe.db.sql.call_args[0][:2]
-        self.assertEqual(params["company_0"], "ACME")
-        self.assertEqual(params["company_1"], "GLOBAL")
-        self.assertEqual(params["qc_0"], "QC1")
-        self.assertEqual(params["qc_1"], "QC2")
-        self.assertIn("daily.deviceQc IN (%(qc_0)s, %(qc_1)s)", sql)
-
-    def test_guest_cannot_run_report(self):
-        mod, _ = _load_report_filters(user="Guest", roles=[])
-        with self.assertRaises(PermissionError):
-            mod.run_report("2026-11-01", "2026-11-28")
-
-    def test_reversed_dates_raise_validation(self):
-        with self.assertRaises(ValidationError):
-            self.mod.run_report("2026-11-30", "2026-11-01")
+            mod.run_report("2026-01-01", "2026-01-01")
 
 
 if __name__ == "__main__":

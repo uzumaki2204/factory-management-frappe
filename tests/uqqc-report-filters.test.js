@@ -106,6 +106,8 @@ function loadFilters({ finePointer = true } = {}) {
   }
   const window = {
     document,
+    setTimeout,
+    clearTimeout,
     CustomEvent,
     innerWidth: 1280,
     matchMedia: () => ({ matches: finePointer }),
@@ -196,6 +198,47 @@ test('fieldsForTab splits summary and device controls', () => {
     plain(filters.fieldsForTab('device').map((s) => s.fieldname)),
     ['qc', 'company', 'product', 'device', 'market', 'color', 'size']
   );
+});
+
+test('remote dropdown pages values and preserves selected values absent from a search page', async () => {
+  const { filters } = loadFilters();
+  const control = filters.makeMultiControl('Product', 'product', () => {});
+  const requests = [];
+  control.setRemoteLoader(async (search, after) => {
+    requests.push({ search, after });
+    return after
+      ? { options: [{ value: 'P2', label: 'Second product' }], next_after: null }
+      : { options: [{ value: 'P1', label: 'First product' }], next_after: 'P1' };
+  });
+  control.wrapper.querySelector('.uqqc-rpt-multiselect-trigger').dispatch('click');
+  await new Promise(setImmediate);
+  const checkbox = control.wrapper.querySelectorAll('input').find((element) => element.type === 'checkbox');
+  checkbox.checked = true;
+  checkbox.dispatch('change');
+  const more = control.wrapper.querySelectorAll('button').find((element) => element.textContent === 'Load more');
+  more.dispatch('click');
+  await new Promise(setImmediate);
+  assert.equal(requests[1].after, 'P1');
+  assert.equal(control.wrapper.querySelectorAll('input').filter((element) => element.type === 'checkbox').length, 2);
+  await control.reloadOptions();
+  assert.deepEqual(plain(control.getValues()), ['P1']);
+  assert.equal(control.wrapper.querySelector('.uqqc-rpt-multiselect-value').textContent, 'First product');
+});
+
+test('remote dropdown ignores an earlier response after a filter refresh', async () => {
+  const { filters } = loadFilters();
+  const control = filters.makeMultiControl('Product', 'product', () => {});
+  const pending = [];
+  control.setRemoteLoader(() => new Promise((resolve) => pending.push(resolve)));
+  control.wrapper.querySelector('.uqqc-rpt-multiselect-trigger').dispatch('click');
+  const refresh = control.reloadOptions();
+  pending[1]({ options: [{ value: 'NEW', label: 'New product' }], next_after: null });
+  await refresh;
+  pending[0]({ options: [{ value: 'OLD', label: 'Old product' }], next_after: null });
+  await new Promise(setImmediate);
+  const labels = control.wrapper.querySelectorAll('span').map((element) => element.textContent);
+  assert.equal(labels.includes('New product'), true);
+  assert.equal(labels.includes('Old product'), false);
 });
 
 test('getOptions formats primary/code labels cleanly without duplicating equal strings', () => {
