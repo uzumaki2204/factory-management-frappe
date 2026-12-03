@@ -533,6 +533,10 @@ def ensure_qc_device_index():
     frappe.db.add_index("QC Inspection Event", ["device"], "qc_event_device")
 
 
+def ensure_qc_favorite_device_index():
+    frappe.db.add_index("QC Favorite", ["device"], "qc_favorite_device")
+
+
 def ensure_schema():
     from factory_management.patches.use_product_variant_color import finalize, prepare
 
@@ -546,6 +550,7 @@ def ensure_schema():
     for name, fields in TRANSACTION_TYPES.items():
         ensure_doctype(name, fields, module=MASTER_TYPE_MODULES.get(name, "Quality Control"))
     ensure_qc_device_index()
+    ensure_qc_favorite_device_index()
     for name, fields in DOCUMENTATION_TYPES.items():
         ensure_doctype(name, fields, "API Management", is_child=name == "API Documentation Endpoint Role")
     ensure_report_reader_role()
