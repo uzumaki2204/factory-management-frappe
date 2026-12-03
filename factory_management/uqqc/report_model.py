@@ -71,5 +71,3 @@ DEVICE_COLUMNS = [
     {"fieldname": "rework", "label": "Tái sửa", "fieldtype": "Int", "width": 100},
     {"fieldname": "defect", "label": "Lỗi", "fieldtype": "Int", "width": 90},
 ]
-
-
