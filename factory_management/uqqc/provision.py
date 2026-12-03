@@ -113,6 +113,7 @@ def ensure_schema():
     ], module="UQQC")
     frappe.db.add_index("UQQC Inspection Event", ["device", "occurred_at"], "uqqc_device_occurred")
     frappe.db.add_index("UQQC Inspection Event", ["occurred_at"], "uqqc_occurred_at")
+    frappe.db.add_index("UQQC Inspection Event", ["occurred_at", "name"], "uqqc_occurred_name")
     _ensure_report_permission()
 
 
