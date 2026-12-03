@@ -525,10 +525,10 @@ async function initializeUqqcReport(wrapper, version) {
   }
 
   // renderMetrics uses fieldnames from new backend (pass, rework, defect — same in both report types).
-  function renderMetrics(metrics) {
-    const passed = Number(metrics.pass) || 0;
-    const rework = Number(metrics.rework) || 0;
-    const defect = Number(metrics.defect) || 0;
+  function renderMetrics(totals) {
+    const passed = Number(totals.pass) || 0;
+    const rework = Number(totals.rework) || 0;
+    const defect = Number(totals.defect) || 0;
     const inspected = passed + defect;
     const rate = inspected ? (defect * 100) / inspected : 0;
     const rateTone = rate > 5 ? 'danger' : rate > 2 ? 'warning' : 'neutral';
