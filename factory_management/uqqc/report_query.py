@@ -117,10 +117,11 @@ class ReportReader:
     def options(self, field, search="", after=None):
         value, label = OPTION_FIELDS[field]
         where = self._where(skip=field)
+        company_scope = " AND COALESCE(company.contract_management_only, 0) = 0" if field == "company" else ""
         self.params.update({"search": "%" + search[:100] + "%", "after": after or ""})
         sql = f"SELECT DISTINCT COALESCE({value}, '') AS value, COALESCE({label}, '') AS label " \
             f"{BASE_FROM}{DEVICE_JOINS if self.kind == 'device' else ''} " \
-            f"WHERE {DATE_RANGE_WHERE} AND e.event_count > 0 {where}"
+            f"WHERE {DATE_RANGE_WHERE} AND e.event_count > 0 {company_scope}{where}"
         rows = frappe.db.sql(f"SELECT * FROM ({sql}) options WHERE value <> '' AND value > %(after)s "
                              "AND label LIKE %(search)s ORDER BY value LIMIT 101", self.params, as_dict=True)
         return {"options": rows[:100], "next_after": rows[99]["value"] if len(rows) > 100 else None}

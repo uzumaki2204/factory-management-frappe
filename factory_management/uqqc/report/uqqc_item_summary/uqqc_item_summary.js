@@ -28,7 +28,8 @@ frappe.query_reports['UQQC Item Summary'] = {
       default: frappe.datetime.get_today(),
     },
     {fieldname: 'qc', label: __('QC'), fieldtype: 'Select', options: '\nQC1\nQC2'},
-    {fieldname: 'company', label: __('Company'), fieldtype: 'Link', options: 'Company'},
+    {fieldname: 'company', label: __('Company'), fieldtype: 'Link', options: 'Company',
+      link_filters: JSON.stringify([['Company', 'contract_management_only', '=', 0]])},
     {fieldname: 'product', label: __('Product'), fieldtype: 'Link', options: 'Product'},
   ],
 };
