@@ -221,7 +221,8 @@
         "sort_options": 0,
         "sticky": 0,
         "translatable": 0,
-        "unique": 0
+        "unique": 0,
+        "link_filters": "[[\"Company\", \"contract_management_only\", \"=\", 0]]"
       },
       {
         "alignment": "",

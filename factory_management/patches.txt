@@ -38,3 +38,4 @@ factory_management.patches.set_line_group_assignment_auto_uid
 factory_management.patches.add_qc_device_index
 factory_management.patches.add_qc_favorite_device_index
 factory_management.patches.add_uqqc_report_rollups
+factory_management.patches.add_contract_management_company_scope

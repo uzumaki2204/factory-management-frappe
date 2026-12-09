@@ -468,3 +468,4 @@ Page size must be between 1 and 500.,Số dòng mỗi trang phải từ 1 đến
 Select at most 100 values per filter.,Chọn tối đa 100 giá trị cho mỗi bộ lọc.
 Report export failed. Try again.,Xuất báo cáo thất bại. Vui lòng thử lại.
 Showing the first 500 rows. Open UQQC Report for more pages and a complete CSV export.,Đang hiển thị 500 dòng đầu. Mở Báo cáo UQQC để xem các trang tiếp theo và xuất CSV đầy đủ.
+Contract Management Only,Chỉ dùng cho Quản lý hợp đồng

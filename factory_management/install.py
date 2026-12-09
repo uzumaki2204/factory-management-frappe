@@ -14,6 +14,9 @@ def field(name, label, kind="Data", options=None, **extra):
     return data
 
 
+COMPANY_LINK_FILTERS = '[["Company", "contract_management_only", "=", 0]]'
+
+
 MASTER_TYPES = {
     "Company": [
         field("company_name", "Company Name", reqd=1, in_list_view=1),
@@ -21,12 +24,13 @@ MASTER_TYPES = {
         field("short_name", "Short Name"),
         field("tax_code", "Tax Code"),
         field("active", "Active", "Check", default="1"),
+        field("contract_management_only", "Contract Management Only", "Check", default="0", in_list_view=1),
         field("logo_company", "Company Logo", "Attach Image"),
     ],
     "Department": [
         field("department_code", "Department Code", reqd=1, unique=1, in_list_view=1),
         field("department_name", "Department Name", reqd=1, in_list_view=1),
-        field("company", "Company", "Link", "Company", reqd=1),
+        field("company", "Company", "Link", "Company", link_filters=COMPANY_LINK_FILTERS, reqd=1),
         field("active", "Active", "Check", default="1"),
     ],
     "Market": [
@@ -76,14 +80,14 @@ MASTER_TYPES = {
         field("factory_code", "Factory Code", reqd=1, in_list_view=1),
         field("factory_key", "Factory Key", hidden=1, read_only=1, no_copy=1),
         field("factory_name", "Factory Name", reqd=1, in_list_view=1),
-        field("company", "Company", "Link", "Company", reqd=1),
+        field("company", "Company", "Link", "Company", link_filters=COMPANY_LINK_FILTERS, reqd=1),
         field("is_active", "Active", "Check", default="1"),
         field("legacy_id", "Legacy ID", read_only=1),
     ],
     "Line Group": [
         field("group_code", "Group Code", reqd=1, unique=1, in_list_view=1),
         field("group_name", "Group Name", reqd=1, in_list_view=1),
-        field("company", "Company", "Link", "Company"),
+        field("company", "Company", "Link", "Company", link_filters=COMPANY_LINK_FILTERS),
         field("factory", "Factory", "Link", "Factory"),
         field("is_active", "Active", "Check", default="1"),
         field("legacy_id", "Legacy ID", read_only=1),
@@ -91,7 +95,7 @@ MASTER_TYPES = {
     "Production Line": [
         field("line_code", "Line Code", reqd=1, unique=1, in_list_view=1),
         field("line_name", "Line Name", reqd=1, in_list_view=1),
-        field("company", "Company", "Link", "Company"),
+        field("company", "Company", "Link", "Company", link_filters=COMPANY_LINK_FILTERS),
         field("factory", "Factory", "Link", "Factory"),
         field("is_active", "Active", "Check", default="1"),
         field("legacy_id", "Legacy ID", read_only=1),
@@ -247,7 +251,7 @@ DEVICE_TYPES = {
         field("device_name", "Device Name", in_list_view=1, reqd=1),
         field("status", "Status", "Select", "Pending\nApproved\nRejected\nDeactivated", default="Pending", in_list_view=1),
         field("is_active", "Active", "Check", default="1"),
-        field("company", "Company", "Link", "Company"),
+        field("company", "Company", "Link", "Company", link_filters=COMPANY_LINK_FILTERS),
         field("factory", "Factory", "Link", "Factory"),
         field("line", "Line", "Link", "Production Line"),
         field("client_lock_enabled", "Client Lock Enabled", "Check", default="1"),
