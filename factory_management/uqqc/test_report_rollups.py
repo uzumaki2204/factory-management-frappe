@@ -1,5 +1,7 @@
 """MariaDB lifecycle regression cases. Run on a migrated disposable Frappe site."""
 
+from datetime import timedelta, timezone
+from unittest.mock import patch
 from uuid import uuid4
 import csv
 from pathlib import Path
@@ -8,6 +10,8 @@ from tempfile import TemporaryDirectory
 import frappe
 from frappe.tests import IntegrationTestCase
 
+from factory_management.qcbrother_reporting.model import ReportQuery
+from factory_management.qcbrother_reporting.uqqc import UqqcReportService, UqqcRepository
 from factory_management.uqqc.report_backfill import process_batch
 from factory_management.uqqc.report_query import ReportReader
 from factory_management.uqqc.report_export import get_export, write_csv
@@ -114,6 +118,22 @@ class TestReportRollups(IntegrationTestCase):
         self.assertEqual(self.reader().page()["result"][0].totalPass, 4_000_000_000)
         for doctype in ("UQQC Report Daily", "UQQC Report Lifetime"):
             self.assertTrue(frappe.db.get_column_type(doctype, "pass_qty").startswith("bigint"))
+
+    def test_qcbrother_aggregate_rollup_matches_raw(self):
+        self.event(quantity=100, occurred="2020-01-01 00:00:00")
+        self.event(quantity=2)
+        self.event("rework", 3, "2026-10-06 16:59:59")
+        self.event("rework", 4, "2026-10-06 17:00:00")
+        query = ReportQuery.parse("2026-10-06", "2026-10-06", timezone(timedelta(hours=7)), 31,
+                                  company_code=self.company.company_code, qc="QC1")
+        with patch.object(UqqcRepository, "_rollup_ready", return_value=True):
+            rolled_up = UqqcReportService(UqqcRepository()).aggregate(query)
+        with patch.object(UqqcRepository, "_rollup_ready", return_value=False):
+            raw = UqqcReportService(UqqcRepository()).aggregate(query)
+        self.assertEqual(rolled_up, raw)
+        self.assertEqual(len(raw), 1)
+        self.assertEqual(tuple(raw[0][key] for key in ("deviceQc", "pass", "rework", "totalPass", "totalRework")),
+                         ("QC2", 2, 3, 102, 7))
 
     def test_streamed_csv_and_owner_permission(self):
         self.event(quantity=4)

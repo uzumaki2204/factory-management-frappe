@@ -11,7 +11,9 @@ MODULES = (
     "factory_management.qcbrother_reports.",
     "factory_management.uqqc.api.",
 )
-COMPRESSIBLE_BOOTSTRAPS = {"factory_management.api.bootstrap", "uqqc-bootstrap"}
+COMPRESSIBLE_METHODS = {"factory_management.api.bootstrap", "uqqc-bootstrap",
+                        "factory_management.qcbrother_reports.inspection_summary",
+                        "factory_management.qcbrother_reports.inspection_aggregate"}
 
 
 def direct_qc_response(response, request):
@@ -24,19 +26,18 @@ def direct_qc_response(response, request):
     if isinstance(payload, dict) and "message" in payload and not any(
             key in payload for key in ("exc", "exc_type", "exception")):
         response.set_data(frappe.as_json(payload["message"]))
-    if method not in COMPRESSIBLE_BOOTSTRAPS or response.headers.get("Content-Encoding"):
-        return
-    accepted = getattr(request, "accept_encodings", None)
-    if accepted is None or accepted.quality("gzip") <= 0:
+    if method not in COMPRESSIBLE_METHODS or response.headers.get("Content-Encoding"):
         return
     body = response.get_data()
     if len(body) < 1024:
         return
-    response.set_data(gzip.compress(body, compresslevel=6))
-    response.headers["Content-Encoding"] = "gzip"
     vary = response.headers.get("Vary", "")
     if "accept-encoding" not in vary.lower():
         response.headers["Vary"] = ", ".join(part for part in (vary, "Accept-Encoding") if part)
+    accepted = getattr(request, "accept_encodings", None)
+    if accepted is not None and accepted.quality("gzip") > 0:
+        response.set_data(gzip.compress(body, compresslevel=6))
+        response.headers["Content-Encoding"] = "gzip"
 
 
 def is_qc_method(method):

@@ -47,7 +47,8 @@ class ReportService:
         if not daily:
             return []
         totals = defaultdict(_counts)
-        for row in self._sources(query.all_time(), "totals"):
+        samples = {key[columns.index("sampleCode")] for key in daily}
+        for row in self._totals(query.all_time(), samples):
             _add(totals[_total_key(row)], row)
         items = []
         for key, counts in daily.items():
@@ -59,6 +60,9 @@ class ReportService:
         for item in items:
             item["plannedQuantity"] = plans.get(po_key(item), 0)
         return _ordered(items, AGGREGATE_SORT)
+
+    def _totals(self, query, samples):
+        return self._sources(query, "totals")
 
     def _sources(self, query, mode):
         if not query.event_no:

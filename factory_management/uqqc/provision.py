@@ -115,6 +115,8 @@ def ensure_schema():
     ensure_index("UQQC Inspection Event", ["device", "occurred_at"], "uqqc_device_occurred")
     ensure_index("UQQC Inspection Event", ["occurred_at"], "uqqc_occurred_at")
     ensure_index("UQQC Inspection Event", ["occurred_at", "name"], "uqqc_occurred_name")
+    ensure_index("UQQC Inspection Event", ["product", "occurred_at"], "uqqc_product_occurred")
+    ensure_index("UQQC Inspection Event", ["event_kind", "defect"], "uqqc_kind_defect")
     _ensure_report_permission()
 
 

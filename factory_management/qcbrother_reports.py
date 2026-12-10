@@ -40,7 +40,7 @@ def _report(operation, max_days, begin, end, company_id, company_code, qc, sampl
     try:
         if not isinstance(config, dict):
             config = {}
-        zone_name = config.get("time_zone") or frappe.db.get_single_value("System Settings", "time_zone")
+        zone_name = config.get("time_zone") or frappe.get_cached_doc("System Settings").time_zone
         if zone_name is not None and not isinstance(zone_name, str):
             raise ReportSourceError("QCBROTHER_TIME_ZONE_INVALID")
         zone = ZoneInfo(zone_name or "Asia/Ho_Chi_Minh")

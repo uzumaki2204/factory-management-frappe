@@ -197,7 +197,7 @@ class EndpointTests(unittest.TestCase):
         frappe.ValidationError = type("ValidationError", (Exception,), {})
         frappe.whitelist = lambda **kwargs: lambda function: function
         frappe.conf = {}
-        frappe.db = types.SimpleNamespace(get_single_value=lambda *args: "Asia/Ho_Chi_Minh")
+        frappe.get_cached_doc = lambda name: types.SimpleNamespace(time_zone="Asia/Ho_Chi_Minh")
         frappe.throw = lambda message, kind: (_ for _ in ()).throw(kind(message))
         access = types.ModuleType("factory_management.api_access")
         access.require_report_access = Mock(side_effect=PermissionError if denied else None)
