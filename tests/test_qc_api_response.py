@@ -97,7 +97,9 @@ class QcResponseTests(unittest.TestCase):
     def test_large_bootstraps_use_gzip_only_when_requested(self):
         payload = {"catalogVersion": "version-1", "defectPositions": [
             {"id": str(index), "name": "Vị trí lỗi " + str(index)} for index in range(100)]}
-        paths = ("/api/method/uqqc-bootstrap", "/api/method/factory_management.api.bootstrap")
+        paths = ("/api/method/uqqc-bootstrap", "/api/method/factory_management.api.bootstrap",
+             "/api/method/factory_management.qcbrother_reports.inspection_aggregate",
+             "/api/method/factory_management.qcbrother_reports.inspection_summary")
         for path in paths:
             with self.subTest(path=path):
                 response = Response({"message": payload})
