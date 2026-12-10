@@ -93,7 +93,7 @@ MASTER_TYPES = {
         field("legacy_id", "Legacy ID", read_only=1),
     ],
     "Production Line": [
-        field("line_code", "Line Code", reqd=1, unique=1, in_list_view=1),
+        field("line_code", "Line Code", reqd=1, in_list_view=1),
         field("line_name", "Line Name", reqd=1, in_list_view=1),
         field("company", "Company", "Link", "Company", link_filters=COMPANY_LINK_FILTERS),
         field("factory", "Factory", "Link", "Factory"),
@@ -173,7 +173,14 @@ DOCTYPE_SETTINGS = {
     "ProductSize": {"naming_rule": "By fieldname", "autoname": "field:size_label", "allow_rename": 1},
     "Line Group": {"naming_rule": "By fieldname", "autoname": "field:group_code", "allow_rename": 1},
     "Market": {"naming_rule": "By fieldname", "autoname": "field:code", "allow_rename": 1},
-    "Production Line": {"naming_rule": "By fieldname", "autoname": "field:line_code", "allow_rename": 1},
+    "Production Line": {
+        "naming_rule": "",
+        "autoname": "hash",
+        "allow_rename": 1,
+        "title_field": "line_code",
+        "show_title_field_in_link": 1,
+        "search_fields": "line_code,line_name,company,factory",
+    },
 }
 
 # Connections is a derived Desk view; its source is the DocType fields and links.

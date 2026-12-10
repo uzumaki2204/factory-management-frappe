@@ -196,7 +196,7 @@ def _lookup_maps(payloads):
     return maps
 
 
-def _resolve_link(raw, field, maps, row, issues):
+def _resolve_link(raw, field, maps, row, issues, device=None):
     value = _token(raw.get(field))
     if not value:
         if field in REQUIRED_FIELDS:
@@ -205,6 +205,10 @@ def _resolve_link(raw, field, maps, row, issues):
         return None, None, False
 
     matches = maps[field]["values"].get(value.casefold(), {})
+    if field == "line" and len(matches) > 1 and device:
+        scoped = {name: rec for name, rec in matches.items() if rec.get("company") == device.get("company")}
+        if len(scoped) == 1:
+            matches = scoped
     if not matches:
         _issue(
             issues,
@@ -235,7 +239,7 @@ def _prepare(raw, maps, row, now, server_zone, issues):
     related = {}
     invalid_required = False
     for field in LINK_FIELDS:
-        resolved, record, invalid = _resolve_link(raw, field, maps, row, issues)
+        resolved, record, invalid = _resolve_link(raw, field, maps, row, issues, related.get("device"))
         event[field] = resolved
         if record:
             related[field] = record

@@ -45,24 +45,5 @@ def _validate():
 
 
 def execute():
-    state = _validate()
-    if not state["count"] or not state["rename_count"]:
-        return
-
-    rows = frappe.get_all(DOCTYPE, fields=["name", "line_code"], order_by="name asc",
-                          limit_page_length=0)
-    pending = [(row.name, row.line_code) for row in rows if row.name != row.line_code]
-    staged = []
-
-    # Stage all changed names first so swaps and code-to-old-name collisions are safe.
-    for old_name, code in pending:
-        temp_name = "line-code-migration-" + frappe.generate_hash(length=24)
-        while frappe.db.exists(DOCTYPE, temp_name):
-            temp_name = "line-code-migration-" + frappe.generate_hash(length=24)
-        rename_doc(DOCTYPE, old_name, temp_name, force=True, ignore_permissions=True,
-                   show_alert=False, rebuild_search=False)
-        staged.append((temp_name, code))
-
-    for temp_name, code in staged:
-        rename_doc(DOCTYPE, temp_name, code, force=True, ignore_permissions=True,
-                   show_alert=False, rebuild_search=False)
+    # Production Line now uses hash autoname with company-scoped line_code uniqueness.
+    return

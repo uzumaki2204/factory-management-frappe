@@ -9,7 +9,7 @@
     "allow_guest_to_view": 0,
     "allow_import": 1,
     "allow_rename": 1,
-    "autoname": "field:line_code",
+    "autoname": "hash",
     "beta": 0,
     "custom": 1,
     "deprecated": 0,
@@ -68,7 +68,7 @@
         "sort_options": 0,
         "sticky": 0,
         "translatable": 0,
-        "unique": 1
+        "unique": 0
       },
       {
         "alignment": "",
@@ -347,7 +347,7 @@
     "max_attachments": 0,
     "module": "KTG Master Data",
     "name": "Production Line",
-    "naming_rule": "By fieldname",
+    "naming_rule": "",
     "permissions": [
       {
         "amend": 0,
@@ -378,12 +378,14 @@
     "read_only": 0,
     "row_format": "Dynamic",
     "rows_threshold_for_grid_search": 20,
+    "search_fields": "line_code,line_name,company,factory",
     "show_name_in_global_search": 0,
     "show_preview_popup": 0,
-    "show_title_field_in_link": 0,
+    "show_title_field_in_link": 1,
     "sort_field": "creation",
     "sort_order": "DESC",
     "states": [],
+    "title_field": "line_code",
     "track_changes": 1,
     "track_seen": 0,
     "track_views": 0,

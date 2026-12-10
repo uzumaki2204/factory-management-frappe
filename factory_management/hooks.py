@@ -56,7 +56,10 @@ doc_events = {
         "before_naming": "factory_management.device_registry.before_naming",
         "autoname": "factory_management.device_registry.autoname",
     },
-    "Production Line": {"after_rename": "factory_management.uqqc.rollup.after_rename"},
+    "Production Line": {
+        "validate": "factory_management.production_line_naming.validate_unique_line_code",
+        "after_rename": "factory_management.uqqc.rollup.after_rename",
+    },
     "Product": {"after_rename": "factory_management.uqqc.rollup.after_rename"},
     "Market": {"after_rename": "factory_management.uqqc.rollup.after_rename"},
     "Product Color": {"after_rename": "factory_management.uqqc.rollup.after_rename"},

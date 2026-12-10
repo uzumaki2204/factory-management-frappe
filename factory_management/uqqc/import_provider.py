@@ -177,6 +177,11 @@ def _prepare(raw, maps, row, now, issues):
             event[field] = None
             continue
         candidates = maps[field].get(value.casefold(), {})
+        if field == "line" and len(candidates) > 1 and "device" in related:
+            device_company = related["device"].get("company")
+            scoped = {name: record for name, record in candidates.items() if record.get("company") == device_company}
+            if len(scoped) == 1:
+                candidates = scoped
         if not candidates:
             _issue(issues, "missing_link", row, field=text("field." + field), value=value)
             event[field] = None

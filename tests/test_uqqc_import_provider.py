@@ -181,6 +181,17 @@ class UqqcImportProviderTests(unittest.TestCase):
         self.assertIn("UNKNOWN_DEFECT", missing_defect_messages)
         self.assertNotIn("requires Defect", missing_defect_messages)
 
+    def test_duplicate_line_code_across_companies_resolves_via_device_company(self):
+        module, _frappe, _db, masters = load_provider()
+        masters["Factory Device"].append(Row(name="device-2", device_name="002QC2KT2", company="company-2"))
+        masters["Production Line"].append(Row(name="line-c2-323", line_code="323", company="company-2"))
+        prepared, warnings = module._analyze(
+            import_file(source(device="001QC1KT2", line="323"), source(device="002QC2KT2", line="323"))
+        )
+        self.assertEqual(warnings, [])
+        self.assertEqual(prepared[0][2]["line"], "323")
+        self.assertEqual(prepared[1][2]["line"], "line-c2-323")
+
     def test_reference_warnings_are_skippable_and_bulk_date_warning_stays_compact(self):
         module, _frappe, _db, _masters = load_provider()
         self.assertEqual(module._format_rows([3, 4, 5, 7, 9, 10]), "3–5, 7, 9–10")

@@ -39,3 +39,4 @@ factory_management.patches.add_qc_device_index
 factory_management.patches.add_qc_favorite_device_index
 factory_management.patches.add_uqqc_report_rollups
 factory_management.patches.add_contract_management_company_scope
+factory_management.patches.allow_duplicate_line_code

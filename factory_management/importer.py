@@ -153,7 +153,7 @@ def _values(table, row):
 
 
 def _existing(dt, table, values, codefield):
-    if table == "Factories":
+    if table in ("Factories", "ProductionLines"):
         return frappe.db.get_value(
             dt,
             {codefield: values[codefield], "company": values.get("company")},

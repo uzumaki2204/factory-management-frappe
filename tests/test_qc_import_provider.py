@@ -248,6 +248,16 @@ class QCImportProviderTests(unittest.TestCase):
         self.assertIn("Defect", messages)
         self.assertIn("different companies", messages)
 
+    def test_duplicate_line_code_across_companies_resolves_via_device_company(self):
+        module, _frappe, _database, masters = load_provider()
+        masters["Production Line"].append(Row(name="line-2-dup", line_code="001", company="company-2"))
+        prepared, warnings, _existing = module._analyze(
+            import_file(source(device="001QC1KT2", line="001"), source(device="002QC2KT2", line="001"))
+        )
+        self.assertEqual(warnings, [])
+        self.assertEqual(prepared[0][2]["line"], "line-1")
+        self.assertEqual(prepared[1][2]["line"], "line-2-dup")
+
     def test_grouped_warnings_can_skip_invalid_rows_and_import_valid_rows(self):
         module, frappe, database, _masters = load_provider()
         frappe.local.lang = "en"
