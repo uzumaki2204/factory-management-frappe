@@ -12,23 +12,92 @@
   "for_user": "",
   "icon": "chart-line",
   "sequence_id": 20,
-  "content": "[{\"id\":\"uqqcReports\",\"type\":\"card\",\"data\":{\"card_name\":\"Reports\",\"col\":12}}]",
+  "content": "[{\"id\":\"uqqcTablet\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"UQQC Tablet (/uqqc)\",\"col\":3}},{\"id\":\"uqqcBreak\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"uqqcReports\",\"type\":\"card\",\"data\":{\"card_name\":\"Reports\",\"col\":6}},{\"id\":\"uqqcData\",\"type\":\"card\",\"data\":{\"card_name\":\"Data & Catalog\",\"col\":6}}]",
   "links": [
     {
       "type": "Card Break",
       "label": "Reports",
-      "link_count": 1
+      "link_count": 3
     },
     {
       "type": "Link",
       "label": "UQQC Report",
       "link_type": "Page",
       "link_to": "uqqc-report"
+    },
+    {
+      "type": "Link",
+      "label": "UQQC Item Summary",
+      "link_type": "Report",
+      "link_to": "UQQC Item Summary",
+      "report_ref_doctype": "UQQC Inspection Event"
+    },
+    {
+      "type": "Link",
+      "label": "UQQC Device Details",
+      "link_type": "Report",
+      "link_to": "UQQC Device Details",
+      "report_ref_doctype": "UQQC Inspection Event"
+    },
+    {
+      "type": "Card Break",
+      "label": "Data & Catalog",
+      "link_count": 7
+    },
+    {
+      "type": "Link",
+      "label": "UQQC Inspection Event",
+      "link_type": "DocType",
+      "link_to": "UQQC Inspection Event"
+    },
+    {
+      "type": "Link",
+      "label": "UQQC Defect",
+      "link_type": "DocType",
+      "link_to": "UQQC Defect"
+    },
+    {
+      "type": "Link",
+      "label": "UQQC Defect Position",
+      "link_type": "DocType",
+      "link_to": "UQQC Defect Position"
+    },
+    {
+      "type": "Link",
+      "label": "UQQC Report Daily",
+      "link_type": "DocType",
+      "link_to": "UQQC Report Daily"
+    },
+    {
+      "type": "Link",
+      "label": "UQQC Report Lifetime",
+      "link_type": "DocType",
+      "link_to": "UQQC Report Lifetime"
+    },
+    {
+      "type": "Link",
+      "label": "UQQC Report State",
+      "link_type": "DocType",
+      "link_to": "UQQC Report State"
+    },
+    {
+      "type": "Link",
+      "label": "UQQC Report Export",
+      "link_type": "DocType",
+      "link_to": "UQQC Report Export"
     }
   ],
-  "shortcuts": [],
+  "shortcuts": [
+    {
+      "type": "URL",
+      "label": "UQQC Tablet (/uqqc)",
+      "url": "/uqqc",
+      "color": "Blue"
+    }
+  ],
   "roles": [
     {"role": "QC Report Reader"},
+    {"role": "UQQC Catalog Manager"},
     {"role": "System Manager"}
   ]
 }

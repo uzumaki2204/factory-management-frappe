@@ -1,0 +1,51 @@
+{
+  "app": "factory_management",
+  "docstatus": 0,
+  "doctype": "Dock",
+  "idx": 0,
+  "items": [
+    {
+      "added": 0,
+      "hidden": 0,
+      "icon": "factory",
+      "link_to": "Factory Management",
+      "link_type": "Sidebar",
+      "title": "Factory Management"
+    },
+    {
+      "added": 0,
+      "hidden": 0,
+      "icon": "database",
+      "link_to": "KTG Master Data",
+      "link_type": "Sidebar",
+      "title": "KTG Master Data"
+    },
+    {
+      "added": 0,
+      "hidden": 0,
+      "icon": "check-circle",
+      "link_to": "Quality Control",
+      "link_type": "Sidebar",
+      "title": "Quality Control"
+    },
+    {
+      "added": 0,
+      "hidden": 0,
+      "icon": "chart-line",
+      "link_to": "UQQC",
+      "link_type": "Sidebar",
+      "title": "UQQC"
+    },
+    {
+      "added": 0,
+      "hidden": 0,
+      "icon": "book-open",
+      "link_to": "API Management",
+      "link_type": "Sidebar",
+      "title": "API Management"
+    }
+  ],
+  "name": "factory_management",
+  "standard": 1,
+  "user": ""
+}

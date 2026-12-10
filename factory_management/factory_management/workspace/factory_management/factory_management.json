@@ -1,0 +1,38 @@
+{
+  "doctype": "Workspace",
+  "name": "Factory Management",
+  "label": "Factory Management",
+  "title": "Factory Management",
+  "module": "Factory Management",
+  "type": "Workspace",
+  "public": 1,
+  "standard": 1,
+  "is_hidden": 0,
+  "hide_custom": 1,
+  "for_user": "",
+  "icon": "factory",
+  "sequence_id": 10,
+  "content": "[{\"id\":\"fmDevices\",\"type\":\"card\",\"data\":{\"card_name\":\"Devices & Setup\",\"col\":4}},{\"id\":\"fmSplTrim\",\"type\":\"card\",\"data\":{\"card_name\":\"SPL & Trim\",\"col\":4}},{\"id\":\"fmReports\",\"type\":\"card\",\"data\":{\"card_name\":\"Reports\",\"col\":4}}]",
+  "links": [
+    {"type": "Card Break", "label": "Devices & Setup", "link_count": 3},
+    {"type": "Link", "label": "Factory Device", "link_type": "DocType", "link_to": "Factory Device"},
+    {"type": "Link", "label": "Factory Data Epoch", "link_type": "DocType", "link_to": "Factory Data Epoch"},
+    {"type": "Link", "label": "Time Slot", "link_type": "DocType", "link_to": "Time Slot"},
+    {"type": "Card Break", "label": "SPL & Trim", "link_count": 7},
+    {"type": "Link", "label": "SPL PO Import", "link_type": "Page", "link_to": "spl-po-import"},
+    {"type": "Link", "label": "SPL Purchase Order", "link_type": "DocType", "link_to": "SPL Purchase Order"},
+    {"type": "Link", "label": "SPL Import Run", "link_type": "DocType", "link_to": "SPL Import Run"},
+    {"type": "Link", "label": "SPL Import Settings", "link_type": "DocType", "link_to": "SPL Import Settings"},
+    {"type": "Link", "label": "Trim Import", "link_type": "Page", "link_to": "trim-import"},
+    {"type": "Link", "label": "Trim", "link_type": "DocType", "link_to": "Trim"},
+    {"type": "Link", "label": "Trim Import Run", "link_type": "DocType", "link_to": "Trim Import Run"},
+    {"type": "Card Break", "label": "Reports", "link_count": 1},
+    {"type": "Link", "label": "QC Internal Dataset", "link_type": "Report", "link_to": "QC Internal Dataset", "report_ref_doctype": "QC Inspection Event"}
+  ],
+  "shortcuts": [],
+  "roles": [
+    {"role": "System Manager"},
+    {"role": "Trim Manager"},
+    {"role": "QC Report Reader"}
+  ]
+}

@@ -4,6 +4,13 @@ app_publisher = "Onichan"
 app_description = "Quality Control"
 app_email = ""
 app_license = "Proprietary"
+add_to_apps_screen = [{
+    "name": app_name,
+    "title": app_title,
+    "logo": "/assets/factory_management/images/qc-desktop.svg",
+    "route": "/desk/factory-management",
+    "has_permission": "factory_management.access.can_open",
+}]
 
 before_install = "factory_management.trim.provision.ensure_role"
 before_migrate = "factory_management.trim.provision.ensure_role"
