@@ -94,7 +94,7 @@
         "in_global_search": 0,
         "in_import_template": 0,
         "in_list_view": 1,
-        "in_preview": 0,
+        "in_preview": 1,
         "in_standard_filter": 1,
         "is_virtual": 0,
         "label": "Company Name",
@@ -144,9 +144,9 @@
         "in_filter": 0,
         "in_global_search": 0,
         "in_import_template": 0,
-        "in_list_view": 0,
-        "in_preview": 0,
-        "in_standard_filter": 0,
+        "in_list_view": 1,
+        "in_preview": 1,
+        "in_standard_filter": 1,
         "is_virtual": 0,
         "label": "Company Code",
         "length": 0,
@@ -174,6 +174,10 @@
         "unique": 1
       },
       {
+        "fieldname": "company_details_column",
+        "fieldtype": "Column Break"
+      },
+      {
         "alignment": "",
         "allow_bulk_edit": 0,
         "allow_in_quick_entry": 0,
@@ -195,8 +199,8 @@
         "in_filter": 0,
         "in_global_search": 0,
         "in_import_template": 0,
-        "in_list_view": 0,
-        "in_preview": 0,
+        "in_list_view": 1,
+        "in_preview": 1,
         "in_standard_filter": 0,
         "is_virtual": 0,
         "label": "Short Name",
@@ -276,6 +280,11 @@
         "unique": 0
       },
       {
+        "fieldname": "company_status_section",
+        "fieldtype": "Section Break",
+        "label": "Status"
+      },
+      {
         "alignment": "",
         "allow_bulk_edit": 0,
         "allow_in_quick_entry": 0,
@@ -300,7 +309,7 @@
         "in_import_template": 0,
         "in_list_view": 1,
         "in_preview": 0,
-        "in_standard_filter": 0,
+        "in_standard_filter": 1,
         "is_virtual": 0,
         "label": "Active",
         "length": 0,
@@ -350,9 +359,9 @@
         "in_filter": 0,
         "in_global_search": 0,
         "in_import_template": 0,
-        "in_list_view": 1,
+        "in_list_view": 0,
         "in_preview": 0,
-        "in_standard_filter": 0,
+        "in_standard_filter": 1,
         "is_virtual": 0,
         "label": "Contract Management Only",
         "length": 0,
@@ -378,6 +387,11 @@
         "sticky": 0,
         "translatable": 0,
         "unique": 0
+      },
+      {
+        "fieldname": "company_brand_section",
+        "fieldtype": "Section Break",
+        "label": "Brand"
       },
       {
         "alignment": "",
@@ -636,7 +650,7 @@
     "rows_threshold_for_grid_search": 20,
     "search_fields": "company_code,company_name",
     "show_name_in_global_search": 0,
-    "show_preview_popup": 0,
+    "show_preview_popup": 1,
     "show_title_field_in_link": 1,
     "sort_field": "creation",
     "sort_order": "DESC",
@@ -712,7 +726,7 @@
       "name": "KTG Company-logo_company-in_list_view",
       "property": "in_list_view",
       "property_type": "Check",
-      "value": "1"
+      "value": "0"
     },
     {
       "doc_type": "Company",
@@ -734,7 +748,7 @@
       "name": "KTG Company-tax_code-in_list_view",
       "property": "in_list_view",
       "property_type": "Check",
-      "value": "1"
+      "value": "0"
     }
   ],
   "roles": [

@@ -11,6 +11,11 @@
     "allow_import": 0,
     "fields": [
       {
+        "fieldname": "spl_po_item_section",
+        "fieldtype": "Section Break",
+        "label": "Item"
+      },
+      {
         "fieldname": "product",
         "label": "Product",
         "fieldtype": "Link",
@@ -29,6 +34,10 @@
         "label": "Market",
         "fieldtype": "Link",
         "options": "Market"
+      },
+      {
+        "fieldname": "spl_po_item_quantity_column",
+        "fieldtype": "Column Break"
       },
       {
         "fieldname": "product_color",
@@ -54,6 +63,11 @@
         "in_list_view": 1
       },
       {
+        "fieldname": "spl_po_item_price_section",
+        "fieldtype": "Section Break",
+        "label": "Price"
+      },
+      {
         "fieldname": "unit_price",
         "label": "Unit Price",
         "fieldtype": "Currency"
@@ -64,10 +78,15 @@
         "fieldtype": "Data"
       },
       {
-        "fieldname": "import_line_key",
-        "label": "Import Line Key",
-        "fieldtype": "Data",
-        "read_only": 1
+        "fieldname": "original_sales_price_text",
+        "label": "Original Sales Price Text",
+        "fieldtype": "Data"
+      },
+      {
+        "fieldname": "spl_po_item_codes_section",
+        "fieldtype": "Section Break",
+        "label": "Item Codes",
+        "collapsible": 1
       },
       {
         "fieldname": "item_code",
@@ -85,6 +104,10 @@
         "fieldtype": "Data"
       },
       {
+        "fieldname": "spl_po_item_shipping_column",
+        "fieldtype": "Column Break"
+      },
+      {
         "fieldname": "barcode",
         "label": "Barcode",
         "fieldtype": "Data"
@@ -100,6 +123,17 @@
         "fieldtype": "Data"
       },
       {
+        "fieldname": "allocation_order_number",
+        "label": "Allocation Order Number",
+        "fieldtype": "Data"
+      },
+      {
+        "fieldname": "spl_po_item_sample_section",
+        "fieldtype": "Section Break",
+        "label": "Sample",
+        "collapsible": 1
+      },
+      {
         "fieldname": "sample_code",
         "label": "Sample Code",
         "fieldtype": "Data"
@@ -110,14 +144,9 @@
         "fieldtype": "Data"
       },
       {
-        "fieldname": "allocation_order_number",
-        "label": "Allocation Order Number",
-        "fieldtype": "Data"
-      },
-      {
-        "fieldname": "original_sales_price_text",
-        "label": "Original Sales Price Text",
-        "fieldtype": "Data"
+        "fieldname": "spl_po_item_notes_section",
+        "fieldtype": "Section Break",
+        "label": "Notes"
       },
       {
         "fieldname": "external_remark",
@@ -128,6 +157,18 @@
         "fieldname": "note",
         "label": "Note",
         "fieldtype": "Small Text"
+      },
+      {
+        "fieldname": "spl_po_item_source_section",
+        "fieldtype": "Section Break",
+        "label": "Source",
+        "collapsible": 1
+      },
+      {
+        "fieldname": "import_line_key",
+        "label": "Import Line Key",
+        "fieldtype": "Data",
+        "read_only": 1
       },
       {
         "fieldname": "source_row_number",

@@ -469,3 +469,40 @@ Select at most 100 values per filter.,Chọn tối đa 100 giá trị cho mỗi 
 Report export failed. Try again.,Xuất báo cáo thất bại. Vui lòng thử lại.
 Showing the first 500 rows. Open UQQC Report for more pages and a complete CSV export.,Đang hiển thị 500 dòng đầu. Mở Báo cáo UQQC để xem các trang tiếp theo và xuất CSV đầy đủ.
 Contract Management Only,Chỉ dùng cho Quản lý hợp đồng
+Identity,Thông tin định danh
+Brand,Nhận diện thương hiệu
+Variant,Biến thể
+Legacy,Dữ liệu cũ
+Assignment,Phân nhóm
+Control,Điều khiển
+Inspection,Kiểm tra
+Sync,Đồng bộ
+Run,Lần nhập
+Result,Kết quả
+Snapshot,Bản chụp dữ liệu
+Overview,Tổng quan
+Planning,Kế hoạch
+Approval,Phê duyệt
+Commercial,Thương mại
+Billing,Thông tin thanh toán
+Logistics,Vận chuyển
+Source,Nguồn dữ liệu
+Item Codes,Mã mặt hàng
+Sample,Mẫu
+Connection,Kết nối
+Endpoint,Luồng API
+Tags,Nhãn
+Parameters,Tham số
+Request Body,Nội dung yêu cầu
+Responses,Phản hồi
+Security,Bảo mật
+Access,Quyền truy cập
+Company Information,Thông tin công ty
+Details,Chi tiết
+Favorite,Ưa thích
+Item,Mặt hàng
+Notes,Ghi chú
+Order,Đơn hàng
+Price,Đơn giá
+Schema,Cấu trúc dữ liệu
+Terms,Điều khoản

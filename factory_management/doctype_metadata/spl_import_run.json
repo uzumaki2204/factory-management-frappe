@@ -11,24 +11,39 @@
     "allow_import": 0,
     "fields": [
       {
+        "fieldname": "spl_import_run_details_tab",
+        "fieldtype": "Tab Break",
+        "label": "Details"
+      },
+      {
+        "fieldname": "spl_import_run_section",
+        "fieldtype": "Section Break",
+        "label": "Run"
+      },
+      {
         "fieldname": "status",
         "label": "Status",
         "fieldtype": "Select",
         "options": "Queued\nRunning\nPreview Ready\nSuccess\nPartial Success\nFailed\nExpired",
-        "in_list_view": 1
+        "in_list_view": 1,
+        "in_standard_filter": 1,
+        "in_preview": 1
       },
       {
         "fieldname": "trigger_source",
         "label": "Trigger Source",
         "fieldtype": "Select",
         "options": "Manual\nScheduled\nUpload\nConnection Test",
-        "in_list_view": 1
+        "in_list_view": 1,
+        "in_standard_filter": 1,
+        "in_preview": 1
       },
       {
         "fieldname": "requested_by",
         "label": "Requested By",
         "fieldtype": "Link",
-        "options": "User"
+        "options": "User",
+        "in_standard_filter": 0
       },
       {
         "fieldname": "schedule_slot",
@@ -37,15 +52,88 @@
         "unique": 1
       },
       {
+        "fieldname": "spl_import_run_timing_column",
+        "fieldtype": "Column Break"
+      },
+      {
         "fieldname": "started_at",
         "label": "Started At",
         "fieldtype": "Datetime",
-        "in_list_view": 1
+        "in_list_view": 1,
+        "in_standard_filter": 1,
+        "in_preview": 1
       },
       {
         "fieldname": "completed_at",
         "label": "Completed At",
         "fieldtype": "Datetime"
+      },
+      {
+        "fieldname": "spl_import_run_result_section",
+        "fieldtype": "Section Break",
+        "label": "Result"
+      },
+      {
+        "fieldname": "total_rows",
+        "label": "Total Rows",
+        "fieldtype": "Int",
+        "in_preview": 1
+      },
+      {
+        "fieldname": "total_orders",
+        "label": "Total Orders",
+        "fieldtype": "Int"
+      },
+      {
+        "fieldname": "imported_orders",
+        "label": "Imported Orders",
+        "fieldtype": "Int",
+        "in_list_view": 1
+      },
+      {
+        "fieldname": "spl_import_run_counts_column",
+        "fieldtype": "Column Break"
+      },
+      {
+        "fieldname": "imported_items",
+        "label": "Imported Items",
+        "fieldtype": "Int"
+      },
+      {
+        "fieldname": "failed_orders",
+        "label": "Failed Orders",
+        "fieldtype": "Int",
+        "in_list_view": 1
+      },
+      {
+        "fieldname": "missing_masters",
+        "label": "Missing Masters",
+        "fieldtype": "Int"
+      },
+      {
+        "fieldname": "spl_import_run_message_section",
+        "fieldtype": "Section Break",
+        "label": "Message"
+      },
+      {
+        "fieldname": "message",
+        "label": "Message",
+        "fieldtype": "Small Text"
+      },
+      {
+        "fieldname": "error_detail",
+        "label": "Error Detail",
+        "fieldtype": "Long Text"
+      },
+      {
+        "fieldname": "spl_import_run_snapshot_tab",
+        "fieldtype": "Tab Break",
+        "label": "Snapshot"
+      },
+      {
+        "fieldname": "spl_import_run_snapshot_section",
+        "fieldtype": "Section Break",
+        "label": "Snapshot"
       },
       {
         "fieldname": "snapshot_token",
@@ -69,46 +157,6 @@
         "fieldname": "source_file_path",
         "label": "Source File Path",
         "fieldtype": "Small Text"
-      },
-      {
-        "fieldname": "total_rows",
-        "label": "Total Rows",
-        "fieldtype": "Int"
-      },
-      {
-        "fieldname": "total_orders",
-        "label": "Total Orders",
-        "fieldtype": "Int"
-      },
-      {
-        "fieldname": "imported_orders",
-        "label": "Imported Orders",
-        "fieldtype": "Int"
-      },
-      {
-        "fieldname": "imported_items",
-        "label": "Imported Items",
-        "fieldtype": "Int"
-      },
-      {
-        "fieldname": "failed_orders",
-        "label": "Failed Orders",
-        "fieldtype": "Int"
-      },
-      {
-        "fieldname": "missing_masters",
-        "label": "Missing Masters",
-        "fieldtype": "Int"
-      },
-      {
-        "fieldname": "message",
-        "label": "Message",
-        "fieldtype": "Small Text"
-      },
-      {
-        "fieldname": "error_detail",
-        "label": "Error Detail",
-        "fieldtype": "Long Text"
       }
     ],
     "permissions": [
@@ -123,7 +171,8 @@
     ],
     "actions": [],
     "links": [],
-    "states": []
+    "states": [],
+    "show_preview_popup": 1
   },
   "custom_fields": [],
   "property_setters": [],

@@ -11,12 +11,14 @@
     "allow_import": 0,
     "fields": [
       {
-        "fieldname": "source_key",
-        "label": "Source Key",
-        "fieldtype": "Data",
-        "reqd": 1,
-        "unique": 1,
-        "read_only": 1
+        "fieldname": "spl_po_overview_tab",
+        "fieldtype": "Tab Break",
+        "label": "Overview"
+      },
+      {
+        "fieldname": "spl_po_order_section",
+        "fieldtype": "Section Break",
+        "label": "Order"
       },
       {
         "fieldname": "customer",
@@ -24,53 +26,106 @@
         "fieldtype": "Link",
         "options": "Customer",
         "reqd": 1,
-        "in_list_view": 1
+        "in_list_view": 1,
+        "in_standard_filter": 1,
+        "in_preview": 1
       },
       {
         "fieldname": "po_number",
         "label": "PO Number",
         "fieldtype": "Data",
         "reqd": 1,
-        "in_list_view": 1
+        "in_list_view": 1,
+        "in_preview": 1,
+        "in_standard_filter": 1
       },
       {
         "fieldname": "revision_no",
         "label": "Revision No",
         "fieldtype": "Data",
+        "in_list_view": 0
+      },
+      {
+        "fieldname": "status",
+        "label": "PO Status",
+        "fieldtype": "Select",
+        "options": "Draft\nConfirmed\nIn Progress\nCompleted\nCancelled",
+        "default": "Confirmed",
+        "in_standard_filter": 1,
+        "in_preview": 1,
         "in_list_view": 1
       },
       {
-        "fieldname": "production_season",
-        "label": "Production Season",
-        "fieldtype": "Link",
-        "options": "Production Season"
-      },
-      {
-        "fieldname": "market",
-        "label": "Market",
-        "fieldtype": "Link",
-        "options": "Market"
+        "fieldname": "spl_po_dates_column",
+        "fieldtype": "Column Break"
       },
       {
         "fieldname": "order_date",
         "label": "Order Date",
-        "fieldtype": "Date"
+        "fieldtype": "Date",
+        "in_standard_filter": 0,
+        "in_preview": 1
       },
       {
         "fieldname": "delivery_date",
         "label": "Delivery Date",
-        "fieldtype": "Date"
+        "fieldtype": "Date",
+        "in_standard_filter": 1,
+        "in_list_view": 1
       },
       {
         "fieldname": "ship_date",
         "label": "Ship Date",
-        "fieldtype": "Date"
+        "fieldtype": "Date",
+        "in_standard_filter": 0
       },
       {
         "fieldname": "total_quantity",
         "label": "Total Quantity",
         "fieldtype": "Int",
-        "read_only": 1
+        "read_only": 1,
+        "in_preview": 1,
+        "in_list_view": 1
+      },
+      {
+        "fieldname": "spl_po_items_section",
+        "fieldtype": "Section Break",
+        "label": "Items"
+      },
+      {
+        "fieldname": "items",
+        "label": "Items",
+        "fieldtype": "Table",
+        "options": "SPL Purchase Order Item"
+      },
+      {
+        "fieldname": "note",
+        "label": "Note",
+        "fieldtype": "Small Text"
+      },
+      {
+        "fieldname": "spl_po_planning_tab",
+        "fieldtype": "Tab Break",
+        "label": "Planning"
+      },
+      {
+        "fieldname": "spl_po_planning_section",
+        "fieldtype": "Section Break",
+        "label": "Planning"
+      },
+      {
+        "fieldname": "production_season",
+        "label": "Production Season",
+        "fieldtype": "Link",
+        "options": "Production Season",
+        "in_standard_filter": 0
+      },
+      {
+        "fieldname": "market",
+        "label": "Market",
+        "fieldtype": "Link",
+        "options": "Market",
+        "in_standard_filter": 0
       },
       {
         "fieldname": "planning_year",
@@ -81,6 +136,10 @@
         "fieldname": "planning_season_code",
         "label": "Planning Season Code",
         "fieldtype": "Data"
+      },
+      {
+        "fieldname": "spl_po_classification_column",
+        "fieldtype": "Column Break"
       },
       {
         "fieldname": "global_business_unit",
@@ -103,9 +162,14 @@
         "fieldtype": "Data"
       },
       {
-        "fieldname": "revised_date",
-        "label": "Revised Date",
-        "fieldtype": "Date"
+        "fieldname": "spl_po_approval_tab",
+        "fieldtype": "Tab Break",
+        "label": "Approval"
+      },
+      {
+        "fieldname": "spl_po_approval_section",
+        "fieldtype": "Section Break",
+        "label": "Approval"
       },
       {
         "fieldname": "document_status_external",
@@ -123,6 +187,15 @@
         "fieldtype": "Date"
       },
       {
+        "fieldname": "revised_date",
+        "label": "Revised Date",
+        "fieldtype": "Date"
+      },
+      {
+        "fieldname": "spl_po_decision_column",
+        "fieldtype": "Column Break"
+      },
+      {
         "fieldname": "deadline_date",
         "label": "Deadline Date",
         "fieldtype": "Date"
@@ -136,6 +209,16 @@
         "fieldname": "decision_date",
         "label": "Decision Date",
         "fieldtype": "Date"
+      },
+      {
+        "fieldname": "spl_po_commercial_tab",
+        "fieldtype": "Tab Break",
+        "label": "Commercial"
+      },
+      {
+        "fieldname": "spl_po_billing_section",
+        "fieldtype": "Section Break",
+        "label": "Billing"
       },
       {
         "fieldname": "sales_contract_no",
@@ -153,6 +236,10 @@
         "fieldtype": "Small Text"
       },
       {
+        "fieldname": "spl_po_contact_column",
+        "fieldtype": "Column Break"
+      },
+      {
         "fieldname": "bill_to_telephone",
         "label": "Bill To Telephone",
         "fieldtype": "Data"
@@ -161,6 +248,11 @@
         "fieldname": "bill_to_person_in_charge",
         "label": "Bill To Person In Charge",
         "fieldtype": "Data"
+      },
+      {
+        "fieldname": "spl_po_terms_section",
+        "fieldtype": "Section Break",
+        "label": "Terms"
       },
       {
         "fieldname": "incoterms",
@@ -173,6 +265,10 @@
         "fieldtype": "Data"
       },
       {
+        "fieldname": "spl_po_payment_column",
+        "fieldtype": "Column Break"
+      },
+      {
         "fieldname": "payment_terms",
         "label": "Payment Terms",
         "fieldtype": "Data"
@@ -183,9 +279,24 @@
         "fieldtype": "Data"
       },
       {
+        "fieldname": "spl_po_conditions_section",
+        "fieldtype": "Section Break",
+        "label": "Order Conditions"
+      },
+      {
         "fieldname": "order_conditions",
         "label": "Order Conditions",
         "fieldtype": "Small Text"
+      },
+      {
+        "fieldname": "spl_po_logistics_tab",
+        "fieldtype": "Tab Break",
+        "label": "Logistics"
+      },
+      {
+        "fieldname": "spl_po_logistics_section",
+        "fieldtype": "Section Break",
+        "label": "Logistics"
       },
       {
         "fieldname": "order_plan_number",
@@ -203,6 +314,24 @@
         "fieldtype": "Date"
       },
       {
+        "fieldname": "spl_po_source_tab",
+        "fieldtype": "Tab Break",
+        "label": "Source"
+      },
+      {
+        "fieldname": "spl_po_source_section",
+        "fieldtype": "Section Break",
+        "label": "Source"
+      },
+      {
+        "fieldname": "source_key",
+        "label": "Source Key",
+        "fieldtype": "Data",
+        "reqd": 1,
+        "unique": 1,
+        "read_only": 1
+      },
+      {
         "fieldname": "imported_at",
         "label": "Imported At",
         "fieldtype": "Datetime",
@@ -212,24 +341,6 @@
         "fieldname": "last_source_file_path",
         "label": "Last Source File Path",
         "fieldtype": "Small Text"
-      },
-      {
-        "fieldname": "status",
-        "label": "PO Status",
-        "fieldtype": "Select",
-        "options": "Draft\nConfirmed\nIn Progress\nCompleted\nCancelled",
-        "default": "Confirmed"
-      },
-      {
-        "fieldname": "note",
-        "label": "Note",
-        "fieldtype": "Small Text"
-      },
-      {
-        "fieldname": "items",
-        "label": "Items",
-        "fieldtype": "Table",
-        "options": "SPL Purchase Order Item"
       }
     ],
     "permissions": [
@@ -244,7 +355,9 @@
     ],
     "actions": [],
     "links": [],
-    "states": []
+    "states": [],
+    "show_preview_popup": 1,
+    "title_field": "po_number"
   },
   "custom_fields": [],
   "property_setters": [],

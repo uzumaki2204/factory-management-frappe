@@ -45,7 +45,8 @@
       "show_dashboard": 0,
       "sort_options": 0,
       "translatable": 0,
-      "unique": 0
+      "unique": 0,
+      "insert_after": "api_endpoint_roles_section"
     }
   ],
   "doctype": {
@@ -67,6 +68,16 @@
     "email_append_to": 0,
     "engine": "InnoDB",
     "fields": [
+      {
+        "fieldname": "api_endpoint_overview_tab",
+        "fieldtype": "Tab Break",
+        "label": "Overview"
+      },
+      {
+        "fieldname": "api_endpoint_identity_section",
+        "fieldtype": "Section Break",
+        "label": "Endpoint"
+      },
       {
         "alignment": "",
         "allow_bulk_edit": 0,
@@ -91,7 +102,7 @@
         "in_import_template": 0,
         "in_list_view": 1,
         "in_preview": 0,
-        "in_standard_filter": 0,
+        "in_standard_filter": 1,
         "is_virtual": 0,
         "label": "Service",
         "length": 0,
@@ -142,7 +153,7 @@
         "in_global_search": 0,
         "in_import_template": 0,
         "in_list_view": 1,
-        "in_preview": 0,
+        "in_preview": 1,
         "in_standard_filter": 0,
         "is_virtual": 0,
         "label": "Operation ID",
@@ -193,7 +204,7 @@
         "in_global_search": 0,
         "in_import_template": 0,
         "in_list_view": 1,
-        "in_preview": 0,
+        "in_preview": 1,
         "in_standard_filter": 0,
         "is_virtual": 0,
         "label": "Path",
@@ -222,6 +233,10 @@
         "unique": 0
       },
       {
+        "fieldname": "api_endpoint_method_column",
+        "fieldtype": "Column Break"
+      },
+      {
         "alignment": "",
         "allow_bulk_edit": 0,
         "allow_in_quick_entry": 0,
@@ -244,8 +259,8 @@
         "in_global_search": 0,
         "in_import_template": 0,
         "in_list_view": 1,
-        "in_preview": 0,
-        "in_standard_filter": 0,
+        "in_preview": 1,
+        "in_standard_filter": 1,
         "is_virtual": 0,
         "label": "HTTP Method",
         "length": 0,
@@ -296,7 +311,7 @@
         "in_global_search": 0,
         "in_import_template": 0,
         "in_list_view": 0,
-        "in_preview": 0,
+        "in_preview": 1,
         "in_standard_filter": 0,
         "is_virtual": 0,
         "label": "Summary",
@@ -323,6 +338,63 @@
         "sticky": 0,
         "translatable": 0,
         "unique": 0
+      },
+      {
+        "alignment": "",
+        "allow_bulk_edit": 0,
+        "allow_in_quick_entry": 0,
+        "allow_on_submit": 0,
+        "bold": 0,
+        "button_color": "",
+        "collapsible": 0,
+        "columns": 0,
+        "default": "1",
+        "doctype": "DocField",
+        "fetch_if_empty": 0,
+        "fieldname": "is_active",
+        "fieldtype": "Check",
+        "hidden": 0,
+        "hide_border": 0,
+        "hide_days": 0,
+        "hide_seconds": 0,
+        "ignore_user_permissions": 0,
+        "ignore_xss_filter": 0,
+        "in_filter": 0,
+        "in_global_search": 0,
+        "in_import_template": 0,
+        "in_list_view": 1,
+        "in_preview": 0,
+        "in_standard_filter": 1,
+        "is_virtual": 0,
+        "label": "Active",
+        "length": 0,
+        "make_attachment_public": 0,
+        "mask": 0,
+        "no_copy": 0,
+        "non_negative": 0,
+        "not_nullable": 0,
+        "permlevel": 0,
+        "precision": "",
+        "print_hide": 0,
+        "print_hide_if_no_value": 0,
+        "read_only": 0,
+        "remember_last_selected_value": 0,
+        "report_hide": 0,
+        "reqd": 0,
+        "search_index": 0,
+        "set_only_once": 0,
+        "show_dashboard": 0,
+        "show_description_on_click": 0,
+        "show_on_timeline": 0,
+        "sort_options": 0,
+        "sticky": 0,
+        "translatable": 0,
+        "unique": 0
+      },
+      {
+        "fieldname": "api_endpoint_description_section",
+        "fieldtype": "Section Break",
+        "label": "Description"
       },
       {
         "alignment": "",
@@ -374,6 +446,16 @@
         "sticky": 0,
         "translatable": 0,
         "unique": 0
+      },
+      {
+        "fieldname": "api_endpoint_schema_tab",
+        "fieldtype": "Tab Break",
+        "label": "Schema"
+      },
+      {
+        "fieldname": "api_endpoint_tags_section",
+        "fieldtype": "Section Break",
+        "label": "Tags"
       },
       {
         "alignment": "",
@@ -428,6 +510,11 @@
         "unique": 0
       },
       {
+        "fieldname": "api_endpoint_parameters_section",
+        "fieldtype": "Section Break",
+        "label": "Parameters"
+      },
+      {
         "alignment": "",
         "allow_bulk_edit": 0,
         "allow_in_quick_entry": 0,
@@ -478,6 +565,11 @@
         "sticky": 0,
         "translatable": 0,
         "unique": 0
+      },
+      {
+        "fieldname": "api_endpoint_request_section",
+        "fieldtype": "Section Break",
+        "label": "Request Body"
       },
       {
         "alignment": "",
@@ -532,6 +624,11 @@
         "unique": 0
       },
       {
+        "fieldname": "api_endpoint_responses_section",
+        "fieldtype": "Section Break",
+        "label": "Responses"
+      },
+      {
         "alignment": "",
         "allow_bulk_edit": 0,
         "allow_in_quick_entry": 0,
@@ -582,6 +679,11 @@
         "sticky": 0,
         "translatable": 0,
         "unique": 0
+      },
+      {
+        "fieldname": "api_endpoint_security_section",
+        "fieldtype": "Section Break",
+        "label": "Security"
       },
       {
         "alignment": "",
@@ -636,56 +738,14 @@
         "unique": 0
       },
       {
-        "alignment": "",
-        "allow_bulk_edit": 0,
-        "allow_in_quick_entry": 0,
-        "allow_on_submit": 0,
-        "bold": 0,
-        "button_color": "",
-        "collapsible": 0,
-        "columns": 0,
-        "default": "1",
-        "doctype": "DocField",
-        "fetch_if_empty": 0,
-        "fieldname": "is_active",
-        "fieldtype": "Check",
-        "hidden": 0,
-        "hide_border": 0,
-        "hide_days": 0,
-        "hide_seconds": 0,
-        "ignore_user_permissions": 0,
-        "ignore_xss_filter": 0,
-        "in_filter": 0,
-        "in_global_search": 0,
-        "in_import_template": 0,
-        "in_list_view": 0,
-        "in_preview": 0,
-        "in_standard_filter": 0,
-        "is_virtual": 0,
-        "label": "Active",
-        "length": 0,
-        "make_attachment_public": 0,
-        "mask": 0,
-        "no_copy": 0,
-        "non_negative": 0,
-        "not_nullable": 0,
-        "permlevel": 0,
-        "precision": "",
-        "print_hide": 0,
-        "print_hide_if_no_value": 0,
-        "read_only": 0,
-        "remember_last_selected_value": 0,
-        "report_hide": 0,
-        "reqd": 0,
-        "search_index": 0,
-        "set_only_once": 0,
-        "show_dashboard": 0,
-        "show_description_on_click": 0,
-        "show_on_timeline": 0,
-        "sort_options": 0,
-        "sticky": 0,
-        "translatable": 0,
-        "unique": 0
+        "fieldname": "api_endpoint_access_tab",
+        "fieldtype": "Tab Break",
+        "label": "Access"
+      },
+      {
+        "fieldname": "api_endpoint_roles_section",
+        "fieldtype": "Section Break",
+        "label": "Allowed Roles"
       }
     ],
     "force_re_route_to_default_view": 0,
@@ -737,7 +797,7 @@
     "row_format": "Dynamic",
     "rows_threshold_for_grid_search": 20,
     "show_name_in_global_search": 0,
-    "show_preview_popup": 0,
+    "show_preview_popup": 1,
     "show_title_field_in_link": 0,
     "sort_field": "creation",
     "sort_order": "DESC",
@@ -745,7 +805,8 @@
     "track_changes": 1,
     "track_seen": 0,
     "track_views": 0,
-    "translated_doctype": 0
+    "translated_doctype": 0,
+    "title_field": "operation_id"
   },
   "property_setters": [],
   "roles": [
