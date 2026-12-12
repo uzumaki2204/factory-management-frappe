@@ -6,7 +6,12 @@
   "module": "Quality Control",
   "standard": "Yes",
   "roles": [
-    {"role": "QC Report Reader"},
-    {"role": "System Manager"}
-  ]
+    {
+      "role": "QC Report Reader"
+    },
+    {
+      "role": "System Manager"
+    }
+  ],
+  "icon": "clipboard-check"
 }

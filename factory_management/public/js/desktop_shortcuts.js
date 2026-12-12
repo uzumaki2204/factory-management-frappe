@@ -32,10 +32,24 @@
 
     let currentGrid = null;
 
+    function hideRedundantSplPin(grid) {
+        for (const item of grid.querySelectorAll(".icon-container, .desktop-icon, a")) {
+            const href = item.getAttribute("href") || item.querySelector("a")?.getAttribute("href") || "";
+            const title = (item.textContent || "").trim();
+            if (href.includes("spl-po-import") || title === "Import SPL") {
+                const tile = item.closest(".icon-container, .desktop-icon") || item;
+                if (!tile.dataset.factoryShortcut) {
+                    tile.style.display = "none";
+                }
+            }
+        }
+    }
+
     function addShortcuts() {
         const grid = document.querySelector(".desktop-container .icons-container .icons");
         if (!grid || !window.frappe || typeof frappe.render_template !== "function") return;
         grid.classList.add("factory-management-shortcuts");
+        hideRedundantSplPin(grid);
 
         const isSystemManager = frappe.session?.user === "Administrator" ||
             frappe.user?.has_role?.("System Manager") === true;

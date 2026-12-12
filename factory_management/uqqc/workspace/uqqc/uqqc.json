@@ -23,7 +23,8 @@
       "type": "Link",
       "label": "UQQC Report",
       "link_type": "Page",
-      "link_to": "uqqc-report"
+      "link_to": "uqqc-report",
+      "icon": "pie-chart"
     },
     {
       "type": "Link",
@@ -96,8 +97,14 @@
     }
   ],
   "roles": [
-    {"role": "QC Report Reader"},
-    {"role": "UQQC Catalog Manager"},
-    {"role": "System Manager"}
+    {
+      "role": "QC Report Reader"
+    },
+    {
+      "role": "UQQC Catalog Manager"
+    },
+    {
+      "role": "System Manager"
+    }
   ]
 }

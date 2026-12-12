@@ -1,11 +1,124 @@
-@media (min-width: 1200px) {
-    body.desktop-page .icons.factory-management-shortcuts {
-        grid-template-columns: repeat(8, 1fr);
-    }
+/* Desk home icon grid */
+body.desktop-page .desktop-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 28px 24px 44px;
 }
 
-@media (min-width: 1400px) {
-    body.desktop-page .icons.factory-management-shortcuts {
-        grid-template-columns: repeat(9, minmax(0, 1fr));
-    }
+body.desktop-page .icons.factory-management-shortcuts {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
+    gap: 20px 16px;
+    align-items: stretch;
+}
+
+body.desktop-page .icons.factory-management-shortcuts .icon-container,
+body.desktop-page .icons.factory-management-shortcuts .desktop-icon {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 14px 10px 12px;
+    border-radius: 14px;
+    border: 1px solid var(--border-color, #e2e8f0);
+    background: var(--card-bg, #ffffff);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+    min-height: 118px;
+    width: 100%;
+    margin: 0;
+}
+
+body.desktop-page .icons.factory-management-shortcuts .icon-container:hover,
+body.desktop-page .icons.factory-management-shortcuts .desktop-icon:hover {
+    transform: translateY(-2px);
+    border-color: var(--primary, #2563eb);
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+}
+
+body.desktop-page .icons.factory-management-shortcuts .icon-container:focus-within,
+body.desktop-page .icons.factory-management-shortcuts .desktop-icon:focus-within {
+    outline: 2px solid var(--primary, #2563eb);
+    outline-offset: 2px;
+}
+
+body.desktop-page .icons.factory-management-shortcuts .icon-link,
+body.desktop-page .icons.factory-management-shortcuts .app-icon {
+    width: 54px;
+    height: 54px;
+    border-radius: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 10px;
+}
+
+body.desktop-page .icons.factory-management-shortcuts .icon-title {
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.35;
+    text-align: center;
+    color: var(--text-color, #1e293b);
+    white-space: normal;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    word-break: break-word;
+    max-width: 100%;
+}
+
+/* Desk Sidebar alignment & readability (preserve custom Purchase Approval sidebar) */
+body:not(.pa-only-sidebar) .body-sidebar .standard-sidebar-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 34px;
+    padding: 5px 10px;
+    border-radius: 8px;
+    transition: background-color 0.12s ease;
+}
+
+body:not(.pa-only-sidebar) .body-sidebar .standard-sidebar-item .sidebar-item-icon {
+    width: 18px;
+    min-width: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted, #64748b);
+}
+
+body:not(.pa-only-sidebar) .body-sidebar .standard-sidebar-item .sidebar-item-label {
+    font-size: 13px;
+    line-height: 1.35;
+}
+
+body:not(.pa-only-sidebar) .body-sidebar .section-item > .standard-sidebar-item {
+    font-weight: 600;
+    margin-top: 6px;
+}
+
+/* Workspace cards & link rows */
+.layout-main-section .widget.links-widget-box,
+.layout-main-section .widget.shortcut-widget-box {
+    border-radius: 12px;
+    border: 1px solid var(--border-color, #e2e8f0);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    padding: 14px 16px;
+}
+
+.layout-main-section .widget.links-widget-box .widget-head {
+    padding-bottom: 8px;
+    margin-bottom: 6px;
+    border-bottom: 1px solid var(--subtle-fg, #f1f5f9);
+}
+
+.layout-main-section .widget.links-widget-box .link-item {
+    padding: 6px 8px;
+    border-radius: 7px;
+    transition: background-color 0.12s ease;
+}
+
+.layout-main-section .widget.links-widget-box .link-item:hover {
+    background: var(--subtle-fg, #f1f5f9);
 }

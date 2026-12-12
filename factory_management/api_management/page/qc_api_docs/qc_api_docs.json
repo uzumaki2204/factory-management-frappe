@@ -9,5 +9,6 @@
     {
       "role": "System Manager"
     }
-  ]
+  ],
+  "icon": "book-open"
 }

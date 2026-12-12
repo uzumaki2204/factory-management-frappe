@@ -14,20 +14,68 @@
   "sequence_id": 18,
   "content": "[{\"id\":\"qcTablet\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"QC Tablet (/qc)\",\"col\":3}},{\"id\":\"qcBreak\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"qcOps\",\"type\":\"card\",\"data\":{\"card_name\":\"Operations & Reports\",\"col\":6}},{\"id\":\"qcCatalog\",\"type\":\"card\",\"data\":{\"card_name\":\"Catalog & Mapping\",\"col\":6}}]",
   "links": [
-    {"type": "Card Break", "label": "Operations & Reports", "link_count": 3},
-    {"type": "Link", "label": "Báo cáo QC nội bộ", "link_type": "Page", "link_to": "qc-internal-report"},
-    {"type": "Link", "label": "QC Inspection Event", "link_type": "DocType", "link_to": "QC Inspection Event"},
-    {"type": "Link", "label": "QC Favorite", "link_type": "DocType", "link_to": "QC Favorite"},
-    {"type": "Card Break", "label": "Catalog & Mapping", "link_count": 3},
-    {"type": "Link", "label": "QC Defect", "link_type": "DocType", "link_to": "QC Defect"},
-    {"type": "Link", "label": "QC Defect Position", "link_type": "DocType", "link_to": "QC Defect Position"},
-    {"type": "Link", "label": "QC Legacy Map", "link_type": "DocType", "link_to": "QC Legacy Map"}
+    {
+      "type": "Card Break",
+      "label": "Operations & Reports",
+      "link_count": 3
+    },
+    {
+      "type": "Link",
+      "label": "Báo cáo QC nội bộ",
+      "link_type": "Page",
+      "link_to": "qc-internal-report",
+      "icon": "clipboard-check"
+    },
+    {
+      "type": "Link",
+      "label": "QC Inspection Event",
+      "link_type": "DocType",
+      "link_to": "QC Inspection Event"
+    },
+    {
+      "type": "Link",
+      "label": "QC Favorite",
+      "link_type": "DocType",
+      "link_to": "QC Favorite"
+    },
+    {
+      "type": "Card Break",
+      "label": "Catalog & Mapping",
+      "link_count": 3
+    },
+    {
+      "type": "Link",
+      "label": "QC Defect",
+      "link_type": "DocType",
+      "link_to": "QC Defect"
+    },
+    {
+      "type": "Link",
+      "label": "QC Defect Position",
+      "link_type": "DocType",
+      "link_to": "QC Defect Position"
+    },
+    {
+      "type": "Link",
+      "label": "QC Legacy Map",
+      "link_type": "DocType",
+      "link_to": "QC Legacy Map"
+    }
   ],
   "shortcuts": [
-    {"type": "URL", "label": "QC Tablet (/qc)", "url": "/qc", "color": "Blue"}
+    {
+      "type": "URL",
+      "label": "QC Tablet (/qc)",
+      "url": "/qc",
+      "color": "Blue"
+    }
   ],
   "roles": [
-    {"role": "QC Report Reader"},
-    {"role": "System Manager"}
+    {
+      "role": "QC Report Reader"
+    },
+    {
+      "role": "System Manager"
+    }
   ]
 }

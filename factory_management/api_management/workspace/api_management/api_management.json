@@ -14,13 +14,35 @@
   "sequence_id": 25,
   "content": "[{\"id\":\"apiDocsCard\",\"type\":\"card\",\"data\":{\"card_name\":\"API Documentation\",\"col\":6}}]",
   "links": [
-    {"type": "Card Break", "label": "API Documentation", "link_count": 3},
-    {"type": "Link", "label": "API Documentation", "link_type": "Page", "link_to": "qc-api-docs"},
-    {"type": "Link", "label": "API Documentation Service", "link_type": "DocType", "link_to": "API Documentation Service"},
-    {"type": "Link", "label": "API Documentation Endpoint", "link_type": "DocType", "link_to": "API Documentation Endpoint"}
+    {
+      "type": "Card Break",
+      "label": "API Documentation",
+      "link_count": 3
+    },
+    {
+      "type": "Link",
+      "label": "API Documentation",
+      "link_type": "Page",
+      "link_to": "qc-api-docs",
+      "icon": "book-open"
+    },
+    {
+      "type": "Link",
+      "label": "API Documentation Service",
+      "link_type": "DocType",
+      "link_to": "API Documentation Service"
+    },
+    {
+      "type": "Link",
+      "label": "API Documentation Endpoint",
+      "link_type": "DocType",
+      "link_to": "API Documentation Endpoint"
+    }
   ],
   "shortcuts": [],
   "roles": [
-    {"role": "System Manager"}
+    {
+      "role": "System Manager"
+    }
   ]
 }

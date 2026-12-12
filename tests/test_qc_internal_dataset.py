@@ -1,0 +1,102 @@
+"""Tests for QC Internal Dataset Script Report and Desk unpin/icon sync."""
+
+import importlib.util
+import json
+import sys
+import types
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def _load_module(name, rel_path, frappe_stub):
+    path = ROOT / rel_path
+    with patch.dict(sys.modules, {"frappe": frappe_stub, "frappe.utils": frappe_stub.utils}):
+        spec = importlib.util.spec_from_file_location(name, path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return module
+
+
+class QcInternalDatasetTests(unittest.TestCase):
+    def test_report_json_is_script_report_with_icon(self):
+        meta = json.loads(
+            (ROOT / "factory_management/quality_control/report/qc_internal_dataset/qc_internal_dataset.json")
+            .read_text(encoding="utf-8")
+        )
+        self.assertEqual(meta["report_type"], "Script Report")
+        self.assertEqual(meta["icon"], "bar-chart-2")
+
+    def test_execute_with_empty_filters_populates_all_sql_params(self):
+        captured = []
+        frappe_stub = types.ModuleType("frappe")
+        frappe_stub._dict = lambda d=None: dict(d or {})
+        frappe_stub.utils = types.ModuleType("frappe.utils")
+        frappe_stub.utils.today = lambda: "2026-12-12"
+        frappe_stub.db = types.SimpleNamespace(
+            sql=lambda query, params=None, as_dict=False: captured.append(params) or []
+        )
+
+        mod = _load_module(
+            "qc_internal_dataset_under_test",
+            "factory_management/quality_control/report/qc_internal_dataset/qc_internal_dataset.py",
+            frappe_stub,
+        )
+        for arg in (None, {}):
+            cols, rows = mod.execute(arg)
+            self.assertEqual(rows, [])
+            self.assertEqual(cols[0]["fieldname"], "occurredDate")
+            self.assertEqual(cols[-1]["fieldname"], "quantitySummary")
+
+        self.assertEqual(len(captured), 2)
+        for params in captured:
+            self.assertEqual(params["from_date"], "2026-12-12")
+            self.assertEqual(params["to_date"], "2026-12-12")
+            for opt in mod.OPTIONAL_FILTERS:
+                self.assertIn(opt, params)
+                self.assertEqual(params[opt], "")
+
+
+class UnpinImportSplAndSidebarIconsTests(unittest.TestCase):
+    def test_unpin_and_sidebar_sync(self):
+        deleted = []
+        updated = []
+        frappe_stub = types.ModuleType("frappe")
+        frappe_stub.utils = types.ModuleType("frappe.utils")
+        frappe_stub.db = types.SimpleNamespace(
+            exists=lambda dt, name: name in {"Desktop Icon", "Workspace Sidebar Item"},
+            set_value=lambda dt, name, field, val, update_modified=False: updated.append((dt, name, field, val)),
+        )
+
+        def get_all(dt, filters=None, fields=None, limit_page_length=None):
+            if dt == "Desktop Icon":
+                return [
+                    {"name": "Import SPL", "label": "Import SPL", "link_to": "spl-po-import"},
+                    {"name": "Factory Management", "label": "Factory Management", "link_to": "Factory Management"},
+                ]
+            if dt == "Workspace Sidebar Item" and filters == {"link_type": "Page", "link_to": "spl-po-import"}:
+                return [{"name": "item-1", "icon": ""}]
+            if dt == "Workspace Sidebar Item" and filters == {"link_type": "Report", "link_to": "QC Internal Dataset"}:
+                return [{"name": "item-2", "icon": None}]
+            return []
+
+        frappe_stub.get_all = get_all
+        frappe_stub.delete_doc = lambda dt, name, **kw: deleted.append((dt, name))
+        frappe_stub.clear_cache = lambda: None
+
+        mod = _load_module(
+            "unpin_spl_under_test",
+            "factory_management/patches/unpin_import_spl_desktop_icon.py",
+            frappe_stub,
+        )
+        mod.execute()
+        self.assertEqual(deleted, [("Desktop Icon", "Import SPL")])
+        self.assertIn(("Workspace Sidebar Item", "item-1", "icon", "upload"), updated)
+        self.assertIn(("Workspace Sidebar Item", "item-2", "icon", "bar-chart-2"), updated)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,7 +1,7 @@
 frappe.query_reports['QC Internal Dataset'] = {
   filters: [
-    {fieldname: 'from_date', label: __('From Date'), fieldtype: 'Date', reqd: 1},
-    {fieldname: 'to_date', label: __('To Date'), fieldtype: 'Date', reqd: 1},
+    {fieldname: 'from_date', label: __('From Date'), fieldtype: 'Date', reqd: 1, default: frappe.datetime.get_today()},
+    {fieldname: 'to_date', label: __('To Date'), fieldtype: 'Date', reqd: 1, default: frappe.datetime.get_today()},
     {fieldname: 'qc', label: __('QC'), fieldtype: 'Select', options: '\nQC1\nQC2'},
     {fieldname: 'company', label: __('Company'), fieldtype: 'Link', options: 'Company',
       link_filters: JSON.stringify([['Company', 'contract_management_only', '=', 0]])},
