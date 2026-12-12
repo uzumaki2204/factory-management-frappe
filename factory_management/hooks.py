@@ -73,6 +73,10 @@ doc_events = {
     "ProductSize": {"after_rename": "factory_management.uqqc.rollup.after_rename"},
     "Trim": {"before_validate": "factory_management.trim.identity.set_derived_fields"},
     "Factory": {"before_naming": "factory_management.factory_naming.before_naming"},
+    "Line Group": {
+        "validate": "factory_management.line_group_assignment.validate_line_group",
+        "on_update": "factory_management.line_group_assignment.sync_line_group_assignments",
+    },
     "Line Group Assignment": {
         "before_validate": "factory_management.line_group_assignment.ensure_assignment_uid",
     },
@@ -81,6 +85,7 @@ doc_events = {
 app_include_js = [
     "factory_device.bundle.js",
     "/assets/factory_management/js/factory_device_list.js",
+    "/assets/factory_management/js/line_group_form.js",
     "/assets/factory_management/js/hide_id_list_defaults.js",
     "/assets/factory_management/js/dock_url_fix_v1.js",
     "/assets/factory_management/js/desktop_shortcuts.js",

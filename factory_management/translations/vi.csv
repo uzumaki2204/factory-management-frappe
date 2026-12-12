@@ -506,3 +506,9 @@ Order,Đơn hàng
 Price,Đơn giá
 Schema,Cấu trúc dữ liệu
 Terms,Điều khoản
+Merged Lines,Chuyền thành phần
+Line 1,Chuyền 1
+Line 2,Chuyền 2
+Please select both Line 1 and Line 2.,Vui lòng chọn đầy đủ cả Chuyền 1 và Chuyền 2.
+Line 1 and Line 2 must be different production lines.,Chuyền 1 và Chuyền 2 phải khác nhau.
+Selected production lines must belong to the same Company and Factory as the Line Group.,Các chuyền được chọn phải thuộc cùng Công ty và Nhà máy với Chuyền gộp.

@@ -468,3 +468,9 @@ Page size must be between 1 and 500.,Page size must be between 1 and 500.
 Select at most 100 values per filter.,Select at most 100 values per filter.
 Report export failed. Try again.,Report export failed. Try again.
 Showing the first 500 rows. Open UQQC Report for more pages and a complete CSV export.,Showing the first 500 rows. Open UQQC Report for more pages and a complete CSV export.
+Merged Lines,Merged Lines
+Line 1,Line 1
+Line 2,Line 2
+Please select both Line 1 and Line 2.,Please select both Line 1 and Line 2.
+Line 1 and Line 2 must be different production lines.,Line 1 and Line 2 must be different production lines.
+Selected production lines must belong to the same Company and Factory as the Line Group.,Selected production lines must belong to the same Company and Factory as the Line Group.

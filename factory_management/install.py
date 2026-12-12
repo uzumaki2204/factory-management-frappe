@@ -90,6 +90,8 @@ MASTER_TYPES = {
         field("company", "Company", "Link", "Company", link_filters=COMPANY_LINK_FILTERS),
         field("factory", "Factory", "Link", "Factory"),
         field("is_active", "Active", "Check", default="1"),
+        field("line_1", "Line 1", "Link", "Production Line"),
+        field("line_2", "Line 2", "Link", "Production Line"),
         field("legacy_id", "Legacy ID", read_only=1),
     ],
     "Production Line": [
@@ -619,11 +621,13 @@ def ensure_schema():
     ensure_trim()
     frappe.reload_doc("factory_management", "report", "qc_internal_dataset", force=True)
     from factory_management.patches.unpin_import_spl_desktop_icon import (
+        move_factory_device_sidebar_link,
         sync_sidebar_icons,
         unpin_import_spl,
     )
     unpin_import_spl()
     sync_sidebar_icons()
+    move_factory_device_sidebar_link()
     frappe.clear_cache()
 
 

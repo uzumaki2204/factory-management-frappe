@@ -57,7 +57,22 @@ def sync_sidebar_icons():
                         frappe.db.set_value(target_dt, row["name"], "icon", icon, update_modified=False)
 
 
+def move_factory_device_sidebar_link():
+    """Remove Factory Device from Factory Management sidebar so it lives under KTG Master Data."""
+    for target_dt in ("Workspace Sidebar Item", "Sidebar Item"):
+        if not frappe.db.exists("DocType", target_dt):
+            continue
+        rows = frappe.get_all(
+            target_dt,
+            filters={"link_type": "DocType", "link_to": "Factory Device", "parent": "Factory Management"},
+            fields=["name"],
+        )
+        for row in rows:
+            frappe.delete_doc(target_dt, row["name"], ignore_permissions=True, force=True)
+
+
 def execute():
     unpin_import_spl()
     sync_sidebar_icons()
+    move_factory_device_sidebar_link()
     frappe.clear_cache()

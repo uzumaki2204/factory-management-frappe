@@ -17,13 +17,7 @@
     {
       "type": "Card Break",
       "label": "Devices & Setup",
-      "link_count": 3
-    },
-    {
-      "type": "Link",
-      "label": "Factory Device",
-      "link_type": "DocType",
-      "link_to": "Factory Device"
+      "link_count": 2
     },
     {
       "type": "Link",

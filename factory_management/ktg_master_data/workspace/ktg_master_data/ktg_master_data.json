@@ -14,10 +14,11 @@
   "sequence_id": 15,
   "content": "[{\"id\":\"mdOrgLines\",\"type\":\"card\",\"data\":{\"card_name\":\"Organization & Lines\",\"col\":6}},{\"id\":\"mdProducts\",\"type\":\"card\",\"data\":{\"card_name\":\"Products & Catalog\",\"col\":6}}]",
   "links": [
-    {"type": "Card Break", "label": "Organization & Lines", "link_count": 6},
+    {"type": "Card Break", "label": "Organization & Lines", "link_count": 7},
     {"type": "Link", "label": "Company", "link_type": "DocType", "link_to": "Company"},
     {"type": "Link", "label": "Department", "link_type": "DocType", "link_to": "Department"},
     {"type": "Link", "label": "Factory", "link_type": "DocType", "link_to": "Factory"},
+    {"type": "Link", "label": "Factory Device", "link_type": "DocType", "link_to": "Factory Device"},
     {"type": "Link", "label": "Production Line", "link_type": "DocType", "link_to": "Production Line"},
     {"type": "Link", "label": "Line Group", "link_type": "DocType", "link_to": "Line Group"},
     {"type": "Link", "label": "Line Group Assignment", "link_type": "DocType", "link_to": "Line Group Assignment"},
