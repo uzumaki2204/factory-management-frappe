@@ -617,7 +617,7 @@ def ensure_schema():
     ensure_spl_po()
     from factory_management.trim.provision import ensure as ensure_trim
     ensure_trim()
-    frappe.reload_doc("quality_control", "report", "qc_internal_dataset", force=True)
+    frappe.reload_doc("factory_management", "report", "qc_internal_dataset", force=True)
     from factory_management.patches.unpin_import_spl_desktop_icon import (
         sync_sidebar_icons,
         unpin_import_spl,

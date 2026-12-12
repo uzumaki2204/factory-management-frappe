@@ -22,13 +22,17 @@ def _load_module(name, rel_path, frappe_stub):
 
 
 class QcInternalDatasetTests(unittest.TestCase):
-    def test_report_json_is_script_report_with_icon(self):
+    def test_report_json_is_script_report_with_icon_and_matching_module_path(self):
         meta = json.loads(
-            (ROOT / "factory_management/quality_control/report/qc_internal_dataset/qc_internal_dataset.json")
+            (ROOT / "factory_management/factory_management/report/qc_internal_dataset/qc_internal_dataset.json")
             .read_text(encoding="utf-8")
         )
+        self.assertEqual(meta["module"], "Factory Management")
         self.assertEqual(meta["report_type"], "Script Report")
         self.assertEqual(meta["icon"], "bar-chart-2")
+        self.assertTrue((ROOT / "factory_management/factory_management/report/__init__.py").is_file())
+        self.assertTrue((ROOT / "factory_management/factory_management/report/qc_internal_dataset/__init__.py").is_file())
+        self.assertTrue((ROOT / "factory_management/factory_management/report/qc_internal_dataset/qc_internal_dataset.js").is_file())
 
     def test_execute_with_empty_filters_populates_all_sql_params(self):
         captured = []
@@ -40,16 +44,17 @@ class QcInternalDatasetTests(unittest.TestCase):
             sql=lambda query, params=None, as_dict=False: captured.append(params) or []
         )
 
-        mod = _load_module(
-            "qc_internal_dataset_under_test",
-            "factory_management/quality_control/report/qc_internal_dataset/qc_internal_dataset.py",
-            frappe_stub,
-        )
-        for arg in (None, {}):
-            cols, rows = mod.execute(arg)
-            self.assertEqual(rows, [])
-            self.assertEqual(cols[0]["fieldname"], "occurredDate")
-            self.assertEqual(cols[-1]["fieldname"], "quantitySummary")
+        if str(ROOT) not in sys.path:
+            sys.path.insert(0, str(ROOT))
+        with patch.dict(sys.modules, {"frappe": frappe_stub, "frappe.utils": frappe_stub.utils}):
+            import importlib
+            mod = importlib.import_module("factory_management.factory_management.report.qc_internal_dataset.qc_internal_dataset")
+            mod = importlib.reload(mod)
+            for arg in (None, {}):
+                cols, rows = mod.execute(arg)
+                self.assertEqual(rows, [])
+                self.assertEqual(cols[0]["fieldname"], "occurredDate")
+                self.assertEqual(cols[-1]["fieldname"], "quantitySummary")
 
         self.assertEqual(len(captured), 2)
         for params in captured:
