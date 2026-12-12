@@ -115,48 +115,6 @@ body.desktop-page .desktop-icon .icon-title {
     max-width: 100%;
 }
 
-/* Desk Sidebar alignment & readability (preserve custom Purchase Approval sidebar) */
-body:not(.pa-only-sidebar) .body-sidebar .standard-sidebar-item {
-    border-radius: 8px;
-    transition: background-color 0.12s ease;
-}
-
-body:not(.pa-only-sidebar) .body-sidebar-container.expanded .body-sidebar .standard-sidebar-item .item-anchor {
-    min-height: 32px;
-    padding: 0 8px;
-}
-
-body:not(.pa-only-sidebar) .body-sidebar .standard-sidebar-item .sidebar-item-icon {
-    width: 16px;
-    min-width: 16px;
-    flex: 0 0 16px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--text-muted, #64748b);
-}
-
-body:not(.pa-only-sidebar) .body-sidebar .standard-sidebar-item .sidebar-item-label {
-    font-size: 13px;
-    line-height: 1.35;
-}
-
-body:not(.pa-only-sidebar) .body-sidebar-container:not(.expanded) .body-sidebar .standard-sidebar-item {
-    padding: 0;
-    gap: 0;
-}
-
-body:not(.pa-only-sidebar) .body-sidebar-container:not(.expanded) .body-sidebar .standard-sidebar-item .item-anchor {
-    padding: 0;
-    justify-content: center;
-    gap: 0;
-}
-
-body:not(.pa-only-sidebar) .body-sidebar .section-item > .standard-sidebar-item {
-    font-weight: 600;
-    margin-top: 6px;
-}
-
 /* Workspace cards & link rows */
 .layout-main-section .widget.links-widget-box,
 .layout-main-section .widget.shortcut-widget-box {
