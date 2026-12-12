@@ -1,1 +1,171 @@
-@import "./desktop_shortcuts.css";
+/* Desk home icon grid */
+body.desktop-page .desktop-container {
+    display: block;
+    max-width: 1020px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 32px 24px 56px;
+}
+
+body.desktop-page .desktop-container .icons-container {
+    margin-top: 24px;
+    padding: 0;
+    width: 100%;
+}
+
+body.desktop-page .desktop-container .icons-container .icons,
+body.desktop-page .icons.factory-management-shortcuts {
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    grid-template-rows: auto;
+    gap: 18px 14px;
+    width: 100%;
+    justify-items: stretch;
+    align-items: stretch;
+}
+
+@media (max-width: 992px) {
+    body.desktop-page .desktop-container .icons-container .icons,
+    body.desktop-page .icons.factory-management-shortcuts {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    }
+}
+
+@media (max-width: 576px) {
+    body.desktop-page .desktop-container .icons-container .icons,
+    body.desktop-page .icons.factory-management-shortcuts {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 12px 10px;
+    }
+}
+
+body.desktop-page .desktop-icon {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    width: 100%;
+    height: auto;
+    min-height: 118px;
+    padding: 14px 10px 12px;
+    border-radius: 16px;
+    border: 1px solid transparent;
+    background: transparent;
+    box-shadow: none;
+    transition: background-color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease, transform 0.14s ease;
+    margin: 0;
+}
+
+body.desktop-page .desktop-icon:hover {
+    transform: translateY(-2px);
+    background: var(--card-bg, #ffffff);
+    border-color: var(--border-color, #e2e8f0);
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+}
+
+body.desktop-page .desktop-icon:focus-within {
+    outline: 2px solid var(--primary, #2563eb);
+    outline-offset: 2px;
+}
+
+body.desktop-page .desktop-icon .icon-container {
+    width: 56px;
+    height: 56px;
+    padding: 0;
+    border-radius: 15px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+body.desktop-page .desktop-icon .icon-container img.app-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 15px;
+    object-fit: contain;
+}
+
+body.desktop-page .desktop-icon .icon-caption {
+    height: auto;
+    min-height: 34px;
+    width: 100%;
+    text-align: center;
+    white-space: normal;
+    text-wrap: wrap;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 2px;
+}
+
+body.desktop-page .desktop-icon .icon-title {
+    font-size: 13.5px;
+    font-weight: 500;
+    line-height: 1.35;
+    text-align: center;
+    color: var(--text-color, #1e293b);
+    white-space: normal;
+    overflow: visible;
+    text-overflow: unset;
+    word-break: break-word;
+    overflow-wrap: break-word;
+    max-width: 100%;
+}
+
+/* Desk Sidebar alignment & readability (preserve custom Purchase Approval sidebar) */
+body:not(.pa-only-sidebar) .body-sidebar .standard-sidebar-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 34px;
+    padding: 5px 10px;
+    border-radius: 8px;
+    transition: background-color 0.12s ease;
+}
+
+body:not(.pa-only-sidebar) .body-sidebar .standard-sidebar-item .sidebar-item-icon {
+    width: 18px;
+    min-width: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted, #64748b);
+}
+
+body:not(.pa-only-sidebar) .body-sidebar .standard-sidebar-item .sidebar-item-label {
+    font-size: 13px;
+    line-height: 1.35;
+}
+
+body:not(.pa-only-sidebar) .body-sidebar .section-item > .standard-sidebar-item {
+    font-weight: 600;
+    margin-top: 6px;
+}
+
+/* Workspace cards & link rows */
+.layout-main-section .widget.links-widget-box,
+.layout-main-section .widget.shortcut-widget-box {
+    border-radius: 12px;
+    border: 1px solid var(--border-color, #e2e8f0);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    padding: 14px 16px;
+}
+
+.layout-main-section .widget.links-widget-box .widget-head {
+    padding-bottom: 8px;
+    margin-bottom: 6px;
+    border-bottom: 1px solid var(--subtle-fg, #f1f5f9);
+}
+
+.layout-main-section .widget.links-widget-box .link-item {
+    padding: 6px 8px;
+    border-radius: 7px;
+    transition: background-color 0.12s ease;
+}
+
+.layout-main-section .widget.links-widget-box .link-item:hover {
+    background: var(--subtle-fg, #f1f5f9);
+}
