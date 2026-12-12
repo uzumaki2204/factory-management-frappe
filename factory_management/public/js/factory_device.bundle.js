@@ -1,6 +1,3 @@
-import "./desktop_shortcuts.js";
-import "./sidebar_page_icons.js";
-
 // Factory Device is a Custom DocType, so load through app_include_js.
 frappe.ui.form.on("Factory Device", {
 	setup(frm) {

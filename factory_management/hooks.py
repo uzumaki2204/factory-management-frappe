@@ -88,10 +88,12 @@ app_include_js = [
     "/assets/factory_management/js/line_group_form.js",
     "/assets/factory_management/js/hide_id_list_defaults.js",
     "/assets/factory_management/js/dock_url_fix_v1.js",
+    "/assets/factory_management/js/desktop_shortcuts.js",
+    "/assets/factory_management/js/sidebar_page_icons.js",
     "/assets/factory_management/js/spl_import_settings.js",
 ]
 app_include_css = [
-    "factory_management.bundle.css",
+    "/assets/factory_management/css/desktop_shortcuts.css",
     "/assets/factory_management/css/import_pages.css",
     "/assets/factory_management/css/spl_import_settings.css",
     "/assets/factory_management/css/uqqc_report.css",
