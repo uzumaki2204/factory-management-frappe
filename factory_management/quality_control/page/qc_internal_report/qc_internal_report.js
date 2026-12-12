@@ -333,12 +333,10 @@ async function initializeQcInternalReport(wrapper) {
     try {
       await rendererReady;
       const response = await frappe.call({
-        method: 'frappe.desk.query_report.run',
+        method: 'factory_management.quality_control.internal_report.get_dataset',
         type: 'POST',
         args: {
-          report_name: 'QC Internal Dataset',
           filters: JSON.stringify(filters),
-          are_default_filters: 0,
         },
       });
       if (request !== state.request) return;

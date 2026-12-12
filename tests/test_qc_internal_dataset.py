@@ -1,4 +1,4 @@
-"""Tests for QC Internal Dataset Script Report and Desk unpin/icon sync."""
+"""Tests for Quality Control internal report backend and Desk menu/icon sync."""
 
 import importlib.util
 import json
@@ -22,17 +22,39 @@ def _load_module(name, rel_path, frappe_stub):
 
 
 class QcInternalDatasetTests(unittest.TestCase):
-    def test_report_json_is_script_report_with_icon_and_matching_module_path(self):
-        meta = json.loads(
-            (ROOT / "factory_management/factory_management/report/qc_internal_dataset/qc_internal_dataset.json")
-            .read_text(encoding="utf-8")
+    def test_qc_internal_dataset_report_removed_and_backend_moved_to_quality_control(self):
+        self.assertFalse((ROOT / "factory_management/factory_management/report/qc_internal_dataset").exists())
+        self.assertTrue((ROOT / "factory_management/quality_control/internal_report.py").is_file())
+        page_js = (
+            ROOT / "factory_management/quality_control/page/qc_internal_report/qc_internal_report.js"
+        ).read_text(encoding="utf-8")
+        self.assertIn("factory_management.quality_control.internal_report.get_dataset", page_js)
+        self.assertNotIn("QC Internal Dataset", page_js)
+
+    def test_get_dataset_enforces_roles_and_returns_columns_and_result(self):
+        captured = []
+        frappe_stub = self._make_frappe_stub(
+            captured,
+            rows_factory=lambda _: [{"occurredDate": "2026-12-12", "quantitySummary": 5}],
         )
-        self.assertEqual(meta["module"], "Factory Management")
-        self.assertEqual(meta["report_type"], "Script Report")
-        self.assertEqual(meta["icon"], "bar-chart-2")
-        self.assertTrue((ROOT / "factory_management/factory_management/report/__init__.py").is_file())
-        self.assertTrue((ROOT / "factory_management/factory_management/report/qc_internal_dataset/__init__.py").is_file())
-        self.assertTrue((ROOT / "factory_management/factory_management/report/qc_internal_dataset/qc_internal_dataset.js").is_file())
+        frappe_stub.whitelist = lambda *a, **kw: (lambda fn: fn)
+        frappe_stub.PermissionError = PermissionError
+        frappe_stub.session = types.SimpleNamespace(user="Guest")
+        frappe_stub.get_roles = lambda user=None: []
+        mod = self._load_dataset_module(frappe_stub)
+
+        with self.assertRaises(PermissionError):
+            mod.get_dataset()
+
+        frappe_stub.session = types.SimpleNamespace(user="viewer@example.invalid")
+        frappe_stub.get_roles = lambda user=None: ["Desk User"]
+        with self.assertRaises(PermissionError):
+            mod.get_dataset(json.dumps({"from_date": "2026-12-12", "to_date": "2026-12-12"}))
+
+        frappe_stub.get_roles = lambda user=None: ["QC Report Reader"]
+        payload = mod.get_dataset(json.dumps({"from_date": "2026-12-12", "to_date": "2026-12-12"}))
+        self.assertEqual(payload["columns"][0]["fieldname"], "occurredDate")
+        self.assertEqual(payload["result"], [{"occurredDate": "2026-12-12", "quantitySummary": 5}])
 
     def test_execute_with_empty_filters_omits_unused_where_clauses_and_uses_narrow_group_by(self):
         captured = []
@@ -208,6 +230,8 @@ class QcInternalDatasetTests(unittest.TestCase):
         frappe_stub._ = lambda value: value
         frappe_stub._dict = lambda d=None: dict(d or {})
         frappe_stub.ValidationError = ValueError
+        frappe_stub.PermissionError = PermissionError
+        frappe_stub.whitelist = lambda *a, **kw: (lambda fn: fn)
         frappe_stub.throw = lambda message, exc=ValueError: (_ for _ in ()).throw(exc(message))
         frappe_stub.utils = types.ModuleType("frappe.utils")
         frappe_stub.utils.today = lambda: "2026-12-12"
@@ -226,9 +250,7 @@ class QcInternalDatasetTests(unittest.TestCase):
             sys.path.insert(0, str(ROOT))
         with patch.dict(sys.modules, {"frappe": frappe_stub, "frappe.utils": frappe_stub.utils}):
             import importlib
-            mod = importlib.import_module(
-                "factory_management.factory_management.report.qc_internal_dataset.qc_internal_dataset"
-            )
+            mod = importlib.import_module("factory_management.quality_control.internal_report")
             return importlib.reload(mod)
 
 
@@ -236,13 +258,43 @@ class UnpinImportSplAndSidebarIconsTests(unittest.TestCase):
     def test_unpin_move_device_and_sidebar_sync(self):
         deleted = []
         updated = []
-        saved_sidebars = []
+        saved_sidebars = {}
         frappe_stub = types.ModuleType("frappe")
         frappe_stub.utils = types.ModuleType("frappe.utils")
+        existing_doctypes = {
+            "DocType",
+            "Dock Item",
+            "Workspace",
+            "Sidebar",
+            "Sidebar Item",
+            "Desktop Icon",
+            "Workspace Sidebar Item",
+            "Report",
+        }
+        existing_docs = {
+            "Desktop Icon",
+            "Dock Item",
+            "Workspace",
+            "Workspace Sidebar Item",
+            "Sidebar",
+            "Sidebar Item",
+            "Report",
+            "KTG Master Data",
+            "Factory Management",
+            "Quality Control",
+            "QC Internal Dataset",
+        }
+
+        def db_get_value(dt, name, field):
+            if dt == "Workspace" and name == "Quality Control" and field == "icon":
+                return "check-circle"
+            if dt == "Sidebar" and name == "Quality Control" and field == "header_icon":
+                return "circle-check"
+            return None
+
         frappe_stub.db = types.SimpleNamespace(
-            exists=lambda dt, name=None: (dt in {"DocType", "Sidebar", "Sidebar Item", "Desktop Icon", "Workspace Sidebar Item"}) and (
-                name is None or name in {"Desktop Icon", "Workspace Sidebar Item", "Sidebar", "Sidebar Item", "KTG Master Data"}
-            ),
+            exists=lambda dt, name=None: (dt in existing_doctypes) and (name is None or name in existing_docs),
+            get_value=db_get_value,
             set_value=lambda dt, name, field, val, update_modified=False: updated.append((dt, name, field, val)),
         )
 
@@ -250,11 +302,14 @@ class UnpinImportSplAndSidebarIconsTests(unittest.TestCase):
             if dt == "Desktop Icon":
                 return [
                     {"name": "Import SPL", "label": "Import SPL", "link_to": "spl-po-import"},
+                    {"name": "QC Internal Dataset", "label": "QC Internal Dataset", "link_to": "QC Internal Dataset"},
                     {"name": "Factory Management", "label": "Factory Management", "link_to": "Factory Management"},
                 ]
+            if dt == "Dock Item" and filters == {"link_to": "Quality Control"}:
+                return [{"name": "dock-qc", "icon": "check-circle"}]
             if dt == "Workspace Sidebar Item" and filters == {"link_type": "Page", "link_to": "spl-po-import"}:
                 return [{"name": "item-1", "icon": ""}]
-            if dt == "Workspace Sidebar Item" and filters == {"link_type": "Report", "link_to": "QC Internal Dataset"}:
+            if dt == "Workspace Sidebar Item" and filters == {"link_type": "Report", "link_to": "UQQC Item Summary"}:
                 return [{"name": "item-2", "icon": None}]
             if dt == "Sidebar Item" and filters == {"link_type": "DocType", "link_to": "Factory Device", "parent": "Factory Management"}:
                 return [{"name": "old-fd-item"}]
@@ -263,17 +318,37 @@ class UnpinImportSplAndSidebarIconsTests(unittest.TestCase):
             return []
 
         class FakeSidebar:
-            def __init__(self):
-                self.items = [types.SimpleNamespace(link_to="Factory", idx=1)]
+            def __init__(self, name, items):
+                self.name = name
+                self.items = items
 
             def append(self, field, row):
                 self.items.append(types.SimpleNamespace(**row))
 
             def save(self, **kw):
-                saved_sidebars.append([i.link_to for i in self.items])
+                saved_sidebars[self.name] = [
+                    (getattr(i, "type", "Link"), getattr(i, "label", None), getattr(i, "link_to", None))
+                    for i in self.items
+                ]
+
+        def get_doc(dt, name):
+            if name == "KTG Master Data":
+                return FakeSidebar(name, [types.SimpleNamespace(type="Link", label="Factory", link_to="Factory", idx=1)])
+            if name == "Factory Management":
+                return FakeSidebar(
+                    name,
+                    [
+                        types.SimpleNamespace(type="Link", label="Time Slot", link_type="DocType", link_to="Time Slot", child=0, idx=1),
+                        types.SimpleNamespace(type="Section Break", label="Reports", link_type="DocType", link_to=None, child=0, idx=2),
+                        types.SimpleNamespace(type="Link", label="QC Internal Dataset", link_type="Report", link_to="QC Internal Dataset", child=1, idx=3),
+                        types.SimpleNamespace(type="Section Break", label="Pages", link_type="DocType", link_to=None, child=0, idx=4),
+                        types.SimpleNamespace(type="Link", label="Trim Import", link_type="Page", link_to="trim-import", child=1, idx=5),
+                    ],
+                )
+            raise KeyError((dt, name))
 
         frappe_stub.get_all = get_all
-        frappe_stub.get_doc = lambda dt, name: FakeSidebar()
+        frappe_stub.get_doc = get_doc
         frappe_stub.delete_doc = lambda dt, name, **kw: deleted.append((dt, name))
         frappe_stub.clear_cache = lambda: None
 
@@ -284,8 +359,24 @@ class UnpinImportSplAndSidebarIconsTests(unittest.TestCase):
         )
         mod.execute()
         self.assertIn(("Desktop Icon", "Import SPL"), deleted)
+        self.assertIn(("Desktop Icon", "QC Internal Dataset"), deleted)
+        self.assertIn(("Report", "QC Internal Dataset"), deleted)
         self.assertIn(("Sidebar Item", "old-fd-item"), deleted)
-        self.assertEqual(saved_sidebars, [["Factory", "Factory Device"]])
+        self.assertEqual(
+            saved_sidebars["KTG Master Data"],
+            [("Link", "Factory", "Factory"), ("Link", "Factory Device", "Factory Device")],
+        )
+        self.assertEqual(
+            saved_sidebars["Factory Management"],
+            [
+                ("Link", "Time Slot", "Time Slot"),
+                ("Section Break", "Pages", None),
+                ("Link", "Trim Import", "trim-import"),
+            ],
+        )
+        self.assertIn(("Dock Item", "dock-qc", "icon", "clipboard-check"), updated)
+        self.assertIn(("Workspace", "Quality Control", "icon", "clipboard-check"), updated)
+        self.assertIn(("Sidebar", "Quality Control", "header_icon", "clipboard-check"), updated)
         self.assertIn(("Workspace Sidebar Item", "item-1", "icon", "upload"), updated)
         self.assertIn(("Workspace Sidebar Item", "item-2", "icon", "chart-column"), updated)
         self.assertIn(("Sidebar Item", "item-3", "icon", "factory"), updated)
@@ -302,37 +393,40 @@ class UnpinImportSplAndSidebarIconsTests(unittest.TestCase):
             "pie-chart",
             "sliders",
         }
-        ktg_path = (
-            Path(__file__).resolve().parents[1]
-            / "factory_management"
-            / "ktg_master_data"
-            / "sidebar"
-            / "ktg_master_data"
-            / "ktg_master_data.json"
-        )
-        fm_path = (
-            Path(__file__).resolve().parents[1]
-            / "factory_management"
-            / "factory_management"
-            / "sidebar"
-            / "factory_management"
-            / "factory_management.json"
-        )
-        ktg = json.loads(ktg_path.read_text(encoding="utf-8"))
-        fm = json.loads(fm_path.read_text(encoding="utf-8"))
+        app_root = ROOT / "factory_management"
+        ktg = json.loads((app_root / "ktg_master_data/sidebar/ktg_master_data/ktg_master_data.json").read_text(encoding="utf-8"))
+        fm = json.loads((app_root / "factory_management/sidebar/factory_management/factory_management.json").read_text(encoding="utf-8"))
+        fm_ws = json.loads((app_root / "factory_management/workspace/factory_management/factory_management.json").read_text(encoding="utf-8"))
+
         self.assertEqual(ktg["standard"], 1)
         self.assertEqual(fm["standard"], 1)
         ktg_links = [item.get("link_to") for item in ktg["items"] if item.get("link_type") == "DocType"]
         fm_links = [item.get("link_to") for item in fm["items"] if item.get("link_type") == "DocType"]
+        fm_all_targets = [item.get("link_to") for item in fm["items"]]
         self.assertIn("Factory Device", ktg_links)
         self.assertNotIn("Factory Device", fm_links)
-        for sidebar in (ktg, fm):
+        self.assertNotIn("QC Internal Dataset", fm_all_targets)
+        self.assertNotIn("Reports", [item.get("label") for item in fm["items"]])
+        self.assertNotIn("QC Internal Dataset", [link.get("link_to") for link in fm_ws["links"]])
+        self.assertNotIn("Reports", [link.get("label") for link in fm_ws["links"]])
+
+        for path in app_root.glob("**/sidebar/*/*.json"):
+            sidebar = json.loads(path.read_text(encoding="utf-8"))
+            self.assertNotIn(sidebar.get("header_icon"), invalid_icons, f"Invalid header_icon in {path}")
             for item in sidebar["items"]:
-                self.assertNotIn(item.get("icon"), invalid_icons)
+                self.assertNotIn(item.get("icon"), invalid_icons, f"Invalid icon in {path}: {item}")
                 if item.get("type") == "Link":
-                    self.assertTrue(item.get("icon"), f"Missing icon for {item}")
+                    self.assertTrue(item.get("icon"), f"Missing icon for {item} in {path}")
                 if item.get("type") == "Section Break":
                     self.assertEqual(item.get("indent"), 0)
+
+        for pattern in ("dock/*/*.json", "**/workspace/*/*.json", "**/page/*/*.json"):
+            for path in app_root.glob(pattern):
+                doc = json.loads(path.read_text(encoding="utf-8"))
+                self.assertNotIn(doc.get("icon"), invalid_icons, f"Invalid icon in {path}")
+                for child_key in ("items", "links"):
+                    for entry in doc.get(child_key, []):
+                        self.assertNotIn(entry.get("icon"), invalid_icons, f"Invalid icon in {path}: {entry}")
 
 
 if __name__ == "__main__":

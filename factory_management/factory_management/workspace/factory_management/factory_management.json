@@ -12,7 +12,7 @@
   "for_user": "",
   "icon": "factory",
   "sequence_id": 10,
-  "content": "[{\"id\":\"fmDevices\",\"type\":\"card\",\"data\":{\"card_name\":\"Devices & Setup\",\"col\":4}},{\"id\":\"fmSplTrim\",\"type\":\"card\",\"data\":{\"card_name\":\"SPL & Trim\",\"col\":4}},{\"id\":\"fmReports\",\"type\":\"card\",\"data\":{\"card_name\":\"Reports\",\"col\":4}}]",
+  "content": "[{\"id\":\"fmDevices\",\"type\":\"card\",\"data\":{\"card_name\":\"Devices & Setup\",\"col\":6}},{\"id\":\"fmSplTrim\",\"type\":\"card\",\"data\":{\"card_name\":\"SPL & Trim\",\"col\":6}}]",
   "links": [
     {
       "type": "Card Break",
@@ -79,19 +79,6 @@
       "label": "Trim Import Run",
       "link_type": "DocType",
       "link_to": "Trim Import Run"
-    },
-    {
-      "type": "Card Break",
-      "label": "Reports",
-      "link_count": 1
-    },
-    {
-      "type": "Link",
-      "label": "QC Internal Dataset",
-      "link_type": "Report",
-      "link_to": "QC Internal Dataset",
-      "report_ref_doctype": "QC Inspection Event",
-      "icon": "bar-chart-2"
     }
   ],
   "shortcuts": [],

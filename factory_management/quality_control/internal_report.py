@@ -1,4 +1,4 @@
-"""Script Report backend for QC Internal Dataset."""
+"""Backend dataset query for the Quality Control internal report page."""
 
 from __future__ import annotations
 
@@ -9,6 +9,8 @@ import json
 import frappe
 from frappe.utils import today
 
+
+ALLOWED_REPORT_ROLES = {"QC Report Reader", "System Manager"}
 
 COLUMNS = [
     {"fieldname": "occurredDate", "label": "occurredDate", "fieldtype": "Date", "width": 90},
@@ -54,10 +56,46 @@ CACHE_LOCK_BLOCKING_TIMEOUT = 15
 CACHE_PREFIX = "qc_internal_dataset:v1:"
 
 
+@frappe.whitelist(methods=["POST"])
+def get_dataset(filters: str | dict | None = None) -> dict:
+    """Return grouped QC internal report columns and rows for authorized Desk users."""
+    _require_report_permission()
+    parsed = _parse_filters_argument(filters)
+    columns, rows = execute(parsed)
+    return {"columns": columns, "result": rows}
+
+
 def execute(filters=None):
     params, force_refresh = _normalize_filters(filters)
     rows = _load_rows(params, force_refresh=force_refresh)
     return COLUMNS, rows
+
+
+def _require_report_permission():
+    user = getattr(getattr(frappe, "session", None), "user", None)
+    if not user or user == "Guest":
+        _permission_error(_("Bạn cần đăng nhập để xem báo cáo QC nội bộ."))
+    if user == "Administrator":
+        return
+    roles = set(frappe.get_roles(user))
+    if not (roles & ALLOWED_REPORT_ROLES):
+        _permission_error(_("Bạn không có quyền truy cập báo cáo QC nội bộ."))
+
+
+def _parse_filters_argument(filters: str | dict | None) -> dict:
+    if filters is None or filters == "":
+        return {}
+    if isinstance(filters, dict):
+        return filters
+    if isinstance(filters, str):
+        try:
+            parsed = json.loads(filters)
+        except ValueError:
+            _validation_error(_("Bộ lọc báo cáo không hợp lệ."))
+        if not isinstance(parsed, dict):
+            _validation_error(_("Bộ lọc báo cáo không hợp lệ."))
+        return parsed
+    _validation_error(_("Bộ lọc báo cáo không hợp lệ."))
 
 
 def _normalize_filters(filters) -> tuple[dict[str, str], bool]:
@@ -267,6 +305,14 @@ def _(message: str) -> str:
 
 def _validation_error(message: str):
     error_type = getattr(frappe, "ValidationError", ValueError)
+    throw = getattr(frappe, "throw", None)
+    if callable(throw):
+        throw(message, error_type)
+    raise error_type(message)
+
+
+def _permission_error(message: str):
+    error_type = getattr(frappe, "PermissionError", PermissionError)
     throw = getattr(frappe, "throw", None)
     if callable(throw):
         throw(message, error_type)

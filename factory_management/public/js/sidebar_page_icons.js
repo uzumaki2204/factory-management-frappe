@@ -19,8 +19,6 @@
         "project-task-kanban": "columns-3",
         "purchase-approval": "shopping-bag",
         // Reports
-        "qc-internal-dataset": "chart-column",
-        "qc internal dataset": "chart-column",
         "uqqc-item-summary": "chart-column",
         "uqqc-device-details": "chart-bar",
         // KTG Master Data & Factory Management DocTypes

@@ -20,9 +20,17 @@ PAGE_ICONS = {
     "rfid-load-cont-report": "package-check",
 }
 REPORT_ICONS = {
-    "QC Internal Dataset": "chart-column",
     "UQQC Item Summary": "chart-column",
     "UQQC Device Details": "chart-bar",
+}
+DOCK_ITEM_ICONS = {
+    "Quality Control": "clipboard-check",
+}
+WORKSPACE_ICONS = {
+    "Quality Control": "clipboard-check",
+}
+SIDEBAR_HEADER_ICONS = {
+    "Quality Control": "clipboard-check",
 }
 DOCTYPE_ICONS = {
     "Company": "building",
@@ -80,7 +88,33 @@ def unpin_import_spl():
 
 
 def sync_sidebar_icons():
-    """Populate distinct icons on Page, Report, and DocType items in Frappe v16 sidebars."""
+    """Populate distinct icons on Dock, Workspace, Sidebar, Page, Report, and DocType items."""
+    if frappe.db.exists("DocType", "Dock Item"):
+        for target_name, icon in DOCK_ITEM_ICONS.items():
+            for row in frappe.get_all(
+                "Dock Item",
+                filters={"link_to": target_name},
+                fields=["name", "icon"],
+            ):
+                if row.get("icon") != icon:
+                    frappe.db.set_value("Dock Item", row["name"], "icon", icon, update_modified=False)
+
+    if frappe.db.exists("DocType", "Workspace"):
+        for workspace_name, icon in WORKSPACE_ICONS.items():
+            if frappe.db.exists("Workspace", workspace_name):
+                current = frappe.db.get_value("Workspace", workspace_name, "icon")
+                if current != icon:
+                    frappe.db.set_value("Workspace", workspace_name, "icon", icon, update_modified=False)
+
+    for sidebar_dt in ("Sidebar", "Workspace Sidebar"):
+        if not frappe.db.exists("DocType", sidebar_dt):
+            continue
+        for sidebar_name, icon in SIDEBAR_HEADER_ICONS.items():
+            if frappe.db.exists(sidebar_dt, sidebar_name):
+                current = frappe.db.get_value(sidebar_dt, sidebar_name, "header_icon")
+                if current != icon:
+                    frappe.db.set_value(sidebar_dt, sidebar_name, "header_icon", icon, update_modified=False)
+
     for target_dt in ("Workspace Sidebar Item", "Sidebar Item"):
         if not frappe.db.exists("DocType", target_dt):
             continue
@@ -94,6 +128,40 @@ def sync_sidebar_icons():
                 for row in rows:
                     if row.get("icon") != icon:
                         frappe.db.set_value(target_dt, row["name"], "icon", icon, update_modified=False)
+
+
+def remove_qc_internal_dataset_report():
+    """Remove retired QC Internal Dataset links, pins, and Report document."""
+    for parent_dt in ("Workspace Sidebar", "Sidebar"):
+        if not frappe.db.exists("DocType", parent_dt) or not frappe.db.exists(parent_dt, "Factory Management"):
+            continue
+        sidebar = frappe.get_doc(parent_dt, "Factory Management")
+        original = list(sidebar.items or [])
+        filtered = [
+            item for item in original
+            if not (getattr(item, "link_type", None) == "Report" and getattr(item, "link_to", None) == "QC Internal Dataset")
+        ]
+        # Drop the "Reports" section header when no report links remain under it.
+        cleaned = []
+        for idx, item in enumerate(filtered):
+            if getattr(item, "type", None) == "Section Break" and getattr(item, "label", None) == "Reports":
+                next_item = filtered[idx + 1] if idx + 1 < len(filtered) else None
+                if next_item is None or getattr(next_item, "type", None) == "Section Break" or not getattr(next_item, "child", 0):
+                    continue
+            cleaned.append(item)
+        if len(cleaned) != len(original):
+            sidebar.items = cleaned
+            for idx, item in enumerate(sidebar.items, start=1):
+                item.idx = idx
+            sidebar.save(ignore_permissions=True)
+
+    if frappe.db.exists("DocType", "Desktop Icon"):
+        for row in frappe.get_all("Desktop Icon", fields=["name", "label", "link_to"], limit_page_length=0):
+            if (row.get("label") or "").strip() == "QC Internal Dataset" or (row.get("link_to") or "").strip() == "QC Internal Dataset":
+                frappe.delete_doc("Desktop Icon", row["name"], ignore_permissions=True, force=True)
+
+    if frappe.db.exists("DocType", "Report") and frappe.db.exists("Report", "QC Internal Dataset"):
+        frappe.delete_doc("Report", "QC Internal Dataset", ignore_permissions=True, force=True)
 
 
 def move_factory_device_sidebar_link():
@@ -138,5 +206,6 @@ def move_factory_device_sidebar_link():
 def execute():
     unpin_import_spl()
     move_factory_device_sidebar_link()
+    remove_qc_internal_dataset_report()
     sync_sidebar_icons()
     frappe.clear_cache()

@@ -50,6 +50,13 @@ class DeskWorkspacesTests(unittest.TestCase):
             self.assertEqual(ws["standard"], 1)
             self.assertIn(ws["module"], modules)
 
+        qc_dock = next(item for item in dock["items"] if item["link_to"] == "Quality Control")
+        qc_ws = json.loads((ROOT / "quality_control" / "workspace" / "quality_control" / "quality_control.json").read_text(encoding="utf-8"))
+        qc_sb = json.loads((ROOT / "quality_control" / "sidebar" / "quality_control" / "quality_control.json").read_text(encoding="utf-8"))
+        self.assertEqual(qc_dock["icon"], "clipboard-check")
+        self.assertEqual(qc_ws["icon"], "clipboard-check")
+        self.assertEqual(qc_sb["header_icon"], "clipboard-check")
+
 
 if __name__ == "__main__":
     unittest.main()
