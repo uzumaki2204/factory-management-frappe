@@ -183,7 +183,27 @@
         }
     }
 
+    function ensureDesktopStylesLoaded() {
+        if (typeof document === "undefined") return;
+        const head = document.head || document.documentElement;
+        if (!head) return;
+
+        // Re-append stylesheet after Frappe desktop CSS so full multi-line titles win cascade order.
+        const href = "/assets/factory_management/css/desktop_shortcuts.css";
+        let link = head.querySelector(`link[href^="${href}"]`);
+        if (!link) {
+            link = document.createElement("link");
+            link.rel = "stylesheet";
+            link.href = href;
+            head.appendChild(link);
+        } else if (head.lastElementChild !== link && !head.dataset.fmDesktopCssMoved) {
+            head.dataset.fmDesktopCssMoved = "1";
+            head.appendChild(link);
+        }
+    }
+
     function applyLabelsAndOrder(grid) {
+        ensureDesktopStylesLoaded();
         const directTiles = Array.from(grid.children).filter((child) => child.nodeType === 1);
         if (!directTiles.length) return;
 
@@ -197,6 +217,21 @@
                     tile.titleEl.textContent = desired;
                 }
             }
+            if (tile.titleEl) {
+                tile.titleEl.style.whiteSpace = "normal";
+                tile.titleEl.style.overflow = "visible";
+                tile.titleEl.style.textOverflow = "unset";
+                tile.titleEl.style.wordBreak = "break-word";
+                tile.titleEl.style.maxWidth = "100%";
+            }
+            const captionEl = tile.el.querySelector(".icon-caption");
+            if (captionEl) {
+                captionEl.style.height = "auto";
+                captionEl.style.whiteSpace = "normal";
+                captionEl.style.width = "100%";
+            }
+            tile.el.style.width = "100%";
+            tile.el.style.height = "auto";
         }
 
         const desiredOrder = sorted.map((entry) => entry.tile.el);

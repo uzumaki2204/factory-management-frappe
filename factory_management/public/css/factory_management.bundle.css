@@ -45,8 +45,8 @@ body.desktop-page .desktop-icon {
     align-items: center;
     justify-content: flex-start;
     gap: 10px;
-    width: 100%;
-    height: auto;
+    width: 100% !important;
+    height: auto !important;
     min-height: 118px;
     padding: 14px 10px 12px;
     border-radius: 16px;
@@ -88,11 +88,11 @@ body.desktop-page .desktop-icon .icon-container img.app-icon {
 }
 
 body.desktop-page .desktop-icon .icon-caption {
-    height: auto;
+    height: auto !important;
     min-height: 34px;
-    width: 100%;
+    width: 100% !important;
     text-align: center;
-    white-space: normal;
+    white-space: normal !important;
     text-wrap: wrap;
     display: flex;
     flex-direction: column;
@@ -107,12 +107,12 @@ body.desktop-page .desktop-icon .icon-title {
     line-height: 1.35;
     text-align: center;
     color: var(--text-color, #1e293b);
-    white-space: normal;
-    overflow: visible;
-    text-overflow: unset;
-    word-break: break-word;
-    overflow-wrap: break-word;
-    max-width: 100%;
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: unset !important;
+    word-break: break-word !important;
+    overflow-wrap: break-word !important;
+    max-width: 100% !important;
 }
 
 /* Workspace cards & link rows */
