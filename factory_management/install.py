@@ -578,12 +578,57 @@ def ensure_custom_field(dt, name, label, kind="Data", options=None):
         frappe.get_doc(data).insert(ignore_permissions=True)
 
 
+QC_REPORT_INDEXES = (
+    (
+        "QC Inspection Event",
+        ["occurred_at", "device", "line", "product", "defect", "event_type", "quantity_delta"],
+        "idx_qc_occurred_report",
+    ),
+    (
+        "Line Group Assignment",
+        ["line", "is_active", "line_group"],
+        "idx_lga_line_active",
+    ),
+)
+
+
 def ensure_qc_device_index():
     frappe.db.add_index("QC Inspection Event", ["device"], "qc_event_device")
 
 
 def ensure_qc_favorite_device_index():
     frappe.db.add_index("QC Favorite", ["device"], "qc_favorite_device")
+
+
+def _ensure_online_index(doctype: str, fields: list[str], index_name: str):
+    """Add a composite index idempotently, preferring online non-blocking DDL."""
+    table = f"tab{doctype}"
+    rows = frappe.db.sql(
+        "SELECT INDEX_NAME AS index_name, COLUMN_NAME AS column_name "
+        "FROM information_schema.STATISTICS "
+        "WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = %s "
+        "ORDER BY INDEX_NAME, SEQ_IN_INDEX",
+        (table,),
+        as_dict=True,
+    )
+    existing: dict[str, list[str]] = {}
+    for row in rows:
+        existing.setdefault(row["index_name"], []).append(row["column_name"])
+    if index_name in existing or any(cols[: len(fields)] == list(fields) for cols in existing.values()):
+        return
+    cols = ", ".join(f"`{col}`" for col in fields)
+    try:
+        # Identifiers come solely from QC_REPORT_INDEXES constants.
+        frappe.db.sql_ddl(
+            f"ALTER TABLE `{table}` ADD INDEX `{index_name}` ({cols}), ALGORITHM=INPLACE, LOCK=NONE"
+        )
+    except Exception:
+        frappe.db.add_index(doctype, fields, index_name)
+
+
+def ensure_qc_report_indexes():
+    for doctype, fields, index_name in QC_REPORT_INDEXES:
+        _ensure_online_index(doctype, fields, index_name)
 
 
 def ensure_schema():
@@ -600,6 +645,7 @@ def ensure_schema():
         ensure_doctype(name, fields, module=MASTER_TYPE_MODULES.get(name, "Quality Control"))
     ensure_qc_device_index()
     ensure_qc_favorite_device_index()
+    ensure_qc_report_indexes()
     for name, fields in DOCUMENTATION_TYPES.items():
         ensure_doctype(name, fields, "API Management", is_child=name == "API Documentation Endpoint Role")
     ensure_report_reader_role()

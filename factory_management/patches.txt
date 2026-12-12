@@ -41,3 +41,4 @@ factory_management.patches.add_uqqc_report_rollups
 factory_management.patches.add_contract_management_company_scope
 factory_management.patches.allow_duplicate_line_code
 factory_management.patches.unpin_import_spl_desktop_icon
+factory_management.patches.add_qc_report_indexes

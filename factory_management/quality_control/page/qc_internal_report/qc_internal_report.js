@@ -30,6 +30,7 @@ async function initializeQcInternalReport(wrapper) {
   if (page.page_head && page.page_head.length) {
     page.page_head.removeClass('sticky-top');
   }
+  const MAX_RANGE_DAYS = 31;
   const today = frappe.datetime.get_today();
   const state = {active: 'summary', request: 0, rows: [], datasetKey: ''};
   const rendererReady = loadViewScript(assetVersion);
@@ -95,7 +96,7 @@ async function initializeQcInternalReport(wrapper) {
     production_line: QCInternalReportFilters.makeMultiControl('CHUYỀN', filterChanged),
     product: QCInternalReportFilters.makeMultiControl('MÃ HÀNG', filterChanged),
     qc: makeControl('QC', 'qc', 'Select', 'QC1', 'QC1\nQC2', '', true),
-    from_date: makeControl('TỪ NGÀY', 'from_date', 'Date', today.slice(0, 8) + '01'),
+    from_date: makeControl('TỪ NGÀY', 'from_date', 'Date', today),
     to_date: makeControl('ĐẾN NGÀY', 'to_date', 'Date', today),
   };
 
@@ -152,7 +153,7 @@ async function initializeQcInternalReport(wrapper) {
     controls.to_date.ready,
   ]);
   ready = true;
-  runReport(true);
+  runReport(false);
 
   function makeControl(label, fieldname, fieldtype, defaultValue = '', options = '', placeholder = '', required = false) {
     const wrapper = document.createElement('div');
@@ -292,6 +293,13 @@ async function initializeQcInternalReport(wrapper) {
     applyFilters();
   }
 
+  function countInclusiveDays(fromDate, toDate) {
+    const start = new Date(fromDate + 'T00:00:00Z');
+    const end = new Date(toDate + 'T00:00:00Z');
+    if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return 0;
+    return Math.floor((end - start) / 86400000) + 1;
+  }
+
   async function runReport(force = false) {
     const request = ++state.request;
     const fromDate = QCInternalReportFilters.normalizeDate(
@@ -302,6 +310,10 @@ async function initializeQcInternalReport(wrapper) {
     );
     if (!fromDate || !toDate || fromDate > toDate) {
       showStatus(__('Vui lòng chọn khoảng ngày hợp lệ.'), true);
+      return;
+    }
+    if (countInclusiveDays(fromDate, toDate) > MAX_RANGE_DAYS) {
+      showStatus(__('Khoảng ngày tra cứu tối đa 31 ngày. Vui lòng thu hẹp khoảng ngày.'), true);
       return;
     }
     const datasetKey = JSON.stringify([fromDate, toDate]);
@@ -316,14 +328,8 @@ async function initializeQcInternalReport(wrapper) {
     const filters = {
       from_date: fromDate,
       to_date: toDate,
-      qc: '',
-      company: '',
-      factory: '',
-      line_group: '',
-      production_line: '',
-      customer: '',
-      product: '',
     };
+    if (force) filters.force_refresh = 1;
     try {
       await rendererReady;
       const response = await frappe.call({

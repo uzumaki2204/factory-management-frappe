@@ -131,8 +131,40 @@ class RollupQueryTests(unittest.TestCase):
         other = self.event(quantity=20)
         other["product"] = "P2"
         self.rollup.apply_changes([(self.event(quantity=3), 1), (other, 1)])
-        row = self.reader(filters={"product": ("P",)}).page()["result"][0]
+        filtered_reader = self.reader(filters={"product": ("P",)})
+        row = filtered_reader.page()["result"][0]
         self.assertEqual((row["pass"], row["totalPass"]), (3, 23))
+        metrics = filtered_reader.metrics()
+        self.assertEqual((metrics["pass"], metrics["totalPass"], metrics["totalInspected"]), (3, 23, 23))
+
+    def test_summary_metrics_empty_period_skips_lifetime_query_and_deduplicates_days(self):
+        self.rollup.apply_changes([
+            (self.event("2020-01-01 00:00:00", quantity=100), 1),
+            (self.event("2026-10-05 17:00:00", quantity=4), 1),
+            (self.event("2026-10-06 17:00:00", "rework", 2), 1),
+        ])
+        statements = []
+        original_sql = self.db.sql
+
+        def recording_sql(statement, values=(), as_dict=False):
+            statements.append(statement)
+            return original_sql(statement, values, as_dict=as_dict)
+
+        self.db.sql = recording_sql
+        try:
+            empty = self.reader(start="2026-11-01", end="2026-11-02").metrics()
+            self.assertEqual((empty["pass"], empty["totalPass"], empty["totalInspected"]), (0, 0, 0))
+            self.assertEqual(len(statements), 1)
+            self.assertNotIn("tabUQQC Report Lifetime", statements[0])
+
+            statements.clear()
+            filled = self.reader().metrics()
+            self.assertEqual((filled["pass"], filled["rework"], filled["totalPass"], filled["totalRework"]), (4, 2, 104, 2))
+            self.assertEqual(len(statements), 2)
+            self.assertNotIn("tabUQQC Report Lifetime", statements[0])
+            self.assertIn("tabUQQC Report Lifetime", statements[1])
+        finally:
+            self.db.sql = original_sql
 
     def test_bound_filter_search_and_cursor_mismatch(self):
         self.rollup.apply_changes([(self.event(), 1)])

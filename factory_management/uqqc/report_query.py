@@ -94,23 +94,49 @@ class ReportReader:
               AND totals.sampleCode = daily.sampleCode"""
 
     def metrics(self):
-        # Period totals include every matching row, independent of the current page.
-        sql = self.statement()
-        sums = ", ".join(f"COALESCE(SUM(r.`{key}`), 0) AS `{key}`" for key in ("pass", "rework", "defect"))
+        # Period totals sum matching daily rows directly without repeating the full statement/lifetime join.
+        where = self._where()
+        joins = BASE_FROM + (DEVICE_JOINS if self.kind == "device" else "")
+        period_sql = (
+            "SELECT COUNT(*) AS row_count, "
+            "COALESCE(SUM(e.pass_qty), 0) AS `pass`, "
+            "COALESCE(SUM(e.rework_qty), 0) AS `rework`, "
+            "COALESCE(SUM(e.defect_qty), 0) AS `defect` "
+            f"{joins} WHERE {DATE_RANGE_WHERE} AND e.event_count > 0 {where}"
+        )
         # nosemgrep: frappe-sql-format-injection -- Only constant SQL identifiers. All caller values are bound.
-        metrics = dict(frappe.db.sql(f"SELECT {sums} FROM ({sql}) r", self.params, as_dict=True)[0])
-        metrics = {key: int(value or 0) for key, value in metrics.items()}
+        period_row = frappe.db.sql(period_sql, self.params, as_dict=True)[0]
+        row_count = int(period_row.get("row_count") or 0)
+        metrics = {key: int(period_row.get(key) or 0) for key in ("pass", "rework", "defect")}
         metrics["inspected"] = metrics["pass"] + metrics["defect"]
         metrics["defectRate"] = round(100 * metrics["defect"] / metrics["inspected"], 2) if metrics["inspected"] else 0
         if self.kind == "summary":
-            # Lifetime values repeat on each day. Sum each QC/company/product only once.
-            distinct = f"SELECT deviceQc, companyCode, sampleCode, MAX(totalPass) AS totalPass, " \
-                f"MAX(totalRework) AS totalRework, MAX(totalDefect) AS totalDefect FROM ({sql}) r " \
-                "GROUP BY deviceQc, companyCode, sampleCode"
-            sums = ", ".join(f"COALESCE(SUM(r.{key}), 0) AS {key}" for key in ("totalPass", "totalRework", "totalDefect"))
+            if row_count == 0:
+                metrics.update({"totalPass": 0, "totalRework": 0, "totalDefect": 0, "totalInspected": 0})
+                return metrics
+            lifetime_from = BASE_FROM.replace("`tabUQQC Report Daily`", "`tabUQQC Report Lifetime`")
+            lifetime_where = self._where(skip="product")
+            # Sum lifetime counters once per distinct (QC, companyCode, sampleCode) present in the period.
+            active_keys = (
+                f"SELECT DISTINCT {QC_EXPR} AS deviceQc, "
+                "COALESCE(company.company_code, '') AS companyCode, "
+                "COALESCE(product.product_code, '') AS sampleCode "
+                f"{BASE_FROM} WHERE {DATE_RANGE_WHERE} AND e.event_count > 0 {where}"
+            )
+            lifetime_sql = (
+                "SELECT COALESCE(SUM(e.pass_qty), 0) AS totalPass, "
+                "COALESCE(SUM(e.rework_qty), 0) AS totalRework, "
+                "COALESCE(SUM(e.defect_qty), 0) AS totalDefect "
+                f"{lifetime_from} "
+                f"INNER JOIN ({active_keys}) active_keys "
+                f"ON active_keys.deviceQc = {QC_EXPR} "
+                "AND active_keys.companyCode = COALESCE(company.company_code, '') "
+                "AND active_keys.sampleCode = COALESCE(product.product_code, '') "
+                f"WHERE e.event_count > 0 {lifetime_where}"
+            )
             # nosemgrep: frappe-sql-format-injection -- Only constant SQL identifiers. All caller values are bound.
-            row = frappe.db.sql(f"SELECT {sums} FROM ({distinct}) r", self.params, as_dict=True)[0]
-            metrics.update({key: int(value or 0) for key, value in row.items()})
+            row = frappe.db.sql(lifetime_sql, self.params, as_dict=True)[0]
+            metrics.update({key: int(row.get(key) or 0) for key in ("totalPass", "totalRework", "totalDefect")})
             metrics["totalInspected"] = metrics["totalPass"] + metrics["totalDefect"]
         return metrics
 
