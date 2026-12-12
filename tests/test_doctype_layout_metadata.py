@@ -54,6 +54,10 @@ class DocTypeLayoutMetadataTests(unittest.TestCase):
                 fields = {field["fieldname"]: field for field in snapshot["doctype"]["fields"]}
                 count = sum(bool(field.get("in_list_view")) for field in fields.values())
                 self.assertTrue(2 <= count <= 5, count)
+                self.assertTrue(snapshot["doctype"].get("title_field"), name)
+                for hidden_field in ("legacy_id", "operation_id"):
+                    if hidden_field in fields:
+                        self.assertFalse(fields[hidden_field].get("in_list_view"), (name, hidden_field))
                 self.assertTrue(snapshot["doctype"]["show_preview_popup"])
                 self.assertGreaterEqual(sum(bool(field.get("in_preview")) for field in fields.values()), 2)
                 self.assertTrue(any(field.get("in_standard_filter") for field in fields.values()))

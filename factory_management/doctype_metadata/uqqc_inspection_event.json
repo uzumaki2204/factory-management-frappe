@@ -2,16 +2,16 @@
   "custom_actions": [],
   "custom_fields": [
     {
+      "default": "0",
       "doctype": "Custom Field",
-      "name": "UQQC Inspection Event-uqqc_report_counted",
       "dt": "UQQC Inspection Event",
       "fieldname": "uqqc_report_counted",
-      "label": "Report Counted",
       "fieldtype": "Check",
-      "default": "0",
       "hidden": 1,
-      "read_only": 1,
-      "no_copy": 1
+      "label": "Report Counted",
+      "name": "UQQC Inspection Event-uqqc_report_counted",
+      "no_copy": 1,
+      "read_only": 1
     }
   ],
   "custom_links": [],
@@ -906,6 +906,7 @@
     "sort_field": "creation",
     "sort_order": "DESC",
     "states": [],
+    "title_field": "device",
     "track_changes": 1,
     "track_seen": 0,
     "track_views": 0,

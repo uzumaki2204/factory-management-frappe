@@ -185,10 +185,10 @@
         "unique": 0
       },
       {
+        "collapsible": 1,
         "fieldname": "line_group_assignment_legacy_section",
         "fieldtype": "Section Break",
-        "label": "Legacy",
-        "collapsible": 1
+        "label": "Legacy"
       },
       {
         "alignment": "",
@@ -347,6 +347,7 @@
     "sort_field": "creation",
     "sort_order": "DESC",
     "states": [],
+    "title_field": "line",
     "track_changes": 1,
     "track_seen": 0,
     "track_views": 0,

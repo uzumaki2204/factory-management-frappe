@@ -1,14 +1,14 @@
 {
+  "custom_actions": [],
+  "custom_fields": [],
+  "custom_links": [],
+  "custom_permissions": [],
   "doctype": {
-    "doctype": "DocType",
-    "name": "SPL Import Run",
-    "module": "Factory Management",
-    "custom": 1,
-    "autoname": "hash",
-    "issingle": 0,
-    "istable": 0,
-    "track_changes": 1,
+    "actions": [],
     "allow_import": 0,
+    "autoname": "hash",
+    "custom": 1,
+    "doctype": "DocType",
     "fields": [
       {
         "fieldname": "spl_import_run_details_tab",
@@ -22,33 +22,33 @@
       },
       {
         "fieldname": "status",
-        "label": "Status",
         "fieldtype": "Select",
-        "options": "Queued\nRunning\nPreview Ready\nSuccess\nPartial Success\nFailed\nExpired",
         "in_list_view": 1,
+        "in_preview": 1,
         "in_standard_filter": 1,
-        "in_preview": 1
+        "label": "Status",
+        "options": "Queued\nRunning\nPreview Ready\nSuccess\nPartial Success\nFailed\nExpired"
       },
       {
         "fieldname": "trigger_source",
-        "label": "Trigger Source",
         "fieldtype": "Select",
-        "options": "Manual\nScheduled\nUpload\nConnection Test",
         "in_list_view": 1,
+        "in_preview": 1,
         "in_standard_filter": 1,
-        "in_preview": 1
+        "label": "Trigger Source",
+        "options": "Manual\nScheduled\nUpload\nConnection Test"
       },
       {
         "fieldname": "requested_by",
-        "label": "Requested By",
         "fieldtype": "Link",
-        "options": "User",
-        "in_standard_filter": 0
+        "in_standard_filter": 0,
+        "label": "Requested By",
+        "options": "User"
       },
       {
         "fieldname": "schedule_slot",
-        "label": "Schedule Slot",
         "fieldtype": "Data",
+        "label": "Schedule Slot",
         "unique": 1
       },
       {
@@ -57,16 +57,16 @@
       },
       {
         "fieldname": "started_at",
-        "label": "Started At",
         "fieldtype": "Datetime",
         "in_list_view": 1,
+        "in_preview": 1,
         "in_standard_filter": 1,
-        "in_preview": 1
+        "label": "Started At"
       },
       {
         "fieldname": "completed_at",
-        "label": "Completed At",
-        "fieldtype": "Datetime"
+        "fieldtype": "Datetime",
+        "label": "Completed At"
       },
       {
         "fieldname": "spl_import_run_result_section",
@@ -75,20 +75,20 @@
       },
       {
         "fieldname": "total_rows",
-        "label": "Total Rows",
         "fieldtype": "Int",
-        "in_preview": 1
+        "in_preview": 1,
+        "label": "Total Rows"
       },
       {
         "fieldname": "total_orders",
-        "label": "Total Orders",
-        "fieldtype": "Int"
+        "fieldtype": "Int",
+        "label": "Total Orders"
       },
       {
         "fieldname": "imported_orders",
-        "label": "Imported Orders",
         "fieldtype": "Int",
-        "in_list_view": 1
+        "in_list_view": 1,
+        "label": "Imported Orders"
       },
       {
         "fieldname": "spl_import_run_counts_column",
@@ -96,19 +96,19 @@
       },
       {
         "fieldname": "imported_items",
-        "label": "Imported Items",
-        "fieldtype": "Int"
+        "fieldtype": "Int",
+        "label": "Imported Items"
       },
       {
         "fieldname": "failed_orders",
-        "label": "Failed Orders",
         "fieldtype": "Int",
-        "in_list_view": 1
+        "in_list_view": 1,
+        "label": "Failed Orders"
       },
       {
         "fieldname": "missing_masters",
-        "label": "Missing Masters",
-        "fieldtype": "Int"
+        "fieldtype": "Int",
+        "label": "Missing Masters"
       },
       {
         "fieldname": "spl_import_run_message_section",
@@ -117,13 +117,13 @@
       },
       {
         "fieldname": "message",
-        "label": "Message",
-        "fieldtype": "Small Text"
+        "fieldtype": "Small Text",
+        "label": "Message"
       },
       {
         "fieldname": "error_detail",
-        "label": "Error Detail",
-        "fieldtype": "Long Text"
+        "fieldtype": "Long Text",
+        "label": "Error Detail"
       },
       {
         "fieldname": "spl_import_run_snapshot_tab",
@@ -137,47 +137,48 @@
       },
       {
         "fieldname": "snapshot_token",
-        "label": "Snapshot Token",
         "fieldtype": "Data",
+        "label": "Snapshot Token",
         "read_only": 1
       },
       {
         "fieldname": "snapshot_path",
-        "label": "Snapshot Path",
         "fieldtype": "Data",
-        "read_only": 1,
-        "hidden": 1
+        "hidden": 1,
+        "label": "Snapshot Path",
+        "read_only": 1
       },
       {
         "fieldname": "snapshot_expires_at",
-        "label": "Snapshot Expires At",
-        "fieldtype": "Datetime"
+        "fieldtype": "Datetime",
+        "label": "Snapshot Expires At"
       },
       {
         "fieldname": "source_file_path",
-        "label": "Source File Path",
-        "fieldtype": "Small Text"
+        "fieldtype": "Small Text",
+        "label": "Source File Path"
       }
     ],
+    "issingle": 0,
+    "istable": 0,
+    "links": [],
+    "module": "Factory Management",
+    "name": "SPL Import Run",
     "permissions": [
       {
-        "role": "System Manager",
-        "read": 1,
-        "write": 0,
         "create": 0,
         "delete": 0,
-        "report": 1
+        "read": 1,
+        "report": 1,
+        "role": "System Manager",
+        "write": 0
       }
     ],
-    "actions": [],
-    "links": [],
+    "show_preview_popup": 1,
     "states": [],
-    "show_preview_popup": 1
+    "title_field": "status",
+    "track_changes": 1
   },
-  "custom_fields": [],
   "property_setters": [],
-  "custom_permissions": [],
-  "custom_links": [],
-  "custom_actions": [],
   "roles": []
 }

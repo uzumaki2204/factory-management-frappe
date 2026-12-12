@@ -155,6 +155,8 @@ MASTER_TYPE_MODULES = {
 # every site, even when the DocType already existed before an app upgrade.
 DOCTYPE_SETTINGS = {
     "Trim": {"title_field": "order_no", "show_title_field_in_link": 1},
+    "Trim Import Run": {"title_field": "status"},
+    "Factory Data Epoch": {"title_field": "generation"},
     "Factory Device": {
         "title_field": "device_name", "show_title_field_in_link": 1,
         "autoname": "", "naming_rule": "By script",
@@ -202,10 +204,10 @@ DOCUMENTATION_TYPES = {
     ],
     "API Documentation Endpoint": [
         field("service", "Service", "Link", "API Documentation Service", reqd=1, in_list_view=1),
-        field("operation_id", "Operation ID", reqd=1, unique=1, in_list_view=1),
+        field("operation_id", "Operation ID", reqd=1, unique=1),
         field("path", "Path", reqd=1, in_list_view=1),
         field("http_method", "HTTP Method", "Select", "GET\nPOST\nPUT\nPATCH\nDELETE", reqd=1, in_list_view=1),
-        field("summary", "Summary", reqd=1),
+        field("summary", "Summary", reqd=1, in_list_view=1),
         field("description", "Description", "Small Text"),
         field("tags_json", "Tags JSON", "Code", "JSON"),
         field("parameters_json", "Parameters JSON", "Code", "JSON"),
@@ -223,9 +225,9 @@ TRANSACTION_TYPES = {
     "QC Legacy Map": [
         field("mapping_uid", "Mapping UID", reqd=1, unique=1),
         field("source_table", "Source Table", reqd=1, in_list_view=1),
-        field("legacy_id", "Legacy ID", reqd=1, in_list_view=1),
-        field("target_doctype", "Target DocType", reqd=1),
-        field("target_name", "Target Name", reqd=1),
+        field("legacy_id", "Legacy ID", reqd=1),
+        field("target_doctype", "Target DocType", reqd=1, in_list_view=1),
+        field("target_name", "Target Name", reqd=1, in_list_view=1),
     ],
     "QC Inspection Event": [
         field("event_uid", "Event UID", reqd=1, unique=1),
@@ -251,8 +253,8 @@ TRANSACTION_TYPES = {
 
 DEVICE_TYPES = {
     "Factory Data Epoch": [
-        field("generation", "Generation", reqd=1, unique=1),
-        field("reset_at_utc", "Reset At UTC", "Datetime", reqd=1),
+        field("generation", "Generation", reqd=1, unique=1, in_list_view=1),
+        field("reset_at_utc", "Reset At UTC", "Datetime", reqd=1, in_list_view=1),
     ],
     "Factory Device": [
         field("device_name", "Device Name", in_list_view=1, reqd=1),
@@ -437,6 +439,39 @@ def _apply_doctype_snapshot(name, snapshot):
     _sync_snapshot_records("DocType Action", snapshot.get("custom_actions", []))
 
 
+def ensure_default_list_view_settings(doctype, field_specs):
+    """Seed List View Settings once so wide tables are not truncated to 4 columns."""
+    if not field_specs or not frappe.db.exists("DocType", "List View Settings"):
+        return
+    if frappe.db.exists("List View Settings", doctype):
+        return
+    payload = [{"fieldname": spec["fieldname"], "label": spec["label"]} for spec in field_specs]
+    total_fields = str(min(max(len(payload), 4), 10))
+    frappe.get_doc({
+        "doctype": "List View Settings",
+        "name": doctype,
+        "total_fields": total_fields,
+        "fields": json.dumps(payload),
+    }).insert(ignore_permissions=True)
+
+
+def _sync_missing_list_view_fields(doctype, fields):
+    """Enable in_list_view on existing non-snapshot DocTypes that only show ID."""
+    doc = frappe.get_doc("DocType", doctype)
+    if any(getattr(row, "in_list_view", 0) for row in doc.fields):
+        return
+    wanted = {row["fieldname"] for row in fields if row.get("in_list_view")}
+    if not wanted:
+        return
+    changed = False
+    for row in doc.fields:
+        if row.fieldname in wanted and not row.in_list_view:
+            row.in_list_view = 1
+            changed = True
+    if changed:
+        doc.save(ignore_permissions=True)
+
+
 def ensure_doctype(name, fields, module="Quality Control", is_child=False):
     snapshot = _load_doctype_snapshot(name)
     if snapshot:
@@ -451,6 +486,7 @@ def ensure_doctype(name, fields, module="Quality Control", is_child=False):
         updates = {key: value for key, value in settings.items() if current.get(key) != value}
         if updates:
             frappe.db.set_value("DocType", name, updates, update_modified=False)
+        _sync_missing_list_view_fields(name, fields)
         return
 
     frappe.get_doc(_doctype_definition(name, fields, module, is_child)).insert(ignore_permissions=True)

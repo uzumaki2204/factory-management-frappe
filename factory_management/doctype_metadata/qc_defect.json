@@ -33,6 +33,7 @@
         "button_color": "",
         "collapsible": 0,
         "columns": 0,
+        "default": "Defect",
         "doctype": "DocField",
         "fetch_if_empty": 0,
         "fieldname": "record_type",
@@ -57,6 +58,7 @@
         "no_copy": 0,
         "non_negative": 0,
         "not_nullable": 0,
+        "options": "Group\nDefect",
         "permlevel": 0,
         "precision": "",
         "print_hide": 0,
@@ -73,9 +75,7 @@
         "sort_options": 0,
         "sticky": 0,
         "translatable": 0,
-        "unique": 0,
-        "options": "Group\nDefect",
-        "default": "Defect"
+        "unique": 0
       },
       {
         "alignment": "",
@@ -339,10 +339,10 @@
         "unique": 0
       },
       {
+        "collapsible": 1,
         "fieldname": "qc_defect_legacy_section",
         "fieldtype": "Section Break",
-        "label": "Legacy",
-        "collapsible": 1
+        "label": "Legacy"
       },
       {
         "alignment": "",
@@ -450,6 +450,7 @@
     "sort_field": "creation",
     "sort_order": "DESC",
     "states": [],
+    "title_field": "title",
     "track_changes": 1,
     "track_seen": 0,
     "track_views": 0,

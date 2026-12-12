@@ -17,14 +17,25 @@ def ensure():
         "fieldname": "uqqc_report_counted", "label": "Report Counted", "fieldtype": "Check",
         "default": "0", "hidden": 1, "read_only": 1, "no_copy": 1,
     }]})
-    for table, dimensions in ((DAILY, ("report_date", *DIMENSIONS)), (LIFETIME, DIMENSIONS[:3])):
-        _doctype(table, [_field(name, "Date" if name == "report_date" else "Data") for name in dimensions]
-                 + [_field(name, "Int", default="0") for name in COUNTERS])
+    for table, dimensions, title_field in (
+        (DAILY, ("report_date", *DIMENSIONS), "report_date"),
+        (LIFETIME, DIMENSIONS[:3], "product"),
+    ):
+        table_fields = (
+            [_field(name, "Date" if name == "report_date" else "Data", in_list_view=1) for name in dimensions]
+            + [_field(name, "Int", default="0", in_list_view=1) for name in COUNTERS]
+        )
+        _doctype(table, table_fields, title_field=title_field)
         for counter in COUNTERS:
             _ensure_bigint(table, counter)
-    _doctype(STATE, [_field("status"), _field("error", "Small Text")])
-    _doctype(EXPORT, [_field("status"), _field("parameters", "Long Text"), _field("file_url", "Small Text"),
-                      _field("error", "Small Text"), _field("row_count", "Int")])
+    _doctype(STATE, [_field("status", in_list_view=1), _field("error", "Small Text", in_list_view=1)], title_field="status")
+    _doctype(EXPORT, [
+        _field("status", in_list_view=1),
+        _field("parameters", "Long Text", in_list_view=1),
+        _field("file_url", "Small Text", in_list_view=1),
+        _field("error", "Small Text", in_list_view=1),
+        _field("row_count", "Int", in_list_view=1),
+    ], title_field="status")
     _ensure_bigint(EXPORT, "row_count")
     ensure_index(EVENT, ["uqqc_report_counted"], "uqqc_report_pending")
     for fields, name in ((("report_date",), "uqqc_daily_date"),
@@ -89,9 +100,34 @@ def _ensure_bigint(doctype, field):
         frappe.db.change_column_type(doctype, field, "bigint(20)")
 
 
-def _doctype(name, fields):
+def _doctype(name, fields, title_field=None):
+    from factory_management.install import ensure_default_list_view_settings
+
     if not frappe.db.exists("DocType", name):
-        frappe.get_doc({"doctype": "DocType", "name": name, "module": "UQQC", "custom": 1,
-                        "autoname": "hash", "fields": fields, "permissions": ([{
-                            "role": "All", "read": 1, "if_owner": 1,
-                        }] if name == EXPORT else [])}).insert(ignore_permissions=True)
+        payload = {
+            "doctype": "DocType", "name": name, "module": "UQQC", "custom": 1,
+            "autoname": "hash", "fields": fields, "permissions": ([{
+                "role": "All", "read": 1, "if_owner": 1,
+            }] if name == EXPORT else []),
+        }
+        if title_field:
+            payload["title_field"] = title_field
+        frappe.get_doc(payload).insert(ignore_permissions=True)
+    else:
+        doc = frappe.get_doc("DocType", name)
+        changed = False
+        if title_field and doc.title_field != title_field:
+            doc.title_field = title_field
+            changed = True
+        if not any(getattr(row, "in_list_view", 0) for row in doc.fields):
+            wanted = {row["fieldname"] for row in fields if row.get("in_list_view")}
+            for row in doc.fields:
+                if row.fieldname in wanted and not row.in_list_view:
+                    row.in_list_view = 1
+                    changed = True
+        if changed:
+            doc.save(ignore_permissions=True)
+
+    list_fields = [row for row in fields if row.get("in_list_view")]
+    if len(list_fields) > 4:
+        ensure_default_list_view_settings(name, list_fields)
