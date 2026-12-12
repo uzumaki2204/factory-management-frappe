@@ -1,4 +1,4 @@
-"""Remove legacy Import SPL desktop pin and sync sidebar page/report icons."""
+"""Remove legacy Import SPL pin, move Factory Device sidebar link, and sync menu icons."""
 
 import frappe
 
@@ -21,6 +21,45 @@ PAGE_ICONS = {
 }
 REPORT_ICONS = {
     "QC Internal Dataset": "bar-chart-2",
+    "UQQC Item Summary": "bar-chart-2",
+    "UQQC Device Details": "bar-chart",
+}
+DOCTYPE_ICONS = {
+    "Company": "building",
+    "Customer": "users",
+    "Department": "briefcase",
+    "Factory": "factory",
+    "Factory Device": "cpu",
+    "Production Line": "activity",
+    "Line Group": "git-merge",
+    "Line Group Assignment": "link",
+    "Market": "globe",
+    "Product": "package",
+    "Product Color": "palette",
+    "Product Variant": "layers",
+    "Production Season": "calendar",
+    "ProductSize": "ruler",
+    "Factory Data Epoch": "history",
+    "Time Slot": "clock",
+    "SPL Purchase Order": "shopping-cart",
+    "SPL Import Run": "file-check",
+    "SPL Import Settings": "settings",
+    "Trim": "scissors",
+    "Trim Import Run": "file-check",
+    "QC Inspection Event": "clipboard-list",
+    "QC Favorite": "star",
+    "QC Defect": "alert-triangle",
+    "QC Defect Position": "crosshair",
+    "QC Legacy Map": "git-compare",
+    "UQQC Inspection Event": "shield-alert",
+    "UQQC Defect": "alert-circle",
+    "UQQC Defect Position": "map-pin",
+    "UQQC Report Daily": "calendar",
+    "UQQC Report Lifetime": "database",
+    "UQQC Report State": "activity",
+    "UQQC Report Export": "download",
+    "API Documentation Service": "server",
+    "API Documentation Endpoint": "terminal",
 }
 
 
@@ -41,11 +80,11 @@ def unpin_import_spl():
 
 
 def sync_sidebar_icons():
-    """Populate missing or duplicate Page/Report icons in Frappe v16 Workspace Sidebars."""
+    """Populate distinct icons on Page, Report, and DocType items in Frappe v16 sidebars."""
     for target_dt in ("Workspace Sidebar Item", "Sidebar Item"):
         if not frappe.db.exists("DocType", target_dt):
             continue
-        for link_type, icon_map in (("Page", PAGE_ICONS), ("Report", REPORT_ICONS)):
+        for link_type, icon_map in (("Page", PAGE_ICONS), ("Report", REPORT_ICONS), ("DocType", DOCTYPE_ICONS)):
             for target_name, icon in icon_map.items():
                 rows = frappe.get_all(
                     target_dt,
@@ -58,21 +97,46 @@ def sync_sidebar_icons():
 
 
 def move_factory_device_sidebar_link():
-    """Remove Factory Device from Factory Management sidebar so it lives under KTG Master Data."""
-    for target_dt in ("Workspace Sidebar Item", "Sidebar Item"):
-        if not frappe.db.exists("DocType", target_dt):
+    """Move Factory Device from Factory Management sidebar into KTG Master Data sidebar."""
+    for parent_dt, item_dt in (("Workspace Sidebar", "Workspace Sidebar Item"), ("Sidebar", "Sidebar Item")):
+        if not frappe.db.exists("DocType", item_dt):
             continue
-        rows = frappe.get_all(
-            target_dt,
+        for row in frappe.get_all(
+            item_dt,
             filters={"link_type": "DocType", "link_to": "Factory Device", "parent": "Factory Management"},
             fields=["name"],
-        )
-        for row in rows:
-            frappe.delete_doc(target_dt, row["name"], ignore_permissions=True, force=True)
+        ):
+            frappe.delete_doc(item_dt, row["name"], ignore_permissions=True, force=True)
+
+        if frappe.db.exists("DocType", parent_dt) and frappe.db.exists(parent_dt, "KTG Master Data"):
+            existing = frappe.get_all(
+                item_dt,
+                filters={"parent": "KTG Master Data", "link_type": "DocType", "link_to": "Factory Device"},
+                fields=["name"],
+            )
+            if not existing:
+                sidebar = frappe.get_doc(parent_dt, "KTG Master Data")
+                insert_idx = next(
+                    (i + 1 for i, item in enumerate(sidebar.items) if item.link_to == "Factory"),
+                    len(sidebar.items),
+                )
+                sidebar.append("items", {
+                    "type": "Link",
+                    "label": "Factory Device",
+                    "link_type": "DocType",
+                    "link_to": "Factory Device",
+                    "icon": DOCTYPE_ICONS["Factory Device"],
+                    "child": 0,
+                })
+                new_item = sidebar.items.pop()
+                sidebar.items.insert(insert_idx, new_item)
+                for idx, item in enumerate(sidebar.items, start=1):
+                    item.idx = idx
+                sidebar.save(ignore_permissions=True)
 
 
 def execute():
     unpin_import_spl()
-    sync_sidebar_icons()
     move_factory_device_sidebar_link()
+    sync_sidebar_icons()
     frappe.clear_cache()

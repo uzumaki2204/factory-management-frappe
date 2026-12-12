@@ -66,13 +66,16 @@ class QcInternalDatasetTests(unittest.TestCase):
 
 
 class UnpinImportSplAndSidebarIconsTests(unittest.TestCase):
-    def test_unpin_and_sidebar_sync(self):
+    def test_unpin_move_device_and_sidebar_sync(self):
         deleted = []
         updated = []
+        saved_sidebars = []
         frappe_stub = types.ModuleType("frappe")
         frappe_stub.utils = types.ModuleType("frappe.utils")
         frappe_stub.db = types.SimpleNamespace(
-            exists=lambda dt, name: name in {"Desktop Icon", "Workspace Sidebar Item"},
+            exists=lambda dt, name=None: (dt in {"DocType", "Sidebar", "Sidebar Item", "Desktop Icon", "Workspace Sidebar Item"}) and (
+                name is None or name in {"Desktop Icon", "Workspace Sidebar Item", "Sidebar", "Sidebar Item", "KTG Master Data"}
+            ),
             set_value=lambda dt, name, field, val, update_modified=False: updated.append((dt, name, field, val)),
         )
 
@@ -86,9 +89,24 @@ class UnpinImportSplAndSidebarIconsTests(unittest.TestCase):
                 return [{"name": "item-1", "icon": ""}]
             if dt == "Workspace Sidebar Item" and filters == {"link_type": "Report", "link_to": "QC Internal Dataset"}:
                 return [{"name": "item-2", "icon": None}]
+            if dt == "Sidebar Item" and filters == {"link_type": "DocType", "link_to": "Factory Device", "parent": "Factory Management"}:
+                return [{"name": "old-fd-item"}]
+            if dt == "Sidebar Item" and filters == {"link_type": "DocType", "link_to": "Factory"}:
+                return [{"name": "item-3", "icon": "list"}]
             return []
 
+        class FakeSidebar:
+            def __init__(self):
+                self.items = [types.SimpleNamespace(link_to="Factory", idx=1)]
+
+            def append(self, field, row):
+                self.items.append(types.SimpleNamespace(**row))
+
+            def save(self, **kw):
+                saved_sidebars.append([i.link_to for i in self.items])
+
         frappe_stub.get_all = get_all
+        frappe_stub.get_doc = lambda dt, name: FakeSidebar()
         frappe_stub.delete_doc = lambda dt, name, **kw: deleted.append((dt, name))
         frappe_stub.clear_cache = lambda: None
 
@@ -98,9 +116,12 @@ class UnpinImportSplAndSidebarIconsTests(unittest.TestCase):
             frappe_stub,
         )
         mod.execute()
-        self.assertEqual(deleted, [("Desktop Icon", "Import SPL")])
+        self.assertIn(("Desktop Icon", "Import SPL"), deleted)
+        self.assertIn(("Sidebar Item", "old-fd-item"), deleted)
+        self.assertEqual(saved_sidebars, [["Factory", "Factory Device"]])
         self.assertIn(("Workspace Sidebar Item", "item-1", "icon", "upload"), updated)
         self.assertIn(("Workspace Sidebar Item", "item-2", "icon", "bar-chart-2"), updated)
+        self.assertIn(("Sidebar Item", "item-3", "icon", "factory"), updated)
 
 
 if __name__ == "__main__":
