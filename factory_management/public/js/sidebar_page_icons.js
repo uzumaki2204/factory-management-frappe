@@ -3,7 +3,7 @@
         // Pages
         "qlhd-records": "file-text",
         "qlhd-reminders": "bell",
-        "cutting-reports": "bar-chart-2",
+        "cutting-reports": "chart-column",
         "cutting-machine-report-view": "scissors",
         "hanger-report-matrix": "table",
         "productivity-dashboard": "monitor",
@@ -11,18 +11,18 @@
         "spl-po-import": "upload",
         "trim-import": "file-spreadsheet",
         "qc-internal-report": "clipboard-check",
-        "uqqc-report": "pie-chart",
+        "uqqc-report": "chart-pie",
         "productivity-entry": "edit",
         "rfid-load-cont-report": "package-check",
         "project-task-calendar": "calendar",
-        "project-task-gantt": "sliders",
-        "project-task-kanban": "columns",
+        "project-task-gantt": "sliders-horizontal",
+        "project-task-kanban": "columns-3",
         "purchase-approval": "shopping-bag",
         // Reports
-        "qc-internal-dataset": "bar-chart-2",
-        "qc internal dataset": "bar-chart-2",
-        "uqqc-item-summary": "bar-chart-2",
-        "uqqc-device-details": "bar-chart",
+        "qc-internal-dataset": "chart-column",
+        "qc internal dataset": "chart-column",
+        "uqqc-item-summary": "chart-column",
+        "uqqc-device-details": "chart-bar",
         // KTG Master Data & Factory Management DocTypes
         "company": "building",
         "customer": "users",
@@ -48,11 +48,11 @@
         // Quality Control & UQQC & API Management
         "qc-inspection-event": "clipboard-list",
         "qc-favorite": "star",
-        "qc-defect": "alert-triangle",
+        "qc-defect": "triangle-alert",
         "qc-defect-position": "crosshair",
         "qc-legacy-map": "git-compare",
         "uqqc-inspection-event": "shield-alert",
-        "uqqc-defect": "alert-circle",
+        "uqqc-defect": "circle-alert",
         "uqqc-defect-position": "map-pin",
         "uqqc-report-daily": "calendar",
         "uqqc-report-lifetime": "database",
@@ -62,13 +62,17 @@
         "api-documentation-endpoint": "terminal",
         // Contract Management
         "ktg-contract": "file-text",
-        "file": "folder",
+        "ktg-contract-party": "users",
+        "ktg-contract-document": "folder",
         "ktg-payment-schedule": "credit-card",
         "ktg-reminder": "alarm-clock",
+        "ktg-reminder-recipient": "bell",
         "ktg-contract-link": "link-2",
         "ktg-contract-history": "history",
         "ktg-contract-type": "tag",
-        "ktg-contract-status": "check-circle",
+        "ktg-contract-status": "circle-check",
+        "ktg-it-credential": "key-round",
+        "contract-settings": "settings",
         // Cutting & Cutting Machine
         "cutting-record": "scissors",
         "cutting-history": "history",
@@ -77,7 +81,7 @@
         "hanger-report": "layers",
         "cutting-machine-settings": "settings",
         // Dashboard, Productivity, RFID, Project Management
-        "productivity-dashboard-device-config": "sliders",
+        "productivity-dashboard-device-config": "sliders-horizontal",
         "productivity-dashboard-settings": "settings",
         "productivity-production-plan": "calendar",
         "productivity-report": "clipboard-check",
@@ -90,7 +94,7 @@
         "rfid-report-export": "download",
         "rfid-sql-account": "database",
         "project": "folder-kanban",
-        "project-task": "check-square",
+        "project-task": "square-check",
     };
 
     function normalizeSlug(raw) {
@@ -111,8 +115,55 @@
         return null;
     }
 
+    function patchBootSidebars() {
+        const sidebars = window.frappe?.boot?.module_sidebars;
+        if (!sidebars || typeof sidebars !== "object") return;
+
+        const fm = sidebars["Factory Management"];
+        if (fm && Array.isArray(fm.items)) {
+            fm.items = fm.items.filter((it) => it.link_to !== "Factory Device");
+        }
+
+        const ktg = sidebars["KTG Master Data"];
+        if (ktg && Array.isArray(ktg.items)) {
+            const hasFd = ktg.items.some((it) => it.link_type === "DocType" && it.link_to === "Factory Device");
+            if (!hasFd) {
+                const factoryIdx = ktg.items.findIndex((it) => it.link_to === "Factory");
+                const entry = {
+                    type: "Link",
+                    link_type: "DocType",
+                    link_to: "Factory Device",
+                    label: "Factory Device",
+                    icon: MENU_ICONS["factory-device"],
+                };
+                if (factoryIdx >= 0) {
+                    ktg.items.splice(factoryIdx + 1, 0, entry);
+                } else {
+                    ktg.items.push(entry);
+                }
+            }
+        }
+
+        for (const sb of Object.values(sidebars)) {
+            if (!sb || !Array.isArray(sb.items)) continue;
+            for (const it of sb.items) {
+                if (it.type === "Section Break") {
+                    it.indent = 0;
+                    continue;
+                }
+                const byTarget = normalizeSlug(it.link_to);
+                const byLabel = normalizeSlug(it.label);
+                const mapped = MENU_ICONS[byTarget] || MENU_ICONS[byLabel];
+                if (mapped) {
+                    it.icon = mapped;
+                }
+            }
+        }
+    }
+
     function syncFactoryDeviceSidebarPlacement(sidebar) {
-        const headerText = (sidebar.querySelector(".sidebar-header, .workspace-title, .dropdown-toggle")?.textContent || "").trim();
+        const containerRoot = sidebar.closest(".body-sidebar-container") || document;
+        const headerText = (containerRoot.querySelector(".sidebar-header, .workspace-title, .dropdown-toggle")?.textContent || "").trim();
         const isKtgMaster = headerText.includes("KTG Master Data") || window.location.pathname.includes("/ktg-master-data");
         const isFactoryMgmt = headerText.includes("Factory Management") || window.location.pathname.includes("/factory-management");
 
@@ -145,7 +196,7 @@
                     const iconSlot = anchor.querySelector(".sidebar-item-icon");
                     if (iconSlot) {
                         delete iconSlot.dataset.fmIcon;
-                        iconSlot.innerHTML = frappe.utils.icon("cpu", "sm");
+                        iconSlot.innerHTML = frappe.utils.icon("cpu", "sm", "", "", "current-color", true);
                         iconSlot.dataset.fmIcon = "cpu";
                     }
                     anchor.addEventListener("click", (e) => {
@@ -167,6 +218,7 @@
     }
 
     function applySidebarIcons() {
+        patchBootSidebars();
         if (!window.frappe || typeof frappe.utils?.icon !== "function") return;
         const sidebar = document.querySelector(".body-sidebar");
         if (!sidebar) return;
@@ -187,12 +239,13 @@
                 anchor.prepend(iconSlot);
             }
             if (iconSlot.dataset.fmIcon === iconName && iconSlot.querySelector("svg")) continue;
-            iconSlot.innerHTML = frappe.utils.icon(iconName, "sm");
+            iconSlot.innerHTML = frappe.utils.icon(iconName, "sm", "", "", "current-color", true);
             iconSlot.dataset.fmIcon = iconName;
         }
     }
 
     function watchSidebar() {
+        patchBootSidebars();
         applySidebarIcons();
         const root = document.body || document.documentElement;
         if (!root) return;
@@ -208,6 +261,7 @@
         observer.observe(root, { childList: true, subtree: true });
     }
 
+    patchBootSidebars();
     if (document.readyState === "loading") {
         document.addEventListener("DOMContentLoaded", watchSidebar, { once: true });
     } else {

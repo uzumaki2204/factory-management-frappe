@@ -120,8 +120,52 @@ class UnpinImportSplAndSidebarIconsTests(unittest.TestCase):
         self.assertIn(("Sidebar Item", "old-fd-item"), deleted)
         self.assertEqual(saved_sidebars, [["Factory", "Factory Device"]])
         self.assertIn(("Workspace Sidebar Item", "item-1", "icon", "upload"), updated)
-        self.assertIn(("Workspace Sidebar Item", "item-2", "icon", "bar-chart-2"), updated)
+        self.assertIn(("Workspace Sidebar Item", "item-2", "icon", "chart-column"), updated)
         self.assertIn(("Sidebar Item", "item-3", "icon", "factory"), updated)
+
+    def test_standard_sidebar_definitions(self):
+        invalid_icons = {
+            "alert-circle",
+            "alert-triangle",
+            "bar-chart",
+            "bar-chart-2",
+            "check-circle",
+            "check-square",
+            "columns",
+            "pie-chart",
+            "sliders",
+        }
+        ktg_path = (
+            Path(__file__).resolve().parents[1]
+            / "factory_management"
+            / "ktg_master_data"
+            / "sidebar"
+            / "ktg_master_data"
+            / "ktg_master_data.json"
+        )
+        fm_path = (
+            Path(__file__).resolve().parents[1]
+            / "factory_management"
+            / "factory_management"
+            / "sidebar"
+            / "factory_management"
+            / "factory_management.json"
+        )
+        ktg = json.loads(ktg_path.read_text(encoding="utf-8"))
+        fm = json.loads(fm_path.read_text(encoding="utf-8"))
+        self.assertEqual(ktg["standard"], 1)
+        self.assertEqual(fm["standard"], 1)
+        ktg_links = [item.get("link_to") for item in ktg["items"] if item.get("link_type") == "DocType"]
+        fm_links = [item.get("link_to") for item in fm["items"] if item.get("link_type") == "DocType"]
+        self.assertIn("Factory Device", ktg_links)
+        self.assertNotIn("Factory Device", fm_links)
+        for sidebar in (ktg, fm):
+            for item in sidebar["items"]:
+                self.assertNotIn(item.get("icon"), invalid_icons)
+                if item.get("type") == "Link":
+                    self.assertTrue(item.get("icon"), f"Missing icon for {item}")
+                if item.get("type") == "Section Break":
+                    self.assertEqual(item.get("indent"), 0)
 
 
 if __name__ == "__main__":

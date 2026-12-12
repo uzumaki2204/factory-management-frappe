@@ -11,8 +11,8 @@ PAGE_ICONS = {
     "spl-po-import": "upload",
     "trim-import": "file-spreadsheet",
     "qc-internal-report": "clipboard-check",
-    "uqqc-report": "pie-chart",
-    "cutting-reports": "bar-chart-2",
+    "uqqc-report": "chart-pie",
+    "cutting-reports": "chart-column",
     "cutting-machine-report-view": "scissors",
     "hanger-report-matrix": "table",
     "productivity-dashboard": "monitor",
@@ -20,9 +20,9 @@ PAGE_ICONS = {
     "rfid-load-cont-report": "package-check",
 }
 REPORT_ICONS = {
-    "QC Internal Dataset": "bar-chart-2",
-    "UQQC Item Summary": "bar-chart-2",
-    "UQQC Device Details": "bar-chart",
+    "QC Internal Dataset": "chart-column",
+    "UQQC Item Summary": "chart-column",
+    "UQQC Device Details": "chart-bar",
 }
 DOCTYPE_ICONS = {
     "Company": "building",
@@ -48,11 +48,11 @@ DOCTYPE_ICONS = {
     "Trim Import Run": "file-check",
     "QC Inspection Event": "clipboard-list",
     "QC Favorite": "star",
-    "QC Defect": "alert-triangle",
+    "QC Defect": "triangle-alert",
     "QC Defect Position": "crosshair",
     "QC Legacy Map": "git-compare",
     "UQQC Inspection Event": "shield-alert",
-    "UQQC Defect": "alert-circle",
+    "UQQC Defect": "circle-alert",
     "UQQC Defect Position": "map-pin",
     "UQQC Report Daily": "calendar",
     "UQQC Report Lifetime": "database",
