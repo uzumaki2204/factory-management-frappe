@@ -115,6 +115,45 @@ class KnowledgeTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.k._check_file(file, 'common')
 
+    def test_editor_embedded_image_upload_accepts_private_flag_only(self):
+        class BaseFile:
+            def before_insert(self):
+                self.saved = True
+
+            def validate(self):
+                self.saved = True
+
+        class ArticleFile(self.k.PrivateArticleFile, BaseFile):
+            def __init__(self, is_private):
+                self.attached_to_doctype = self_k.ARTICLE
+                self.attached_to_name = 'common'
+                self.is_private = is_private
+                self.saved = False
+
+            def get_doc_before_save(self):
+                return Obj(is_private=1, file_url='/private/files/test.png')
+
+        self_k = self.k
+        for flag in (True, 1, '1'):
+            file = ArticleFile(flag)
+            file.before_insert()
+            self.assertTrue(file.saved)
+        for flag in (False, 0, '0'):
+            file = ArticleFile(flag)
+            with self.assertRaises(PermissionError):
+                file.before_insert()
+            self.assertFalse(file.saved)
+        with patch.object(self.k, '_check_file'):
+            for flag in (True, 1, '1'):
+                file = ArticleFile(flag)
+                file.validate()
+                self.assertTrue(file.saved)
+        for flag in (False, 0, '0'):
+            file = ArticleFile(flag)
+            with self.assertRaises(PermissionError):
+                file.validate()
+            self.assertFalse(file.saved)
+
     @unittest.skipUnless(importlib.util.find_spec('werkzeug') and importlib.util.find_spec('nh3'), 'Frappe runtime dependencies')
     def test_media_range_expiry_and_revocation(self):
         from urllib.parse import urlencode
@@ -129,7 +168,7 @@ class KnowledgeTests(unittest.TestCase):
             self.frappe.get_all.return_value = ['file']
             self.frappe.get_doc.return_value = Obj(is_private=1, is_folder=0, file_name=path.name,
                 attached_to_doctype=self.k.ARTICLE, attached_to_name='common', file_url='/private/files/clip.mp4',
-                get_full_path=lambda: path)
+                unique_url='/private/files/clip.mp4?fid=file', get_full_path=lambda: path)
             verify = Mock(return_value=True)
 
             def send(private_path, filename):
@@ -169,3 +208,33 @@ class KnowledgeTests(unittest.TestCase):
             self.k.time = lambda: 1300
             with self.assertRaises(PermissionError):
                 self.k.media()
+
+    @unittest.skipUnless(importlib.util.find_spec('nh3'), 'Frappe runtime dependency')
+    def test_editor_images_use_signed_urls_and_external_images_are_removed(self):
+        from urllib.parse import urlencode
+
+        with tempfile.TemporaryDirectory() as root:
+            path = Path(root) / 'photo.png'
+            path.write_bytes(b'\x89PNG\r\n\x1a\n' + bytes(24))
+            self.frappe.get_site_path = lambda *args: root
+            self.frappe.get_all.return_value = ['photo']
+            self.frappe.get_doc.return_value = Obj(is_private=1, is_folder=0, file_name='photo.png',
+                attached_to_doctype=self.k.ARTICLE, attached_to_name='common', file_url='/private/files/photo.png',
+                unique_url='/private/files/photo.png?fid=photo', get_full_path=lambda: path)
+            with patch.dict(sys.modules, {
+                'frappe.utils.password': Obj(encrypt=lambda _: 'opaque'),
+                'frappe.utils.verified_command': Obj(get_signed_params=lambda args: urlencode(args) + '&_signature=test'),
+            }):
+                self.db.execute('UPDATE `tabQC Knowledge Article` SET body=? WHERE name=?', (
+                    '<p><img src="/private/files/photo.png?fid=photo" alt="Work"><img src="https://evil.test/t.png">'
+                    '<img src="/files/public.png" alt="public" title="src="><script>alert(1)</script></p>', 'common'))
+                detail = self.k.read('qc', DEVICE, 'A', 'common')
+            self.assertEqual(len(detail.files), 1)
+            self.assertIn('alt="Work"', detail.body)
+            self.assertIn(detail.files[0]['url'].replace('&', '&amp;'), detail.body)
+            self.assertNotIn('/private/files/', detail.body)
+            self.assertNotIn('evil.test', detail.body)
+            self.assertNotIn('/files/public.png', detail.body)
+            self.assertNotIn('title="src="', detail.body)
+            self.assertEqual(detail.body.count('<img'), 1)
+            self.assertNotIn('<script', detail.body)

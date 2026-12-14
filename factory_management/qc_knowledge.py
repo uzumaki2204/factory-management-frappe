@@ -1,6 +1,7 @@
 """Published QC documents. Device access never grants Desk or File permissions."""
 
 from pathlib import Path
+import re
 from time import time
 from uuid import UUID
 
@@ -91,8 +92,8 @@ def read(surface, device, product, article=None, offset=0):
     from frappe.utils.verified_command import get_signed_params
 
     row = _article(surface, product, article)
-    row.body = nh3.clean(row.body or "", tags=TAGS, attributes={})
     row.files = []
+    image_urls = {}
     # A shared preview URL must not reveal the reusable device ID.
     params = {"scope": "qc-media-v1", "surface": surface, "device": encrypt(device), "product": product,
               "article": row.name, "exp": int(time()) + TTL}
@@ -102,6 +103,14 @@ def read(surface, device, product, article=None, offset=0):
         mime = _check_file(file, row.name)
         url = MEDIA + "?" + get_signed_params({**params, "file": name})
         row.files.append({"name": file.file_name, "mime": mime, "url": url})
+        if mime.startswith("image/"):
+            image_urls[file.unique_url] = url
+            image_urls[file.file_url] = url
+        # Only private images attached to this article may survive rich-text rendering.
+        row.body = nh3.clean(row.body or "", tags=TAGS | {"img"}, attributes={"img": {"src", "alt", "title"}},
+                             attribute_filter=lambda tag, attr, value: image_urls.get(value) if attr == "src" else value)
+    # nh3 double-quotes every attribute and escapes quotes inside attribute values.
+    row.body = re.sub(r'<img(?:\s+(?:alt|title)="[^"]*")*\s*>', "", row.body)
     row.ttl = TTL
     return row
 
@@ -110,9 +119,11 @@ def _mime(header):
     if header.startswith(b"%PDF-"):
         return "application/pdf", {".pdf"}
     if header.startswith(b"\xff\xd8\xff"):
-        return "image/jpeg", {".jpg", ".jpeg"}
+        return "image/jpeg", {".jpg", ".jpeg", ".jpe"}
     if header.startswith(b"\x89PNG\r\n\x1a\n"):
         return "image/png", {".png"}
+    if header.startswith((b"GIF87a", b"GIF89a")):
+        return "image/gif", {".gif"}
     if header.startswith(b"RIFF") and header[8:12] == b"WEBP":
         return "image/webp", {".webp"}
     if header[4:8] == b"ftyp" and header[8:12] in (b"isom", b"iso2", b"mp41", b"mp42", b"avc1", b"M4V "):
@@ -140,15 +151,15 @@ class PrivateArticleFile:
     # File.before_insert writes the blob; File.validate can move a shared blob to public.
     def before_insert(self):
         if self.attached_to_doctype == ARTICLE:
-            _require(self.attached_to_name and str(self.is_private) == "1")
+            _require(self.attached_to_name and self.is_private in (True, 1, "1"))
         super().before_insert()
 
     def validate(self):
         old = self.get_doc_before_save()
-        if old and old.is_private and str(self.is_private) != "1":
+        if old and old.is_private and self.is_private not in (True, 1, "1"):
             _require(not frappe.db.exists("File", {"file_url": old.file_url, "attached_to_doctype": ARTICLE}))
         if self.attached_to_doctype == ARTICLE:
-            _require(str(self.is_private) == "1")
+            _require(self.is_private in (True, 1, "1"))
         super().validate()
         if self.attached_to_doctype == ARTICLE:
             _check_file(self, self.attached_to_name)
