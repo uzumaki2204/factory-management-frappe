@@ -9,6 +9,7 @@ from factory_management.uqqc.i18n import fail
 
 OPERATIONS = {
     "bootstrap": ("GET", "uqqc-bootstrap"),
+    "knowledge": ("POST", "uqqc-knowledge"),
     "device_register": ("POST", "uqqc-device-register"),
     "device_check": ("POST", "uqqc-device-check"),
     "sync": ("POST", "uqqc-inspections-sync"),
@@ -26,6 +27,11 @@ def endpoint_policy(operation):
     method, api_method = rule
     if frappe.request.method != method or frappe.request.path.rstrip("/") != "/api/method/" + api_method:
         fail("api.forbidden", permission=True)
+    return active_endpoint(operation)
+
+
+def active_endpoint(operation):
+    method, api_method = OPERATIONS[operation]
     endpoint = frappe.db.get_value(
         "API Documentation Endpoint",
         {"operation_id": "uqqc_" + operation, "path": "/api/method/" + api_method,

@@ -1,4 +1,4 @@
-"""Validated services called by the six Desk-editable UQQC Server Scripts."""
+"""Validated services called by Desk-editable UQQC Server Scripts."""
 
 import hashlib
 import json
@@ -299,6 +299,11 @@ def _totals(rows):
             "defectRate": _rate(defect_no, passed + defect_no), "defects": dict(defects), "syncedAt": synced}
 
 
+def knowledge(data, endpoint):
+    from factory_management.qc_knowledge import read
+    return read("uqqc", _request_id(data), data.get("product"), data.get("article"), data.get("offset", 0))
+
+
 def snapshot(data, endpoint):
     device = approved_device(_request_id(data), endpoint)
     moment = clock()
@@ -326,6 +331,7 @@ def dispatch(operation: str):
             fail("api.input")
         data.update(body)
     handler = {
+        "knowledge": knowledge,
         "bootstrap": bootstrap, "device_register": device_register, "device_check": device_check,
         "sync": sync, "snapshot": snapshot, "detail_snapshot": detail_snapshot,
     }[operation]

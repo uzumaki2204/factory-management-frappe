@@ -1,0 +1,26 @@
+.qc-docs-trigger {
+    float: right; display: inline-flex; align-items: center; gap: 5px; position: relative;
+    border: 0; padding: 0 6px; border-radius: 6px; color: #075c59; background: #dcf5ef;
+    font-size: 13px; line-height: 24px; font-weight: 600;
+}
+.qc-docs-trigger:disabled { background: #f1f3f5; color: #596676; }
+.qc-docs-trigger span:not(:empty) { padding: 0 5px; border-radius: 10px; background: #096760; color: white; line-height: 18px; }
+dialog.qc-docs {
+    width: min(900px, 96vw); height: 90vh; height: 90dvh; padding: 0; margin: auto;
+    border: 0; border-radius: 14px; color: var(--text-color, #162432); background: var(--card-bg, white);
+    box-shadow: 0 18px 60px #07162540; overflow: hidden; text-align: left; overflow-wrap: anywhere;
+}
+dialog.qc-docs[open] { display: flex; flex-direction: column; }
+.qc-docs::backdrop { background: #07162599; }
+.qc-docs-heading { display: flex; gap: 10px; align-items: center; padding: 12px 16px; border-bottom: 1px solid #899bab55; }
+.qc-docs-heading h2 { flex: 1; font-size: 18px; margin: 0; max-height: 20vh; overflow: auto; }
+.qc-docs-body { padding: 16px; overflow: auto; overscroll-behavior: contain; font-size: 16px; line-height: 1.6; }
+.qc-docs-body button, .qc-docs-heading button { min-height: 42px; }
+.qc-docs-item { display: block; width: 100%; padding: 14px; border: 1px solid #899bab55; border-radius: 9px; margin-bottom: 10px; text-align: left; background: transparent; color: inherit; font-weight: 600; }
+.qc-docs-item:hover, .qc-docs-item:focus-visible { border-color: #09978b; background: #09978b12; }
+.qc-docs-item small, .qc-docs-summary, .qc-docs figcaption { display: block; font-weight: 400; color: var(--text-muted, #526374); white-space: pre-wrap; }
+.qc-docs figure { margin: 20px 0 0; }
+.qc-docs :is(video, img, iframe) { display: block; max-width: 100%; margin: 6px auto; border: 0; border-radius: 6px; }
+.qc-docs iframe { width: 100%; height: 70vh; }
+.qc-docs video { width: 100%; max-height: 70vh; background: black; }
+.qc-docs :is(td, th) { padding: 6px; border: 1px solid #899bab88; }

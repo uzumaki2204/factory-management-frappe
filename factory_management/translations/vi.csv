@@ -344,6 +344,20 @@ In Progress,Đang thực hiện
 Completed,Hoàn thành
 Cancelled,Đã hủy
 Draft,Bản nháp
+QC Knowledge Article,Tài liệu QC
+Duplicate product in QC article.,Mã hàng bị trùng trong bài viết QC.
+"Invalid QC file. Use PDF, JPEG, PNG, WebP or MP4.","Tệp QC không hợp lệ. Chọn PDF, JPEG, PNG, WebP hoặc MP4."
+QC Knowledge Article Product,Mã hàng của tài liệu QC
+QC Content Manager,Quản lý nội dung QC
+Display on,Hiển thị trên
+Both,Cả hai
+Published,Đã xuất bản
+Priority,Mức ưu tiên
+Higher numbers appear first.,Số lớn hơn hiển thị trước.
+Article content,Nội dung bài viết
+Products,Các mã hàng
+Leave empty for all products.,Để trống để áp dụng cho mọi mã hàng.
+"Save first. Use private attachments for PDF, JPEG, PNG, WebP or MP4.","Lưu bài trước. Đính kèm tệp riêng tư dạng PDF, JPEG, PNG, WebP hoặc MP4."
 Answer Status,Trạng thái trả lời
 Document Status,Trạng thái tài liệu
 Select all,Chọn tất cả

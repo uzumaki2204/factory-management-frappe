@@ -84,6 +84,9 @@
   "shortcuts": [],
   "roles": [
     {
+      "role": "QC Content Manager"
+    },
+    {
       "role": "System Manager"
     },
     {

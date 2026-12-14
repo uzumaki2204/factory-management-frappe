@@ -504,6 +504,7 @@ def export_doctype_metadata():
         *MASTER_TYPES,
         *DEVICE_TYPES,
         *TRANSACTION_TYPES,
+        "QC Knowledge Article Product", "QC Knowledge Article",
         *DOCUMENTATION_TYPES,
         *CATALOG_TYPES,
         *SPL_TYPES,
@@ -631,15 +632,22 @@ def ensure_qc_report_indexes():
         _ensure_online_index(doctype, fields, index_name)
 
 
+def ensure_content_role():
+    _sync_snapshot_records("Role", _load_doctype_snapshot("QC Knowledge Article")["roles"], create_only=True)
+
+
 def ensure_schema():
     from factory_management.patches.use_product_variant_color import finalize, prepare
 
     ensure_module()
+    ensure_content_role()
     prepare()
     _ensure_snapshot_doctype_shells()
     for name, fields in MASTER_TYPES.items():
         ensure_doctype(name, fields, module=MASTER_TYPE_MODULES.get(name, "Quality Control"))
     finalize()
+    for name in ("QC Knowledge Article Product", "QC Knowledge Article"):
+        _apply_doctype_snapshot(name, _load_doctype_snapshot(name))
     ensure_device_schema()
     for name, fields in TRANSACTION_TYPES.items():
         ensure_doctype(name, fields, module=MASTER_TYPE_MODULES.get(name, "Quality Control"))

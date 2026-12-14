@@ -1,0 +1,1 @@
+frappe.response["message"] = frappe.call("factory_management.uqqc.api.dispatch", operation="knowledge")

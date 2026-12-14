@@ -12,6 +12,7 @@ TARGETS = set("""
 company customer department factory factory_device line_group line_group_assignment
 market product product_color product_variant production_line production_season productsize
 qc_defect qc_defect_position qc_favorite qc_inspection_event qc_legacy_map
+qc_knowledge_article qc_knowledge_article_product
 spl_import_run spl_purchase_order spl_purchase_order_item
 uqqc_defect uqqc_defect_position uqqc_inspection_event
 api_documentation_endpoint api_documentation_service
@@ -48,7 +49,7 @@ class DocTypeLayoutMetadataTests(unittest.TestCase):
                             self.assertTrue(field.get("label"))
 
     def test_lists_are_compact_and_property_setters_agree(self):
-        for name in sorted(TARGETS - {"spl_purchase_order_item"}):
+        for name in sorted(TARGETS - {"spl_purchase_order_item", "qc_knowledge_article_product"}):
             with self.subTest(doctype=name):
                 snapshot = load(name)
                 fields = {field["fieldname"]: field for field in snapshot["doctype"]["fields"]}

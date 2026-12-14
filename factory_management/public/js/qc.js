@@ -10,6 +10,7 @@
   let initialUnlockResolver = null;
   let pageLockReady = false;
   let pageUnlockPending = false;
+  let updateKnowledge;
   const lockLabels = {
     'ui.page_lock_title': 'Mở khóa QC',
     'ui.page_lock_code': 'Mã khóa',
@@ -127,6 +128,7 @@
     const wasUnlocked = state.pageUnlocked;
     if (wasUnlocked) {
       state.pageUnlocked = false;
+      updateKnowledge?.();
       document.querySelectorAll('dialog[open]').forEach(dialog => {
         if (dialog.id !== 'page-lock-dialog') dialog.close();
       });
@@ -162,6 +164,7 @@
   }
   function completePageUnlock() {
     state.pageUnlocked = true;
+    refreshKnowledge();
     document.body.classList.remove('qc-page-locked');
     $('page-lock-dialog').close();
     $('page-lock-code').value = '';
@@ -186,7 +189,7 @@
   }
   async function loadLanguage() {
     try {
-      const response = await fetch('/assets/factory_management/js/qc-i18n.json?v=46');
+      const response = await fetch('/assets/factory_management/js/qc-i18n.json?v=47');
       if (response.ok) {
         state.language = await response.json();
         save('language', state.language);
@@ -303,6 +306,7 @@
     }
   }
   function renderStatus() {
+    refreshKnowledge();
     const name = String(state.device?.device_name || '').trim();
     const title = name || t('ui.title');
     $('page-title').textContent = title;
@@ -383,6 +387,7 @@
     if (epochReloading) throw new Error(t('error.network'));
     if (!generation || generation === epochGeneration) return epochGeneration;
     epochReloading = true;
+    updateKnowledge?.();
     const deviceId = state.device?.id || localStorage.getItem('qc_device_id') || '';
     Object.keys(localStorage).filter(key => key.startsWith(PREFIX)).forEach(key => localStorage.removeItem(key));
     localStorage.removeItem('fm.client.device');
@@ -524,7 +529,11 @@
     const row = (state.catalog?.[kind] || []).find(item => item.id === id);
     return row ? (kind === 'lines' ? lineLabel(row) : optionLabel(row)) : t(fallback);
   }
+  function refreshKnowledge() {
+    updateKnowledge?.(state.pageUnlocked && statusReady() ? state.device.id : null, selectedProduct());
+  }
   function renderSelectionButtons() {
+    refreshKnowledge();
     const product = (state.catalog?.products || []).find(item => item.id === $('product').value);
     $('product-picker').textContent = product ? (product.code || product.name) : t('ui.choose_product');
     $('line-picker').textContent = labelFor('lines', $('line').value, 'ui.choose_line');
@@ -1341,6 +1350,7 @@
     });
   }
   function attach() {
+    updateKnowledge = window.mountQcKnowledge?.($('product-picker'), urlRoot + 'knowledge', ensureDataEpoch, t);
     $('open-device').addEventListener('click', () => { $('settings-dialog').close(); openDevice(); });
     $('open-settings').addEventListener('click', () => $('settings-dialog').showModal());
     $('defect-grid').addEventListener('scroll', scheduleHorizontalGridSnap, {passive: true});

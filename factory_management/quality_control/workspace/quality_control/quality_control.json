@@ -17,7 +17,13 @@
     {
       "type": "Card Break",
       "label": "Operations & Reports",
-      "link_count": 3
+      "link_count": 4
+    },
+    {
+      "type": "Link",
+      "label": "QC Knowledge Article",
+      "link_type": "DocType",
+      "link_to": "QC Knowledge Article"
     },
     {
       "type": "Link",
@@ -71,6 +77,9 @@
     }
   ],
   "roles": [
+    {
+      "role": "QC Content Manager"
+    },
     {
       "role": "QC Report Reader"
     },

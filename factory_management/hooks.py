@@ -12,8 +12,8 @@ add_to_apps_screen = [{
     "has_permission": "factory_management.access.can_open",
 }]
 
-before_install = "factory_management.trim.provision.ensure_role"
-before_migrate = "factory_management.trim.provision.ensure_role"
+before_install = ["factory_management.trim.provision.ensure_role", "factory_management.install.ensure_content_role"]
+before_migrate = before_install
 after_install = "factory_management.install.after_install"
 after_migrate = "factory_management.install.ensure_schema"
 after_request = ["factory_management.api_response.direct_qc_response"]
@@ -45,7 +45,9 @@ update_website_context = [
 ]
 has_permission = {"Web Page": "factory_management.web_page_permissions.has_permission"}
 permission_query_conditions = {"Web Page": "factory_management.web_page_permissions.query_conditions"}
+extend_doctype_class = {"File": ["factory_management.qc_knowledge.PrivateArticleFile"]}
 doc_events = {
+    "QC Knowledge Article": {"validate": "factory_management.qc_knowledge.validate_article"},
     "UQQC Inspection Event": {
         "before_save": "factory_management.uqqc.rollup.before_save",
         "on_update": "factory_management.uqqc.rollup.on_update",

@@ -22,6 +22,7 @@ function createApi(fetch, generation = 'current') {
     let reloads = 0;
     const context = {
         fetch, URLSearchParams, state: { device: { id: 'device' } },
+        updateKnowledge: undefined,
         epochGeneration: generation, epochReloading: false, PREFIX: 'factory.qc.v1.',
         epochUrl: '/api/method/factory_management.api.data_epoch',
         urlRoot: '/api/method/factory_management.api.', navigator: { onLine: true },
@@ -210,6 +211,7 @@ test('QC takes a PIN while startup requests are pending but stays locked until r
         'page-lock-form': { querySelector: () => button }, 'page-lock-dialog': dialog };
     const context = {
         state: { pageUnlocked: false }, PAGE_LOCK_CODE: 'TEST', lockLabels: { 'ui.page_lock_submit': 'Continue' },
+        refreshKnowledge() {},
         pageLockReady: false, pageUnlockPending: false, initialUnlockResolver: null, epochReloading: false,
         $: id => nodes[id], document: { body: { classList: { add() {}, remove() {} } } },
         attachPageLock() {}, fitPageLock() {}, updateQcServiceWorker() {}, oldDevice() {}, persistDevice() {}, attach() {},

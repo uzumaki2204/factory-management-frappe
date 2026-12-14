@@ -8,6 +8,7 @@
     let epochGeneration = localStorage.getItem(epochKey) || '';
     let epochReloading = false;
     let epochCheckPromise = null;
+    let updateKnowledge;
     async function ensureDataEpoch() {
         if (epochReloading) throw new Error(t('apiFailed'));
         if (!navigator.onLine) return epochGeneration;
@@ -23,6 +24,7 @@
         if (epochReloading) throw new Error(t('apiFailed'));
         if (!generation || generation === epochGeneration) return epochGeneration;
         epochReloading = true;
+        updateKnowledge?.();
         const deviceId = localStorage.getItem(PREFIX + 'id') || localStorage.getItem(PREFIX + 'device-id');
         Object.keys(localStorage).filter(key => key.startsWith(PREFIX)).forEach(key => localStorage.removeItem(key));
         if (deviceId) localStorage.setItem(PREFIX + 'id', deviceId);
@@ -620,6 +622,7 @@
     }
 
     function resetDeviceWorkState() {
+        updateKnowledge?.();
         state.scope = emptyScope();
         state.serverSnapshot = emptySnapshot();
         state.queue = [];
@@ -734,6 +737,7 @@
     }
 
     function renderInactiveScope() {
+        updateKnowledge?.();
         state.catalog ??= {
             lines: [], products: [], seasons: [], colors: [], sizes: [], markets: [], productVariants: [], defects: [],
             defectPositionGroups: [], defectPositions: []
@@ -1219,6 +1223,7 @@
         const products = distinctOptions(variants.map(item => item.productId), state.catalog.products);
         state.scopeOptions.product = products;
         state.scope.productId = fillSelect(elements.product, products, 'selectProduct', state.scope.productId, approved && Boolean(state.scope.lineId), 'product');
+        updateKnowledge?.(approved && state.device.companyId ? state.device.id : null, state.scope.productId);
 
         const markets = distinctOptions(
             variants.filter(item => item.productId === state.scope.productId).map(item => item.marketId),
@@ -2597,6 +2602,7 @@
 
     async function start() {
         apply(document);
+        updateKnowledge = window.mountQcKnowledge?.(byId('productPickerButton'), '/api/method/uqqc-knowledge', ensureDataEpoch, t);
         renderHeaderTitle();
         updateNetwork();
         updatePending();

@@ -18,6 +18,12 @@ def data_epoch():
     return epoch.current()
 
 
+@frappe.whitelist(allow_guest=True, methods=["POST"])
+def knowledge(id=None, product=None, article=None, offset=0):
+    from factory_management.qc_knowledge import read
+    return read("qc", id, product, article, offset)
+
+
 def _data(value, fallback=None):
     if value is None:
         return fallback

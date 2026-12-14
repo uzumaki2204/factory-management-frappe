@@ -142,6 +142,9 @@ def ensure_catalog():
         existing = frappe.db.get_value("API Documentation Endpoint", {"operation_id": "uqqc_" + operation}, "name")
         properties = {"id": device_id_schema}
         required = ["id"]
+        if operation == "knowledge":
+            properties.update(product=string, article=string, offset={"type": "integer", "minimum": 0})
+            required.append("product")
         if operation == "snapshot":
             properties.update(scope_properties)
             required += list(scope_properties)

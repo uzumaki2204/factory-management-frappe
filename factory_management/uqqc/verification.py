@@ -115,7 +115,7 @@ def run():
         scope = {"lineId": line.name, **selected}
         defect = catalog["defects"][0]["id"]
         position = catalog["defectPositions"][0]["id"]
-        passed.append("six_script_activation_and_bootstrap")
+        passed.append("script_activation_and_bootstrap")
         for operation in OPERATIONS:
             denied(operation, {"id": str(uuid.uuid4())})
         denied("bootstrap", path="/api/method/factory_management.uqqc.api.dispatch")
@@ -192,7 +192,7 @@ def run():
         frappe.set_user("Administrator")
         from factory_management.api_docs import openapi
         contract = openapi("uqqc")
-        assert len(contract["paths"]) == 6
+        assert set(contract["paths"]) == {"/api/method/" + alias for _, alias in OPERATIONS.values()}
         assert "UQQCDeviceToken" not in contract["components"]["securitySchemes"]
         from factory_management.uqqc.provision import ensure_catalog, ensure_scripts
         from factory_management.uqqc.web_page import ensure_page

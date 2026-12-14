@@ -117,9 +117,16 @@
    "open_in_new_tab": 0,
    "show_arrow": 0,
    "type": "Link"
+    },
+    {
+     "icon": "book-open",
+     "label": "QC Knowledge Article",
+     "link_to": "QC Knowledge Article",
+     "link_type": "DocType",
+     "type": "Link"
   }
  ],
- "modified": "2026-12-12 00:00:00.000000",
+ "modified": "2026-12-14 00:00:00.000000",
  "modified_by": "Administrator",
  "module": "Quality Control",
  "name": "Quality Control",

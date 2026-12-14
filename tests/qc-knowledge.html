@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QC knowledge browser test</title>
+<link rel="stylesheet" href="../factory_management/public/css/qc-knowledge.css?v=1">
+<style>
+body { font: 16px system-ui; max-width: 320px; margin: 16px; }
+button { cursor: pointer; font: inherit; }
+#product-picker { display: block; width: 100%; margin-top: 8px; }
+</style>
+<label for="product-picker">Mã hàng</label>
+<button id="product-picker">B</button>
+<output>Running</output>
+<script src="../factory_management/public/js/qc-knowledge.js?v=1"></script>
+<script>
+(async () => {
+    const $ = selector => document.querySelector(selector);
+    const check = (ok, message) => { if (!ok) throw new Error(message); };
+    const tick = () => new Promise(resolve => requestAnimationFrame(resolve));
+    let stale, renew, denied = false, version = 0;
+    const originalTimeout = window.setTimeout;
+    window.setTimeout = (fn, ms) => {
+        if (ms === 270000) { renew = fn; return 0; }
+        return originalTimeout(fn, ms);
+    };
+    window.fetch = async (url, options) => {
+        const {product, article} = JSON.parse(options.body);
+        check(options.cache === 'no-store' && options.credentials === 'omit', 'private request');
+        if (denied) return {ok: false};
+        if (product === 'A') return new Promise(resolve => { stale = resolve; });
+        version++;
+        return Response.json(article ? {
+            title: 'Kiểm đường may', body: '<p><b>Kiểm tra</b> đường may trước khi đóng gói.</p>', ttl: 300,
+            files: ['application/pdf', 'image/png', 'video/mp4'].map(mime => ({name: mime, mime,
+                url: mime === 'application/pdf' ? `about:blank#${version}` : `data:${mime};base64,AA==`}))
+        } : {total: 1, items: [{name: 'note', title: 'Kiểm đường may', summary: 'Lưu ý trước khi đóng gói'}]});
+    };
+    const labels = {title:'Tài liệu', close:'Đóng', back:'Danh sách', retry:'Thử lại'};
+    const update = mountQcKnowledge($('#product-picker'), '/api/test', async () => 'epoch', key => labels[key.split('.')[1]] || key);
+    const button = $('.qc-docs-trigger');
+    check(button.disabled, 'disabled until activated');
+    update('device', 'A');
+    await tick();
+    update('device', 'B');
+    await tick();
+    stale(Response.json({total: 99}));
+    await tick();
+    check(button.textContent.endsWith('1'), 'stale badge');
+    button.click();
+    await tick();
+    check($('dialog').open && $('.qc-docs-item'), 'article list');
+    $('.qc-docs-item').click();
+    await tick();
+    check($('article b') && $('iframe') && $('img') && $('video').controls, 'preview');
+    const old = $('iframe').src;
+    await renew();
+    check($('iframe').src !== old, 'renew signed URLs');
+    denied = true;
+    await renew();
+    check(!$('iframe') && !$('video') && $('.qc-docs-body button'), 'revoked');
+    update();
+    check(!$('dialog').open && button.disabled, 'device cleared');
+    denied = false;
+    update('device', 'B');
+    await tick();
+    button.click();
+    await tick();
+    $('dialog').dispatchEvent(new KeyboardEvent('keydown', {key:'Escape'}));
+    check(!$('dialog').open, 'Escape closes dialog');
+    $('output').textContent = 'PASS';
+})().catch(error => { document.querySelector('output').textContent = 'FAIL: ' + error; throw error; });
+</script>
+</html>

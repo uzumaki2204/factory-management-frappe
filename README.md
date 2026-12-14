@@ -109,6 +109,14 @@ Một bản ghi Trim ứng với cặp `Order No.` và `Revision No.`; mỗi dò
 
 Lần làm mới lấy master, thiết bị và `QCInspections` từ SQL Server .NET, dựng lại danh mục lỗi UQQC từ QC và để trống sự kiện UQQC. Cần backup và kiểm tra xung đột Link với app khác trước khi chạy. Không thay đổi dữ liệu QCBrother trong SQL Server.
 
+## Tài liệu QC theo mã hàng
+
+Sau `bench --site <site> migrate`, cấp role **QC Content Manager** hoặc dùng **System Manager**. Mở **Quality Control > Tài liệu QC** (`QC Knowledge Article`). Chọn QC, UQQC hoặc cả hai, chọn nhiều mã hàng hoặc để trống cho bài chung. Số ưu tiên lớn hơn hiện trước.
+
+Lưu nháp, đính kèm tệp **Private** ở thanh bên rồi chuyển sang **Đã xuất bản**. Dùng PDF, JPEG, PNG, WebP hoặc MP4 (khuyến nghị H.264/AAC), theo giới hạn dung lượng của site. Trình soạn thảo chỉ dùng cho văn bản định dạng; tài liệu đính kèm hiện dưới bài. Trên tablet, chọn mã hàng và nhấn **Tài liệu**. Cần kết nối mạng, trình duyệt hỗ trợ PDF nhúng và proxy chuyển tiếp HTTP Range.
+
+`POST /api/method/factory_management.api.knowledge` và `POST /api/method/uqqc-knowledge` nhận `id` thiết bị, `product` (Product.name), `offset` hoặc `article`. Không cấp quyền Guest cho DocType. UUID thiết bị không phải bí mật: người biết UUID đang hoạt động có thể gọi API như thiết bị đó. URL xem tệp có chữ ký dùng được trong 5 phút, kiểm tra lại quyền mỗi lần truy cập. Không chia sẻ URL. Thu hồi quyền không xóa dữ liệu đã hiển thị trên thiết bị.
+
 ## UQQC
 
 Từ bản `0.1.54`, các trường Link trong **UQQC Inspection Event** hiển thị **Defect Position** và **Defect** theo `code`, **Device** theo `device_name`. Metadata `title_field` và `show_title_field_in_link` áp dụng nhãn này cho form, danh sách và ô chọn Link. Patch `set_uqqc_link_titles` cập nhật site đã cài và xóa cache metadata khi migrate; khóa bản ghi và các liên kết dữ liệu được giữ nguyên.
@@ -172,6 +180,7 @@ Chạy `bench --site <site> migrate` khi cài/nâng cấp app; patch `separate_u
 | POST | `/api/method/uqqc-inspections-sync` | Gửi `events`, `passEvents`, `reworkEvents`; tối đa 500 sự kiện |
 | POST | `/api/method/uqqc-inspections-snapshot` | Tổng hợp một lựa chọn trong ngày |
 | POST | `/api/method/uqqc-inspections-detail-snapshot` | Toàn bộ lựa chọn của thiết bị trong ngày |
+| POST | `/api/method/uqqc-knowledge` | Danh sách hoặc chi tiết tài liệu QC theo mã hàng |
 
 Lần gọi bootstrap đầu trả toàn bộ danh mục và `catalogVersion`. Client gửi lại phiên bản này khi làm mới định kỳ; nếu danh mục không đổi, API chỉ trả `catalogVersion`, `unchanged: true` và thời gian máy chủ. Client giữ danh mục cũ và vẫn cập nhật ngày báo cáo khi qua ngày mới. Nếu danh mục thay đổi, API trả toàn bộ dữ liệu như trước. Với request hỗ trợ `Accept-Encoding: gzip`, phản hồi bootstrap đầy đủ được nén gzip ở HTTP boundary; phản hồi nhỏ giữ dạng JSON thông thường. Patch `refresh_uqqc_bootstrap_contract` cập nhật tham số tài liệu của operation hiện có khi migrate.
 
@@ -185,7 +194,7 @@ Resource ngôn ngữ dùng chung frontend/backend là `factory_management/public
 
 Khi MariaDB báo deadlock hoặc xung đột snapshot giữa các yêu cầu đồng thời, API sync trả HTTP 409 với `exc_type=UQQCSyncRetryError`; Frappe rollback toàn bộ yêu cầu. Tablet giữ nguyên hàng đợi và tự thử lại, không coi đây là mất kết nối. API consumer khác cần gửi lại cùng mã sự kiện sau khi yêu cầu đang chạy hoàn tất.
 
-Chạy kiểm tra JavaScript bằng `node --test integrations/frappe/factory-management/tests/uqqc-client.test.js` từ workspace. Kiểm tra tích hợp sáu Server Scripts bằng `bench --site <site> execute factory_management.uqqc.verification.run`; dữ liệu thử và thay đổi phân quyền được rollback trong `finally`. Nên chạy khi site không đang thay đổi master data. HTTPS cần thiết để trình duyệt cho phép camera và mở lại PWA khi mất mạng; địa chỉ HTTP nội bộ vẫn dùng nhập mã thiết bị và hàng đợi khi trang đang mở.
+Chạy kiểm tra JavaScript bằng `node --test tests/uqqc-client.test.js` từ thư mục app. Kiểm tra tích hợp Server Scripts bằng `bench --site <site> execute factory_management.uqqc.verification.run`; dữ liệu thử và thay đổi phân quyền được rollback trong `finally`. Nên chạy khi site không đang thay đổi master data. HTTPS cần thiết để trình duyệt cho phép camera và mở lại PWA khi mất mạng; địa chỉ HTTP nội bộ vẫn dùng nhập mã thiết bị và hàng đợi khi trang đang mở.
 
 ## Làm gọn sự kiện QC/UQQC trên site đã có dữ liệu
 

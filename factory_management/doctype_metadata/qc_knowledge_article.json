@@ -1,0 +1,25 @@
+{
+  "doctype": {
+    "doctype": "DocType", "name": "QC Knowledge Article", "module": "Quality Control",
+    "custom": 1, "autoname": "hash", "istable": 0, "track_changes": 1,
+    "title_field": "title", "show_title_field_in_link": 1, "show_preview_popup": 1,
+    "make_attachments_public": 0, "protect_attached_files": 1,
+    "fields": [
+      {"fieldname": "article_section", "label": "QC Knowledge Article", "fieldtype": "Section Break"},
+      {"fieldname": "title", "label": "Title", "fieldtype": "Data", "reqd": 1, "in_list_view": 1, "in_preview": 1},
+      {"fieldname": "audience", "label": "Display on", "fieldtype": "Select", "options": "QC\nUQQC\nBoth", "reqd": 1, "in_list_view": 1, "in_standard_filter": 1, "in_preview": 1},
+      {"fieldname": "publication_column", "fieldtype": "Column Break"},
+      {"fieldname": "status", "label": "Status", "fieldtype": "Select", "options": "Draft\nPublished", "default": "Draft", "reqd": 1, "in_list_view": 1, "in_standard_filter": 1},
+      {"fieldname": "priority", "label": "Priority", "fieldtype": "Int", "default": "0", "in_list_view": 1, "description": "Higher numbers appear first."},
+      {"fieldname": "content_section", "label": "Article content", "fieldtype": "Section Break"},
+      {"fieldname": "products", "label": "Products", "fieldtype": "Table MultiSelect", "options": "QC Knowledge Article Product", "description": "Leave empty for all products."},
+      {"fieldname": "summary", "label": "Summary", "fieldtype": "Small Text", "in_preview": 1},
+      {"fieldname": "body", "label": "Article content", "fieldtype": "Text Editor", "description": "Save first. Use private attachments for PDF, JPEG, PNG, WebP or MP4."}
+    ],
+    "permissions": [
+      {"role": "System Manager", "read": 1, "create": 1, "write": 1, "delete": 1, "report": 1, "share": 0, "print": 0, "email": 0, "export": 0},
+      {"role": "QC Content Manager", "read": 1, "create": 1, "write": 1, "delete": 1, "report": 1, "share": 0, "print": 0, "email": 0, "export": 0}
+    ]
+  },
+  "roles": [{"doctype": "Role", "name": "QC Content Manager", "role_name": "QC Content Manager", "desk_access": 1}]
+}

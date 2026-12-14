@@ -3,7 +3,7 @@
 import frappe
 
 
-ALLOWED_ROLES = {"System Manager", "QC Report Reader", "UQQC Catalog Manager", "Trim Manager"}
+ALLOWED_ROLES = {"System Manager", "QC Report Reader", "QC Content Manager", "UQQC Catalog Manager", "Trim Manager"}
 
 
 def can_open():
