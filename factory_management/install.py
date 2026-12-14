@@ -309,9 +309,10 @@ def _ensure_snapshot_doctype_shells(directory=METADATA_DIRECTORY):
             bool(data.get("istable")),
         )
         shell["issingle"] = int(bool(data.get("issingle")))
-        # Shells have no user fields; naming and titles follow the field sync.
+        # Frappe validates field references even when the initial shell is empty.
         shell["autoname"] = "hash"
         shell.pop("title_field", None)
+        shell.pop("search_fields", None)
         shell["show_title_field_in_link"] = 0
         frappe.get_doc(shell).insert(ignore_permissions=True)
 

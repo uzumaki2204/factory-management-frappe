@@ -18,6 +18,7 @@ class DocTypeShellTests(unittest.TestCase):
             def insert(**kwargs):
                 self.assertFalse(values["fields"])
                 self.assertNotIn("title_field", values)
+                self.assertNotIn("search_fields", values)
                 self.assertFalse(values["show_title_field_in_link"])
                 self.assertEqual(values["autoname"], "hash")
                 shells.append(values["name"])
@@ -31,6 +32,7 @@ class DocTypeShellTests(unittest.TestCase):
             spec.loader.exec_module(module)
             module._ensure_snapshot_doctype_shells()
         self.assertIn("Factory Device", shells)
+        self.assertIn("Production Line", shells)
         self.assertFalse(any(name.startswith(("QC ", "UQQC ", "SPL ")) for name in shells))
 
 
