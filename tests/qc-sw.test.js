@@ -11,6 +11,10 @@ const clientMatch = pageHead.match(/<script src="([^"]*\/qc\.js\?v=([^"]+))"/);
 assert.ok(clientMatch, 'QC page must reference a versioned client script');
 const clientUrl = clientMatch[1];
 const clientVersion = clientMatch[2];
+const layoutUrl = pageHead.match(/href="([^"]*\/qc-layout\.css\?v=\d+)"/)[1];
+const cacheName = source.match(/const CACHE = '([^']+)'/)[1];
+const oldCacheName = 'factory-qc-v61';
+assert.notEqual(cacheName, oldCacheName);
 
 class MockResponse {
     constructor(body, status = 200) {
@@ -36,7 +40,7 @@ function createWorker({ clientStatus = 200, oldCache = null } = {}) {
             async match(key) { return entries.get(String(key)); }
         };
     };
-    if (oldCache) cacheStores.set('factory-qc-v58', oldCache);
+    if (oldCache) cacheStores.set(oldCacheName, oldCache);
     const caches = {
         async open(name) {
             if (!cacheStores.has(name)) cacheStores.set(name, makeCache());
@@ -76,11 +80,12 @@ function install(worker) {
     return pending;
 }
 
-test('QC service worker caches the client script referenced by the current page', async () => {
+test('QC service worker caches the versioned script and layout', async () => {
     const worker = createWorker();
     await install(worker);
-    const cache = worker.cacheStores.get('factory-qc-v59');
+    const cache = worker.cacheStores.get(cacheName);
     assert.equal((await cache.match(clientUrl)).body, `qc-client-source-${clientVersion}`);
+    assert.equal((await cache.match(layoutUrl)).body, `asset:${layoutUrl}`);
     assert.match((await cache.match(pageUrl)).body, new RegExp(`qc\\.js\\?v=${clientVersion}`));
     assert.equal(worker.skipWaitingCalls, 1);
 });
@@ -96,7 +101,8 @@ test('QC service worker keeps the old cache active if the current client script 
     const worker = createWorker({ clientStatus: 503, oldCache: oldCacheValue });
     await assert.rejects(install(worker), /QC client script unavailable/);
     assert.equal(worker.skipWaitingCalls, 0);
-    assert.equal(await worker.cacheStores.get('factory-qc-v59').match('/qc'), undefined);
+    assert.equal(await worker.cacheStores.get(cacheName).match('/qc'), undefined);
+    assert.equal(worker.cacheStores.get(oldCacheName), oldCacheValue);
     assert.equal((await oldCacheValue.match('/qc')).body, 'old-page');
     assert.equal((await oldCacheValue.match('/assets/factory_management/js/qc.js?v=56')).body,
         'old-client-source');

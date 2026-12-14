@@ -1,7 +1,7 @@
-const CACHE_NAME = 'fm-uqqc-pwa-v64';
+const CACHE_NAME = 'fm-uqqc-pwa-v65';
 const ASSET_ROOT = '/assets/factory_management/uqqc/';
 const FRAPPE_ASSET_ROOT = '/assets/frappe/dist/';
-const SHELL = ['/uqqc', ...['client.js?v=57', 'i18n.js?v=44', 'brand.css?v=49', 'manifest.json', 'logo.png', 'icon.svg'].map(name => ASSET_ROOT + name)];
+const SHELL = ['/uqqc', ...['client.js?v=58', 'i18n.js?v=44', 'brand.css?v=49', 'manifest.json', 'logo.png', 'icon.svg'].map(name => ASSET_ROOT + name)];
 
 self.addEventListener('install', event => {
     event.waitUntil((async () => {
@@ -33,7 +33,7 @@ self.addEventListener('fetch', event => {
     event.respondWith((async () => {
         const cache = await caches.open(CACHE_NAME);
         if (!isPage) {
-            const asset = await cache.match(request, { ignoreSearch: true });
+            const asset = await cache.match(request);
             if (asset) return asset;
         }
         try {
@@ -41,7 +41,7 @@ self.addEventListener('fetch', event => {
             if (response.ok) await cache.put(isPage ? '/uqqc' : request, response.clone()).catch(() => {});
             return response;
         } catch {
-            return await cache.match(isPage ? '/uqqc' : request, { ignoreSearch: true }) || Response.error();
+            return await cache.match(isPage ? '/uqqc' : request) || Response.error();
         }
     })());
 });

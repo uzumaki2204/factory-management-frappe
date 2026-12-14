@@ -114,10 +114,14 @@ body.qc-page-locked #qc-app {
 }
 
 #page-lock-dialog {
+  position: fixed;
+  inset: calc(var(--qc-lock-viewport-top, 0px) + 16px) 0 auto;
   width: min(92vw, 420px);
   max-width: none;
+  max-height: calc(var(--qc-lock-viewport-height, 100vh) - 32px);
+  margin: 0 auto;
   padding: 0;
-  overflow: visible;
+  overflow: auto;
 }
 
 #page-lock-dialog .modal-dialog {

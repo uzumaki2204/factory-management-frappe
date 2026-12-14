@@ -15,7 +15,7 @@ const testSource = clientSource.replace('    await window.UQQCI18nReady;', '').r
     globalThis.client = { state, elements, keys, detailScopeKey, hydrateDetailSnapshots, detailRows,
         renderDetail, openDetailPanel, openDefectPositionPicker, renderDefectPositionPicker,
         clearClientCache, syncQueue, saveDetailSnapshot, requestJson, loadCatalog,
-        queuePass, queueDefect, activateDevice, syncServerDay };`);
+        queuePass, queueDefect, activateDevice, syncServerDay, start, isApproved };`);
 assert.notEqual(testSource, clientSource);
 
 class Storage {
@@ -79,9 +79,9 @@ class Element {
 function response(data) { return { ok: true, status: 200, json: async () => data }; }
 function snapshot(scopes = []) { return { serverDateKey: dateKey, serverNowUtc: new Date().toISOString(), serverUtcOffsetMinutes: 0, scopes }; }
 function deferred() { let resolve; const promise = new Promise(r => { resolve = r; }); return { promise, resolve }; }
-async function flushRequests() { for (let index = 0; index < 6; index++) await Promise.resolve(); }
+function flushRequests() { return new Promise(resolve => setImmediate(resolve)); }
 
-function createClient(fetch = async () => { throw new Error('offline'); }, localStorage = new Storage(), generation = '', legacyEpoch = false) {
+function createClient(fetch = async () => { throw new Error('offline'); }, localStorage = new Storage(), generation = '', legacyEpoch = false, startupEpoch) {
     const nodes = new Map();
     const document = {
         documentElement: new Element(),
@@ -90,22 +90,24 @@ function createClient(fetch = async () => { throw new Error('offline'); }, local
             return nodes.get(id);
         },
         createElement: tag => new Element(tag),
-        createDocumentFragment: () => new Element('fragment')
+        createDocumentFragment: () => new Element('fragment'), addEventListener() {}
     };
     let reloads = 0;
     const window = {
         UQQCI18n: { t: key => key, apply() {} },
-        setTimeout: () => 1, clearTimeout() {}, clearInterval() {}, requestAnimationFrame: () => 1, cancelAnimationFrame() {},
+        setTimeout: () => 1, clearTimeout() {}, setInterval: () => 1, clearInterval() {}, requestAnimationFrame: () => 1, cancelAnimationFrame() {}, addEventListener() {},
         confirm: () => true,
         location: { href: 'http://localhost/uqqc', reload() { reloads++; } }
     };
     const context = { document, window, localStorage, sessionStorage: new Storage(),
         navigator: { onLine: true }, fetch: (url, options) =>
             url === '/api/method/factory_management.api.data_epoch'
-                ? Promise.resolve(response(legacyEpoch ? { message: { generation } } : { generation })) : fetch(url, options),
+                ? (startupEpoch ?? Promise.resolve(response(legacyEpoch ? { message: { generation } } : { generation })))
+                : fetch(url, options),
         crypto: { randomUUID, getRandomValues: array => require('node:crypto').randomFillSync(array) }, URL, console };
     vm.runInNewContext(testSource, context);
     const { client } = context;
+    if (startupEpoch) return client;
     client.state.device = { id: 'device', status: 'Approved', isActive: true };
     client.state.catalog = {
         serverDateKey: dateKey, serverUtcOffsetMinutes: 0, products: [{ id: 'product', code: '317H019A', customerId: 'customer' }],
@@ -121,6 +123,28 @@ function createClient(fetch = async () => { throw new Error('offline'); }, local
 function cacheScope(client, values = { pass: 185, rework: 0, defectNo: 1, defects: { defect: 1 } }, selection = scope) {
     client.saveDetailSnapshot(selection, { ...values, serverDateKey: dateKey });
 }
+
+test('UQQC shows setup or checking while epoch is pending without trusting cached approval', async () => {
+    for (const savedDevice of [false, true]) {
+        const storage = new Storage();
+        if (savedDevice) storage.setItem(prefix + 'device-profile', JSON.stringify({ id: 'device', status: 'Approved', isActive: true }));
+        const epoch = deferred();
+        let checks = 0;
+        const client = createClient(async () => {
+            checks++;
+            return response({ id: 'device', status: 'Pending', isActive: false });
+        }, storage, '', false, epoch.promise);
+        const startup = client.start();
+        assert.ok(client.elements.settings.handlers.click.length);
+        assert.equal(Boolean(client.isApproved()), false);
+        assert.equal(client.elements.devicePanel.classList.contains('open'), !savedDevice);
+        if (savedDevice) assert.equal(client.elements.scopeHint.textContent, 'checking');
+        assert.equal(checks, 0);
+        epoch.resolve(response({ generation: '' }));
+        await startup;
+        assert.equal(checks, Number(savedDevice));
+    }
+});
 
 test('legacy enveloped API and data epoch remain readable during upgrades', async () => {
     const storage = new Storage();

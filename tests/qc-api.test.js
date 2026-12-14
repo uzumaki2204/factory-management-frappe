@@ -168,6 +168,76 @@ test('QC keeps the cached catalog without making a request while offline', async
     assert.equal(loader.renders, 0);
 });
 
+test('QC opens the lock without window focus and fits above the tablet keyboard', () => {
+    const classes = new Set();
+    const styles = new Map();
+    const viewport = { offsetTop: 0, height: 768 };
+    const heading = {};
+    const dialog = {
+        open: false, style: { setProperty: (key, value) => styles.set(key, value) },
+        showModal() {
+            assert.equal(heading.autofocus, true);
+            assert.equal(heading.tabIndex, -1);
+            assert.equal(classes.has('qc-page-locked'), false);
+            this.open = true;
+        }
+    };
+    const context = {
+        state: { pageUnlocked: false }, window: { visualViewport: viewport },
+        document: { visibilityState: 'visible', hasFocus: () => false, body: { classList: classes } },
+        $: id => ({ 'page-lock-dialog': dialog, 'page-lock-heading': heading })[id]
+    };
+    vm.runInNewContext([
+        productionFunction('fitPageLock'), productionFunction('showPageLock'), productionFunction('autoEnterFullscreen')
+    ].join('\n'), context);
+    context.showPageLock();
+    assert.equal(dialog.open, true);
+    assert.equal(classes.has('qc-page-locked'), true);
+    Object.assign(viewport, { offsetTop: 120, height: 320 });
+    context.fitPageLock();
+    assert.equal(styles.get('--qc-lock-viewport-top'), '120px');
+    assert.equal(styles.get('--qc-lock-viewport-height'), '320px');
+    context.autoEnterFullscreen({ isTrusted: true });
+});
+
+test('QC takes a PIN while startup requests are pending but stays locked until ready', async () => {
+    let finishLanguage, finishEpoch, reloaded = false;
+    const input = { value: 'wrong', select() {} };
+    const error = { hidden: true };
+    const button = {};
+    const dialog = { open: false, showModal() { this.open = true; }, close() { this.open = false; } };
+    const nodes = { 'page-lock-code': input, 'page-lock-error': error, 'page-lock-heading': {},
+        'page-lock-form': { querySelector: () => button }, 'page-lock-dialog': dialog };
+    const context = {
+        state: { pageUnlocked: false }, PAGE_LOCK_CODE: 'TEST', lockLabels: { 'ui.page_lock_submit': 'Continue' },
+        pageLockReady: false, pageUnlockPending: false, initialUnlockResolver: null, epochReloading: false,
+        $: id => nodes[id], document: { body: { classList: { add() {}, remove() {} } } },
+        attachPageLock() {}, fitPageLock() {}, updateQcServiceWorker() {}, oldDevice() {}, persistDevice() {}, attach() {},
+        renderToolbar() {}, renderStatus() {}, renderCatalog() {}, renderTotals() {}, statusReady: () => true,
+        navigator: { onLine: false }, loadLanguage: () => new Promise(resolve => { finishLanguage = resolve; }),
+        ensureDataEpoch: () => new Promise(resolve => { finishEpoch = resolve; })
+    };
+    vm.runInNewContext(['showPageLock', 'unlockPage', 'setPageUnlockPending', 'completePageUnlock', 'init']
+        .map(name => productionFunction(name, name === 'init')).join('\n'), context);
+    const startup = context.init();
+    assert.equal(dialog.open, true);
+    context.unlockPage({ preventDefault() {} });
+    assert.equal(error.hidden, false);
+    input.value = 'TEST';
+    context.unlockPage({ preventDefault() {} });
+    assert.equal(error.hidden, true);
+    assert.equal(context.state.pageUnlocked, false);
+    assert.equal(button.disabled, true);
+    finishLanguage();
+    await Promise.resolve();
+    assert.equal(dialog.open, true);
+    finishEpoch();
+    await startup;
+    assert.equal(context.state.pageUnlocked, true);
+    assert.equal(dialog.open, false);
+    assert.equal(button.disabled, false);
+});
+
 test('QC checks for a service worker update on secure online startup', async () => {
     const registrations = [];
     let updates = 0;

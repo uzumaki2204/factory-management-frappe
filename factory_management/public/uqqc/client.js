@@ -128,7 +128,7 @@
         clearCache: byId('clearClientCacheButton'), qrVideo: byId('qrScannerVideo'), qrStatus: byId('qrScannerStatus')
     };
     const state = {
-        device: readJson(keys.deviceProfile, null),
+        device: null,
         catalog: null,
         scope: emptyScope(),
         serverSnapshot: emptySnapshot(),
@@ -704,6 +704,7 @@
             });
             saveDevice(device);
         } catch (error) {
+            if (epochReloading) return;
             const cached = readJson(keys.deviceProfile, null);
             if (cached && !navigator.onLine) {
                 state.device = cached;
@@ -2595,9 +2596,6 @@
     }
 
     async function start() {
-        if (navigator.onLine) {
-            try { await ensureDataEpoch(); } catch { if (epochReloading) return; }
-        }
         apply(document);
         renderHeaderTitle();
         updateNetwork();
@@ -2609,7 +2607,14 @@
         scheduleFullscreenAttempts();
         renderInactiveScope();
         void registerServiceWorker();
-        if (storedDeviceId()) await checkDevice(); else openDevicePanel('', false);
+        if (storedDeviceId()) {
+            elements.scopeHint.textContent = t('checking');
+            await checkDevice();
+            if (epochReloading) return;
+        } else {
+            openDevicePanel('', false);
+            void ensureDataEpoch().catch(() => {});
+        }
         elements.app.setAttribute('aria-busy', 'false');
         startBootstrapRefreshWatchdog();
         startSyncWatchdog();

@@ -8,6 +8,14 @@
   let epochReloading = false;
   const $ = id => document.getElementById(id);
   let initialUnlockResolver = null;
+  let pageLockReady = false;
+  let pageUnlockPending = false;
+  const lockLabels = {
+    'ui.page_lock_title': 'Mở khóa QC',
+    'ui.page_lock_code': 'Mã khóa',
+    'ui.page_lock_submit': 'Tiếp tục',
+    'error.page_lock_code': 'Mã khóa không đúng. Hãy nhập lại.'
+  };
   let autoFullscreenActivated = false;
   let autoFullscreenPending = false;
   const read = (key, fallback) => {
@@ -95,41 +103,68 @@
   function notice(key, danger = false) {
     showMessage(t(key), danger, key);
   }
+  function fitPageLock() {
+    const dialog = $('page-lock-dialog');
+    const viewport = window.visualViewport;
+    if (!dialog.open || !viewport) return;
+    dialog.style.setProperty('--qc-lock-viewport-top', `${viewport.offsetTop}px`);
+    dialog.style.setProperty('--qc-lock-viewport-height', `${viewport.height}px`);
+  }
   function showPageLock() {
     if (state.pageUnlocked) return;
-    document.body.classList.add('qc-page-locked');
-    if (document.visibilityState !== 'visible' || !document.hasFocus()) return;
     const dialog = $('page-lock-dialog');
-    if (!dialog.open) dialog.showModal();
-    $('page-lock-code').focus();
+    if (!dialog.open) {
+      const heading = $('page-lock-heading');
+      heading.tabIndex = -1;
+      heading.autofocus = true;
+      dialog.showModal();
+    }
+    document.body.classList.add('qc-page-locked');
+    fitPageLock();
   }
   function lockPage() {
+    if (pageUnlockPending) setPageUnlockPending(false);
     const wasUnlocked = state.pageUnlocked;
     if (wasUnlocked) {
       state.pageUnlocked = false;
-      document.body.classList.add('qc-page-locked');
       document.querySelectorAll('dialog[open]').forEach(dialog => {
         if (dialog.id !== 'page-lock-dialog') dialog.close();
       });
       stopCamera();
       hideMessage();
+      $('page-lock-code').value = '';
+      $('page-lock-error').hidden = true;
     }
-    $('page-lock-code').value = '';
-    $('page-lock-error').hidden = true;
     showPageLock();
   }
   function unlockPage(event) {
     event.preventDefault();
+    if (pageUnlockPending) return;
     const input = $('page-lock-code');
     if (input.value !== PAGE_LOCK_CODE) {
       $('page-lock-error').hidden = false;
       input.select();
       return;
     }
+    if (!pageLockReady) {
+      input.value = '';
+      $('page-lock-error').hidden = true;
+      setPageUnlockPending(true);
+      return;
+    }
+    completePageUnlock();
+  }
+  function setPageUnlockPending(pending) {
+    pageUnlockPending = pending;
+    const button = $('page-lock-form').querySelector('button[type="submit"]');
+    button.disabled = pending;
+    button.textContent = pending ? 'Đang tải dữ liệu…' : (state.language?.vi['ui.page_lock_submit'] || lockLabels['ui.page_lock_submit']);
+  }
+  function completePageUnlock() {
     state.pageUnlocked = true;
     document.body.classList.remove('qc-page-locked');
     $('page-lock-dialog').close();
-    input.value = '';
+    $('page-lock-code').value = '';
     $('page-lock-error').hidden = true;
     if (initialUnlockResolver) {
       const resume = initialUnlockResolver;
@@ -160,7 +195,10 @@
     state.language = state.language || read('language', {vi: {}, en: {}});
     document.title = t('ui.title');
     document.querySelectorAll('[data-i18n]').forEach(node => {
-      node.textContent = t(node.dataset.i18n);
+      const key = node.dataset.i18n;
+      if (!pageUnlockPending || key !== 'ui.page_lock_submit') {
+        node.textContent = lockLabels[key] ? (state.language.vi[key] || lockLabels[key]) : t(key);
+      }
     });
     document.querySelectorAll('[data-i18n-aria]').forEach(node => {
       node.setAttribute('aria-label', t(node.dataset.i18nAria));
@@ -246,7 +284,7 @@
     return event.target instanceof Node && button.contains(event.target);
   }
   function autoEnterFullscreen(event) {
-    if (!event?.isTrusted || isFullscreenButtonEvent(event) || document.hidden || autoFullscreenActivated || autoFullscreenPending) return;
+    if (!state.pageUnlocked || !event?.isTrusted || isFullscreenButtonEvent(event) || document.hidden || autoFullscreenActivated || autoFullscreenPending) return;
     if (document.fullscreenElement) {
       autoFullscreenActivated = true;
       return;
@@ -1286,12 +1324,23 @@
     await snapshot();
     await sync();
   }
-  function attach() {
+  function attachPageLock() {
+    $('page-lock-dialog').querySelectorAll('[data-i18n]').forEach(node => {
+      if (lockLabels[node.dataset.i18n]) node.textContent = lockLabels[node.dataset.i18n];
+    });
     $('page-lock-form').addEventListener('submit', unlockPage);
     $('page-lock-code').addEventListener('input', () => { $('page-lock-error').hidden = true; });
     $('page-lock-dialog').addEventListener('cancel', event => event.preventDefault());
-    window.addEventListener('blur', lockPage);
-    window.addEventListener('focus', () => { if (!state.pageUnlocked) showPageLock(); });
+    window.addEventListener('blur', () => { if (state.pageUnlocked || pageUnlockPending) lockPage(); });
+    window.visualViewport?.addEventListener('resize', fitPageLock);
+    window.visualViewport?.addEventListener('scroll', fitPageLock);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState !== 'visible') lockPage();
+      else if (!state.pageUnlocked) showPageLock();
+      else if (navigator.onLine) check();
+    });
+  }
+  function attach() {
     $('open-device').addEventListener('click', () => { $('settings-dialog').close(); openDevice(); });
     $('open-settings').addEventListener('click', () => $('settings-dialog').showModal());
     $('defect-grid').addEventListener('scroll', scheduleHorizontalGridSnap, {passive: true});
@@ -1381,11 +1430,6 @@
     }, 5000);
     window.addEventListener('online', () => { updateNetwork(); check(); });
     window.addEventListener('offline', updateNetwork);
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState !== 'visible') lockPage();
-      else if (!state.pageUnlocked) showPageLock();
-      else if (navigator.onLine) check();
-    });
   }
   function renderQuantityPresets() {
     $('quantity-presets').querySelectorAll('button').forEach(button => {
@@ -1401,11 +1445,11 @@
       }).catch(() => {});
   }
   async function init() {
+    attachPageLock();
+    showPageLock();
     updateQcServiceWorker();
-    await loadLanguage();
-    if (navigator.onLine) {
-      try { await ensureDataEpoch(); } catch (_) { if (epochReloading) return; }
-    }
+    await Promise.all([loadLanguage(), ensureDataEpoch().catch(() => {})]);
+    if (epochReloading) return;
     if (!state.device) state.device = oldDevice();
     persistDevice();
     attach();
@@ -1414,7 +1458,11 @@
     renderCatalog();
     renderTotals();
     const initialUnlock = new Promise(resolve => { initialUnlockResolver = resolve; });
-    showPageLock();
+    pageLockReady = true;
+    if (pageUnlockPending) {
+      setPageUnlockPending(false);
+      completePageUnlock();
+    }
     await initialUnlock;
     if (!statusReady()) openDevice();
     if (state.identityConflict) notice('error.device_identity_conflict', true);
