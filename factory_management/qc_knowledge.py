@@ -2,12 +2,17 @@
 
 from pathlib import Path
 import re
+import shutil
 from time import time
 from uuid import UUID
 
 import frappe
 
 ARTICLE = "QC Knowledge Article"
+FOLDER = "Home/QC Knowledge"
+FOLDER_NAME = "QC Knowledge"
+DISK_FOLDER = "qc_knowledge"
+URL_PREFIX = f"/private/files/{DISK_FOLDER}/"
 MEDIA = "/api/method/factory_management.qc_knowledge.media"
 TTL = 300
 PAGE = 20
@@ -106,9 +111,9 @@ def read(surface, device, product, article=None, offset=0):
         if mime.startswith("image/"):
             image_urls[file.unique_url] = url
             image_urls[file.file_url] = url
-        # Only private images attached to this article may survive rich-text rendering.
-        row.body = nh3.clean(row.body or "", tags=TAGS | {"img"}, attributes={"img": {"src", "alt", "title"}},
-                             attribute_filter=lambda tag, attr, value: image_urls.get(value) if attr == "src" else value)
+    # Only private images attached to this article may survive rich-text rendering.
+    row.body = nh3.clean(row.body or "", tags=TAGS | {"img"}, attributes={"img": {"src", "alt", "title"}},
+                         attribute_filter=lambda tag, attr, value: image_urls.get(value) if attr == "src" else value)
     # nh3 double-quotes every attribute and escapes quotes inside attribute values.
     row.body = re.sub(r'<img(?:\s+(?:alt|title)="[^"]*")*\s*>', "", row.body)
     row.ttl = TTL
@@ -131,14 +136,77 @@ def _mime(header):
     return None, set()
 
 
+def _disk_root():
+    return Path(frappe.get_site_path("private", "files", DISK_FOLDER)).resolve()
+
+
+def _unique_target(filename, suffix=None):
+    from frappe.core.doctype.file.utils import get_file_name, get_safe_file_name
+
+    root = _disk_root()
+    root.mkdir(mode=0o700, parents=True, exist_ok=True)
+    safe_name = get_safe_file_name(filename)
+    target = root / safe_name
+    if target.exists() and suffix:
+        safe_name = get_safe_file_name(get_file_name(filename, suffix))
+        target = root / safe_name
+    while target.exists():
+        safe_name = get_safe_file_name(get_file_name(filename))
+        target = root / safe_name
+    return safe_name, target
+
+
+def ensure_folder():
+    if not frappe.db.exists("File", "Home"):
+        frappe.get_doc({"doctype": "File", "is_folder": 1, "is_home_folder": 1, "file_name": "Home"}).insert(ignore_permissions=True)
+    if not frappe.db.exists("File", FOLDER):
+        frappe.get_doc({"doctype": "File", "is_folder": 1, "folder": "Home", "file_name": FOLDER_NAME}).insert(ignore_permissions=True)
+    _disk_root().mkdir(mode=0o700, parents=True, exist_ok=True)
+
+
+def migrate_article_files():
+    ensure_folder()
+    private_root = Path(frappe.get_site_path("private", "files")).resolve()
+    disk_root = _disk_root()
+    files = frappe.get_all(
+        "File",
+        filters={"attached_to_doctype": ARTICLE, "is_private": 1, "is_folder": 0},
+        fields=["name", "file_name", "file_url", "folder", "attached_to_name", "content_hash"],
+    )
+    for row in files:
+        old_url = row.get("file_url") or ""
+        updates = {}
+        if row.get("folder") != FOLDER:
+            updates["folder"] = FOLDER
+        if old_url.startswith("/private/files/") and not old_url.startswith(URL_PREFIX):
+            source = (private_root / old_url.removeprefix("/private/files/")).resolve()
+            if source.parent == private_root and source.is_file():
+                suffix = (row.get("content_hash") or "")[-6:] or None
+                safe_name, target = _unique_target(row.get("file_name") or source.name, suffix)
+                if target.parent == disk_root:
+                    shutil.copy2(source, target)
+                    new_url = URL_PREFIX + safe_name
+                    updates["file_url"] = new_url
+                    updates["file_name"] = safe_name
+                    if not frappe.db.exists("File", {"file_url": old_url, "name": ["!=", row["name"]]}):
+                        source.unlink(missing_ok=True)
+                    if row.get("attached_to_name"):
+                        body = frappe.db.get_value(ARTICLE, row["attached_to_name"], "body") or ""
+                        if old_url in body:
+                            frappe.db.set_value(ARTICLE, row["attached_to_name"], "body",
+                                                body.replace(old_url, new_url), update_modified=False)
+        if updates:
+            frappe.db.set_value("File", row["name"], updates, update_modified=False)
+
+
 def _check_file(file, article):
     from frappe.core.api.file import get_max_file_size
 
     _require(file.attached_to_doctype == ARTICLE and article and file.attached_to_name == article)
-    _require(file.is_private == 1 and (file.file_url or "").startswith("/private/files/") and not file.is_folder)
-    root = Path(frappe.get_site_path("private", "files")).resolve()
+    _require(file.is_private == 1 and (file.file_url or "").startswith(URL_PREFIX) and not file.is_folder)
+    root = _disk_root()
     path = Path(file.get_full_path()).resolve()
-    _require(path.parent == root and file.file_url == "/private/files/" + path.name and path.is_file())
+    _require(path.parent == root and file.file_url == URL_PREFIX + path.name and path.is_file())
     _require(0 < path.stat().st_size <= get_max_file_size())
     with path.open("rb") as stream:
         mime, extensions = _mime(stream.read(16))
@@ -152,7 +220,56 @@ class PrivateArticleFile:
     def before_insert(self):
         if self.attached_to_doctype == ARTICLE:
             _require(self.attached_to_name and self.is_private in (True, 1, "1"))
+            ensure_folder()
+            self.folder = FOLDER
         super().before_insert()
+        if self.attached_to_doctype == ARTICLE and (self.file_url or "").startswith("/private/files/") and not self.file_url.startswith(URL_PREFIX):
+            private_root = Path(frappe.get_site_path("private", "files")).resolve()
+            source = Path(self.get_full_path()).resolve()
+            _require(source.parent == private_root and source.is_file())
+            safe_name, target = _unique_target(self.file_name or source.name, (self.content_hash or "")[-6:] or None)
+            shutil.copy2(source, target)
+            self.file_name = safe_name
+            self.file_url = URL_PREFIX + safe_name
+
+    def save_file(self, content=None, decode=False, ignore_existing_file_check=False, overwrite=False):
+        if self.attached_to_doctype == ARTICLE:
+            # Never reuse a file stored outside the dedicated QC knowledge folder.
+            ignore_existing_file_check = True
+        return super().save_file(content=content, decode=decode,
+                                 ignore_existing_file_check=ignore_existing_file_check, overwrite=overwrite)
+
+    def save_file_on_filesystem(self):
+        if self.attached_to_doctype != ARTICLE:
+            return super().save_file_on_filesystem()
+        safe_name, _ = _unique_target(self.file_name, (self.content_hash or "")[-6:] or None)
+        self.file_name = safe_name
+        self.file_url = URL_PREFIX + safe_name
+        fpath = self.write_file()
+        return {"file_name": Path(fpath).name, "file_url": self.file_url}
+
+    def generate_content_hash(self):
+        if self.attached_to_doctype == ARTICLE and (self.file_url or "").startswith(URL_PREFIX):
+            if self.content_hash or self.is_remote_file:
+                return
+            from frappe.core.doctype.file.utils import get_content_hash
+
+            path = Path(self.get_full_path()).resolve()
+            _require(path.parent == _disk_root() and path.is_file())
+            self.content_hash = get_content_hash(path.read_bytes())
+            return
+        super().generate_content_hash()
+
+    def delete_file_from_filesystem(self, only_thumbnail=False):
+        if not only_thumbnail and (self.file_url or "").startswith(URL_PREFIX):
+            path = Path(self.get_full_path()).resolve()
+            if path.parent == _disk_root() and path.is_file():
+                path.unlink()
+            from frappe.core.doctype.file.utils import delete_file
+
+            delete_file(self.thumbnail_url)
+            return
+        super().delete_file_from_filesystem(only_thumbnail=only_thumbnail)
 
     def validate(self):
         old = self.get_doc_before_save()
@@ -160,6 +277,7 @@ class PrivateArticleFile:
             _require(not frappe.db.exists("File", {"file_url": old.file_url, "attached_to_doctype": ARTICLE}))
         if self.attached_to_doctype == ARTICLE:
             _require(self.is_private in (True, 1, "1"))
+            self.folder = FOLDER
         super().validate()
         if self.attached_to_doctype == ARTICLE:
             _check_file(self, self.attached_to_name)

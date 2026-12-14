@@ -101,14 +101,19 @@ class KnowledgeTests(unittest.TestCase):
 
     def test_attachment_boundary(self):
         with tempfile.TemporaryDirectory() as root:
-            self.frappe.get_site_path = lambda *args: root
-            path = Path(root) / 'test.pdf'
+            self.frappe.get_site_path = lambda *args: str(Path(root, *args))
+            folder = Path(root, 'private', 'files', self.k.DISK_FOLDER)
+            folder.mkdir(parents=True)
+            path = folder / 'test.pdf'
             path.write_bytes(b'%PDF-1.7')
             file = Obj(is_private=1, is_folder=0, file_name=path.name, attached_to_doctype=self.k.ARTICLE,
-                       attached_to_name='common', file_url='/private/files/test.pdf', get_full_path=lambda: path)
+                       attached_to_name='common', file_url=f'/private/files/{self.k.DISK_FOLDER}/test.pdf',
+                       get_full_path=lambda: path)
             self.assertEqual(self.k._check_file(file, 'common'), 'application/pdf')
-            for changes in ({'is_private': 0}, {'file_url': '/files/test.pdf'}, {'attached_to_name': 'draft'},
-                            {'attached_to_doctype': 'Product'}, {'file_name': 'x.html'}):
+            outside = Path(root, 'private', 'files', 'outside.pdf')
+            outside.write_bytes(b'%PDF-1.7')
+            for changes in ({'is_private': 0}, {'file_url': '/files/test.pdf'}, {'file_url': '/private/files/outside.pdf', 'get_full_path': lambda: outside},
+                            {'attached_to_name': 'draft'}, {'attached_to_doctype': 'Product'}, {'file_name': 'x.html'}):
                 with patch.multiple(file, **changes), self.assertRaises((PermissionError, ValueError)):
                     self.k._check_file(file, 'common')
             path.write_bytes(b'<html>')
@@ -116,43 +121,112 @@ class KnowledgeTests(unittest.TestCase):
                 self.k._check_file(file, 'common')
 
     def test_editor_embedded_image_upload_accepts_private_flag_only(self):
-        class BaseFile:
-            def before_insert(self):
-                self.saved = True
+        with tempfile.TemporaryDirectory() as root:
+            self.frappe.get_site_path = lambda *args: str(Path(root, *args))
+            self.frappe.db.set_value = Mock()
+            utils_mod = Obj(
+                get_file_name=lambda name, suffix=None: f"{Path(name).stem}{suffix or 'x'}{Path(name).suffix}",
+                get_safe_file_name=lambda name: name.replace('/', '_'),
+                get_content_hash=lambda data: 'abcdef123456',
+                delete_file=Mock(),
+            )
 
-            def validate(self):
-                self.saved = True
+            class BaseFile:
+                def before_insert(self):
+                    self.saved = True
+                    self.save_file_on_filesystem()
 
-        class ArticleFile(self.k.PrivateArticleFile, BaseFile):
-            def __init__(self, is_private):
-                self.attached_to_doctype = self_k.ARTICLE
-                self.attached_to_name = 'common'
-                self.is_private = is_private
-                self.saved = False
+                def save_file(self, **kwargs):
+                    self.ignore_existing = kwargs.get('ignore_existing_file_check')
+                    return self.save_file_on_filesystem()
 
-            def get_doc_before_save(self):
-                return Obj(is_private=1, file_url='/private/files/test.png')
+                def write_file(self):
+                    p = Path(self.get_full_path())
+                    p.parent.mkdir(parents=True, exist_ok=True)
+                    p.write_bytes(b'\x89PNG\r\n\x1a\n' + bytes(16))
+                    return str(p)
 
-        self_k = self.k
-        for flag in (True, 1, '1'):
-            file = ArticleFile(flag)
-            file.before_insert()
-            self.assertTrue(file.saved)
-        for flag in (False, 0, '0'):
-            file = ArticleFile(flag)
-            with self.assertRaises(PermissionError):
-                file.before_insert()
-            self.assertFalse(file.saved)
-        with patch.object(self.k, '_check_file'):
-            for flag in (True, 1, '1'):
-                file = ArticleFile(flag)
-                file.validate()
-                self.assertTrue(file.saved)
-        for flag in (False, 0, '0'):
-            file = ArticleFile(flag)
-            with self.assertRaises(PermissionError):
-                file.validate()
-            self.assertFalse(file.saved)
+                def get_full_path(self):
+                    return str(Path(root, *self.file_url.lstrip('/').split('/')))
+
+                def validate(self):
+                    self.saved = True
+
+            class ArticleFile(self.k.PrivateArticleFile, BaseFile):
+                def __init__(self, is_private, doctype=self.k.ARTICLE):
+                    self.attached_to_doctype = doctype
+                    self.attached_to_name = 'common'
+                    self.is_private = is_private
+                    self.file_name = 'img.png'
+                    self.file_url = ''
+                    self.folder = 'Home/Attachments'
+                    self.content_hash = 'abcdef123456'
+                    self.thumbnail_url = None
+                    self.saved = False
+
+                def get_doc_before_save(self):
+                    return Obj(is_private=1, file_url=f'/private/files/{self.k_mod.DISK_FOLDER}/img.png')
+
+            ArticleFile.k_mod = self.k
+            with patch.dict(sys.modules, {'frappe.core.doctype.file.utils': utils_mod}):
+                for flag in (True, 1, '1'):
+                    file = ArticleFile(flag)
+                    file.before_insert()
+                    self.assertTrue(file.saved)
+                    self.assertEqual(file.folder, self.k.FOLDER)
+                    self.assertTrue(file.file_url.startswith(self.k.URL_PREFIX))
+                    self.assertTrue(Path(file.get_full_path()).is_file())
+                    file.delete_file_from_filesystem()
+                    self.assertFalse(Path(file.get_full_path()).exists())
+                existing = ArticleFile(1)
+                existing.save_file(ignore_existing_file_check=False)
+                self.assertTrue(existing.ignore_existing)
+                for flag in (False, 0, '0'):
+                    file = ArticleFile(flag)
+                    with self.assertRaises(PermissionError):
+                        file.before_insert()
+                    self.assertFalse(file.saved)
+                with patch.object(self.k, '_check_file'):
+                    for flag in (True, 1, '1'):
+                        file = ArticleFile(flag)
+                        file.validate()
+                        self.assertTrue(file.saved)
+                        self.assertEqual(file.folder, self.k.FOLDER)
+                for flag in (False, 0, '0'):
+                    file = ArticleFile(flag)
+                    with self.assertRaises(PermissionError):
+                        file.validate()
+                    self.assertFalse(file.saved)
+
+    def test_migrate_article_files_moves_legacy_files_to_dedicated_folder(self):
+        with tempfile.TemporaryDirectory() as root:
+            self.frappe.get_site_path = lambda *args: str(Path(root, *args))
+            utils_mod = Obj(
+                get_file_name=lambda name, suffix=None: f"{Path(name).stem}{suffix or 'x'}{Path(name).suffix}",
+                get_safe_file_name=lambda name: name.replace('/', '_'),
+            )
+            legacy_dir = Path(root, 'private', 'files')
+            legacy_dir.mkdir(parents=True)
+            legacy_file = legacy_dir / 'legacy.pdf'
+            legacy_file.write_bytes(b'%PDF-1.7')
+            inserted = []
+            self.frappe.db.exists = lambda dt, flt=None: False if (dt == 'File' and isinstance(flt, dict)) else (flt == 'Home')
+            self.frappe.get_doc = lambda data: Obj(insert=lambda ignore_permissions=False: inserted.append(data))
+            self.frappe.get_all = lambda *a, **kw: [{
+                'name': 'f1', 'file_name': 'legacy.pdf', 'file_url': '/private/files/legacy.pdf',
+                'folder': 'Home/Attachments', 'attached_to_name': 'common', 'content_hash': '123456',
+            }]
+            self.frappe.db.get_value = lambda dt, dn, field: '<img src="/private/files/legacy.pdf">'
+            set_calls = []
+            self.frappe.db.set_value = lambda dt, dn, field, val=None, update_modified=False: set_calls.append((dt, dn, field, val))
+            with patch.dict(sys.modules, {'frappe.core.doctype.file.utils': utils_mod}):
+                self.k.migrate_article_files()
+            self.assertEqual(inserted[0]['file_name'], self.k.FOLDER_NAME)
+            self.assertFalse(legacy_file.exists())
+            self.assertTrue((legacy_dir / self.k.DISK_FOLDER / 'legacy.pdf').is_file())
+            self.assertEqual(set_calls[0], (self.k.ARTICLE, 'common', 'body', f'<img src="{self.k.URL_PREFIX}legacy.pdf">'))
+            self.assertEqual(set_calls[1][2]['folder'], self.k.FOLDER)
+            self.assertEqual(set_calls[1][2]['file_url'], f'{self.k.URL_PREFIX}legacy.pdf')
 
     @unittest.skipUnless(importlib.util.find_spec('werkzeug') and importlib.util.find_spec('nh3'), 'Frappe runtime dependencies')
     def test_media_range_expiry_and_revocation(self):
@@ -162,17 +236,20 @@ class KnowledgeTests(unittest.TestCase):
         from werkzeug.wrappers import Request
 
         with tempfile.TemporaryDirectory() as root:
-            path = Path(root) / 'clip.mp4'
+            self.frappe.get_site_path = lambda *args: str(Path(root, *args))
+            folder = Path(root, 'private', 'files', self.k.DISK_FOLDER)
+            folder.mkdir(parents=True)
+            path = folder / 'clip.mp4'
             path.write_bytes(b'\x00\x00\x00\x18ftypisom' + bytes(128))
-            self.frappe.get_site_path = lambda *args: root
             self.frappe.get_all.return_value = ['file']
             self.frappe.get_doc.return_value = Obj(is_private=1, is_folder=0, file_name=path.name,
-                attached_to_doctype=self.k.ARTICLE, attached_to_name='common', file_url='/private/files/clip.mp4',
-                unique_url='/private/files/clip.mp4?fid=file', get_full_path=lambda: path)
+                attached_to_doctype=self.k.ARTICLE, attached_to_name='common',
+                file_url=f'/private/files/{self.k.DISK_FOLDER}/clip.mp4',
+                unique_url=f'/private/files/{self.k.DISK_FOLDER}/clip.mp4?fid=file', get_full_path=lambda: path)
             verify = Mock(return_value=True)
 
             def send(private_path, filename):
-                self.assertEqual(private_path, '/files/clip.mp4')
+                self.assertEqual(private_path, f'/files/{self.k.DISK_FOLDER}/clip.mp4')
                 return send_file(path, self.frappe.request.environ, conditional=True, download_name=filename)
 
             sys.modules.update({
@@ -214,22 +291,34 @@ class KnowledgeTests(unittest.TestCase):
         from urllib.parse import urlencode
 
         with tempfile.TemporaryDirectory() as root:
-            path = Path(root) / 'photo.png'
+            self.frappe.get_site_path = lambda *args: str(Path(root, *args))
+            folder = Path(root, 'private', 'files', self.k.DISK_FOLDER)
+            folder.mkdir(parents=True)
+            path = folder / 'photo.png'
             path.write_bytes(b'\x89PNG\r\n\x1a\n' + bytes(24))
-            self.frappe.get_site_path = lambda *args: root
-            self.frappe.get_all.return_value = ['photo']
-            self.frappe.get_doc.return_value = Obj(is_private=1, is_folder=0, file_name='photo.png',
-                attached_to_doctype=self.k.ARTICLE, attached_to_name='common', file_url='/private/files/photo.png',
-                unique_url='/private/files/photo.png?fid=photo', get_full_path=lambda: path)
+            pdf = folder / 'spec.pdf'
+            pdf.write_bytes(b'%PDF-1.7')
+            docs = {
+                'photo': Obj(is_private=1, is_folder=0, file_name='photo.png',
+                    attached_to_doctype=self.k.ARTICLE, attached_to_name='common',
+                    file_url=f'/private/files/{self.k.DISK_FOLDER}/photo.png',
+                    unique_url=f'/private/files/{self.k.DISK_FOLDER}/photo.png?fid=photo', get_full_path=lambda: path),
+                'spec': Obj(is_private=1, is_folder=0, file_name='spec.pdf',
+                    attached_to_doctype=self.k.ARTICLE, attached_to_name='common',
+                    file_url=f'/private/files/{self.k.DISK_FOLDER}/spec.pdf',
+                    unique_url=f'/private/files/{self.k.DISK_FOLDER}/spec.pdf?fid=spec', get_full_path=lambda: pdf),
+            }
+            self.frappe.get_all.return_value = ['photo', 'spec']
+            self.frappe.get_doc = lambda dt, name: docs[name]
             with patch.dict(sys.modules, {
                 'frappe.utils.password': Obj(encrypt=lambda _: 'opaque'),
                 'frappe.utils.verified_command': Obj(get_signed_params=lambda args: urlencode(args) + '&_signature=test'),
             }):
                 self.db.execute('UPDATE `tabQC Knowledge Article` SET body=? WHERE name=?', (
-                    '<p><img src="/private/files/photo.png?fid=photo" alt="Work"><img src="https://evil.test/t.png">'
+                    f'<p><img src="/private/files/{self.k.DISK_FOLDER}/photo.png?fid=photo" alt="Work"><img src="https://evil.test/t.png">'
                     '<img src="/files/public.png" alt="public" title="src="><script>alert(1)</script></p>', 'common'))
                 detail = self.k.read('qc', DEVICE, 'A', 'common')
-            self.assertEqual(len(detail.files), 1)
+            self.assertEqual(len(detail.files), 2)
             self.assertIn('alt="Work"', detail.body)
             self.assertIn(detail.files[0]['url'].replace('&', '&amp;'), detail.body)
             self.assertNotIn('/private/files/', detail.body)

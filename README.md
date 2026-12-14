@@ -113,7 +113,7 @@ Lần làm mới lấy master, thiết bị và `QCInspections` từ SQL Server 
 
 Sau `bench --site <site> migrate`, cấp role **QC Content Manager** hoặc dùng **System Manager**. Mở **Quality Control > Tài liệu QC** (`QC Knowledge Article`). Chọn QC, UQQC hoặc cả hai, chọn nhiều mã hàng hoặc để trống cho bài chung. Số ưu tiên lớn hơn hiện trước.
 
-Lưu nháp, đính kèm tệp **Private** ở thanh bên rồi chuyển sang **Đã xuất bản**. Dùng PDF, JPEG, PNG, WebP hoặc MP4 (khuyến nghị H.264/AAC), theo giới hạn dung lượng của site. Trình soạn thảo chỉ dùng cho văn bản định dạng; tài liệu đính kèm hiện dưới bài. Trên tablet, chọn mã hàng và nhấn **Tài liệu**. Cần kết nối mạng, trình duyệt hỗ trợ PDF nhúng và proxy chuyển tiếp HTTP Range.
+Lưu nháp, đính kèm tệp **Private** ở thanh bên rồi chuyển sang **Đã xuất bản**. Dùng PDF, JPEG, PNG, GIF, WebP hoặc MP4 (khuyến nghị H.264/AAC), theo giới hạn dung lượng của site. Tệp đính kèm và ảnh trong bài viết được lưu riêng trong thư mục `Home/QC Knowledge` (`sites/<site>/private/files/qc_knowledge/`). Trên tablet, chọn mã hàng và nhấn **Tài liệu**. Cần kết nối mạng, trình duyệt hỗ trợ PDF nhúng và proxy chuyển tiếp HTTP Range.
 
 `POST /api/method/factory_management.api.knowledge` và `POST /api/method/uqqc-knowledge` nhận `id` thiết bị, `product` (Product.name), `offset` hoặc `article`. Không cấp quyền Guest cho DocType. UUID thiết bị không phải bí mật: người biết UUID đang hoạt động có thể gọi API như thiết bị đó. URL xem tệp có chữ ký dùng được trong 5 phút, kiểm tra lại quyền mỗi lần truy cập. Không chia sẻ URL. Thu hồi quyền không xóa dữ liệu đã hiển thị trên thiết bị.
 

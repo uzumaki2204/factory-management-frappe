@@ -648,6 +648,8 @@ def ensure_schema():
     finalize()
     for name in ("QC Knowledge Article Product", "QC Knowledge Article"):
         _apply_doctype_snapshot(name, _load_doctype_snapshot(name))
+    from factory_management.qc_knowledge import migrate_article_files
+    migrate_article_files()
     ensure_device_schema()
     for name, fields in TRANSACTION_TYPES.items():
         ensure_doctype(name, fields, module=MASTER_TYPE_MODULES.get(name, "Quality Control"))
