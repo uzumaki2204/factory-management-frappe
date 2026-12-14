@@ -48,7 +48,7 @@ def is_qc_method(method):
         return True
     return method in {
         "uqqc-bootstrap", "uqqc-device-register", "uqqc-device-check", "uqqc-inspections-sync",
-        "uqqc-inspections-snapshot", "uqqc-inspections-detail-snapshot",
+        "uqqc-inspections-snapshot", "uqqc-inspections-detail-snapshot", "uqqc-knowledge",
     }
 
 

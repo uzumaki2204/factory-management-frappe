@@ -33,7 +33,9 @@ class DocTypeShellTests(unittest.TestCase):
             module._ensure_snapshot_doctype_shells()
         self.assertIn("Factory Device", shells)
         self.assertIn("Production Line", shells)
-        self.assertFalse(any(name.startswith(("QC ", "UQQC ", "SPL ")) for name in shells))
+        shared_qc = {"QC Knowledge Article", "QC Knowledge Article Product"}
+        self.assertTrue(shared_qc.issubset(shells))
+        self.assertFalse(any(name not in shared_qc and name.startswith(("QC ", "UQQC ", "SPL ")) for name in shells))
 
 
 if __name__ == "__main__":
