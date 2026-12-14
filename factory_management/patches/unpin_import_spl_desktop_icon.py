@@ -59,6 +59,7 @@ DOCTYPE_ICONS = {
     "QC Defect": "triangle-alert",
     "QC Defect Position": "crosshair",
     "QC Legacy Map": "git-compare",
+    "QC Knowledge Article": "book-open",
     "UQQC Inspection Event": "shield-alert",
     "UQQC Defect": "circle-alert",
     "UQQC Defect Position": "map-pin",

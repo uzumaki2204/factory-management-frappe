@@ -49,6 +49,7 @@
         "qc-defect": "triangle-alert",
         "qc-defect-position": "crosshair",
         "qc-legacy-map": "git-compare",
+        "qc-knowledge-article": "book-open",
         "uqqc-inspection-event": "shield-alert",
         "uqqc-defect": "circle-alert",
         "uqqc-defect-position": "map-pin",

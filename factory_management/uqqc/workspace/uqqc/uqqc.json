@@ -12,7 +12,7 @@
   "for_user": "",
   "icon": "chart-line",
   "sequence_id": 20,
-  "content": "[{\"id\":\"uqqcTablet\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"UQQC Tablet (/uqqc)\",\"col\":3}},{\"id\":\"uqqcBreak\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"uqqcReports\",\"type\":\"card\",\"data\":{\"card_name\":\"Reports\",\"col\":6}},{\"id\":\"uqqcData\",\"type\":\"card\",\"data\":{\"card_name\":\"Data & Catalog\",\"col\":6}}]",
+  "content": "[{\"id\":\"uqqcTablet\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"UQQC Tablet (/uqqc)\",\"col\":3}},{\"id\":\"uqqcKnowledge\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"QC Knowledge Article\",\"col\":3}},{\"id\":\"uqqcBreak\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"uqqcReports\",\"type\":\"card\",\"data\":{\"card_name\":\"Reports\",\"col\":6}},{\"id\":\"uqqcData\",\"type\":\"card\",\"data\":{\"card_name\":\"Data & Catalog\",\"col\":6}}]",
   "links": [
     {
       "type": "Card Break",
@@ -43,7 +43,13 @@
     {
       "type": "Card Break",
       "label": "Data & Catalog",
-      "link_count": 7
+      "link_count": 8
+    },
+    {
+      "type": "Link",
+      "label": "QC Knowledge Article",
+      "link_type": "DocType",
+      "link_to": "QC Knowledge Article"
     },
     {
       "type": "Link",
@@ -94,9 +100,20 @@
       "label": "UQQC Tablet (/uqqc)",
       "url": "/uqqc",
       "color": "Blue"
+    },
+    {
+      "type": "DocType",
+      "link_to": "QC Knowledge Article",
+      "doc_view": "List",
+      "label": "QC Knowledge Article",
+      "icon": "book-open",
+      "color": "Green"
     }
   ],
   "roles": [
+    {
+      "role": "QC Content Manager"
+    },
     {
       "role": "QC Report Reader"
     },

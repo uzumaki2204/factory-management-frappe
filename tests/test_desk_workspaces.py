@@ -53,9 +53,17 @@ class DeskWorkspacesTests(unittest.TestCase):
         qc_dock = next(item for item in dock["items"] if item["link_to"] == "Quality Control")
         qc_ws = json.loads((ROOT / "quality_control" / "workspace" / "quality_control" / "quality_control.json").read_text(encoding="utf-8"))
         qc_sb = json.loads((ROOT / "quality_control" / "sidebar" / "quality_control" / "quality_control.json").read_text(encoding="utf-8"))
+        uqqc_ws = json.loads((ROOT / "uqqc" / "workspace" / "uqqc" / "uqqc.json").read_text(encoding="utf-8"))
+        uqqc_sb = json.loads((ROOT / "uqqc" / "sidebar" / "uqqc" / "uqqc.json").read_text(encoding="utf-8"))
         self.assertEqual(qc_dock["icon"], "clipboard-check")
         self.assertEqual(qc_ws["icon"], "clipboard-check")
         self.assertEqual(qc_sb["header_icon"], "clipboard-check")
+        for ws in (qc_ws, uqqc_ws):
+            self.assertTrue(any(link.get("link_to") == "QC Knowledge Article" for link in ws["links"]))
+            self.assertTrue(any(sc.get("link_to") == "QC Knowledge Article" for sc in ws["shortcuts"]))
+            self.assertTrue(any(role.get("role") == "QC Content Manager" for role in ws["roles"]))
+        for sb in (qc_sb, uqqc_sb):
+            self.assertTrue(any(item.get("link_to") == "QC Knowledge Article" for item in sb["items"]))
 
 
 if __name__ == "__main__":
