@@ -4,13 +4,10 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "factory_management"
-version = "0.1.100"
-description = "Shared factory devices and QC tablet APIs for Frappe"
+version = "0.1.101"
+description = "Factory master data, shared devices, API Management, QC Knowledge and Trim"
 requires-python = ">=3.14"
-dependencies = ["requests>=2.31", "cryptography>=42", "openpyxl>=3.1", "xlrd>=2.0", "mssql-python>=1.16,<2"]
-
-[project.optional-dependencies]
-test = ["xlwt>=1.3"]
+dependencies = ["openpyxl>=3.1", "mssql-python>=1.16,<2"]
 
 [tool.setuptools.packages.find]
 where = ["."]
@@ -21,45 +18,6 @@ frappe = ">=16.53.0,<17.0.0"
 
 [tool.setuptools.package-data]
 factory_management = [
-    "*.txt",
-    "*.json",
-    "doctype_metadata/*.json",
-    "www/*.html",
-    "www/*.py",
-    "www/*.js",
-    "server_scripts/*.py",
-    "public/*.json",
-    "public/js/*.js",
-    "public/js/*.json",
-    "public/js/*.txt",
-    "public/css/*.css",
-    "public/images/*",
-    "public/vendor/swagger-ui/*",
-    "web_pages/*.html",
-    "templates/*.html",
-    "templates/includes/*.html",
-    "translations/*.csv",
-    "api_management/page/qc_api_docs/*.js",
-    "api_management/page/qc_api_docs/*.json",
-    "factory_management/page/spl_po_import/*.js",
-    "factory_management/page/spl_po_import/*.json",
-    "factory_management/page/trim_import/*.js",
-    "factory_management/page/trim_import/*.json",
-    "uqqc/page/uqqc_report/*.js",
-    "uqqc/page/uqqc_report/*.json",
-    "uqqc/report/uqqc_item_summary/*.json",
-    "uqqc/report/uqqc_item_summary/*.js",
-    "uqqc/report/uqqc_device_details/*.json",
-    "uqqc/report/uqqc_device_details/*.js",
-    "uqqc/workspace/uqqc/*.json",
-    "uqqc/sidebar/uqqc/*.json",
-    "quality_control/workspace/quality_control/*.json",
-    "quality_control/sidebar/quality_control/*.json",
-    "quality_control/page/qc_internal_report/*.js",
-    "quality_control/page/qc_internal_report/*.json",
-    "quality_control/report/qc_internal_dataset/*.js",
-    "quality_control/report/qc_internal_dataset/*.json",
-    "uqqc/*.html",
-    "uqqc/server_scripts/*.py",
-    "public/uqqc/*",
+    "*.txt", "**/*.json", "**/*.js", "**/*.html", "**/*.css", "**/*.csv",
+    "public/images/*", "public/js/*.txt", "public/vendor/swagger-ui/*",
 ]

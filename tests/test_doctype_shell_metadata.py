@@ -30,7 +30,8 @@ class DocTypeShellTests(unittest.TestCase):
             module = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(module)
             module._ensure_snapshot_doctype_shells()
-        self.assertTrue({"Factory Device", "UQQC Defect", "UQQC Defect Position"}.issubset(shells))
+        self.assertIn("Factory Device", shells)
+        self.assertFalse(any(name.startswith(("QC ", "UQQC ", "SPL ")) for name in shells))
 
 
 if __name__ == "__main__":

@@ -19,7 +19,5 @@ RUN ./env/bin/pip install --no-cache-dir -e apps/factory_management \
     && mkdir -p assets \
     && cp -a sites/assets/. assets/ \
     && rm -rf sites/assets \
-    && test -s assets/factory_management/uqqc/brand.css \
-    && test -s assets/factory_management/uqqc/client.js \
     && test -s assets/factory_management/images/qc-logo.png \
     && chmod -R g=u apps/factory_management assets

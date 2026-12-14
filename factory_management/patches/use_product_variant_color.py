@@ -70,13 +70,13 @@ def prepare():
     for name, value in resolved.items():
         if value:
             frappe.db.sql(
-                f"UPDATE `tab{DOCTYPE}` SET `{TARGET}` = %s WHERE `name` = %s",
+                "UPDATE `tabProduct Variant` SET `product_color` = %s WHERE `name` = %s",
                 (value, name),
             )
     copied = {
         row.name: row.product_color
         for row in frappe.db.sql(
-            f"SELECT `name`, `{TARGET}` FROM `tab{DOCTYPE}`", as_dict=True,
+            "SELECT `name`, `product_color` FROM `tabProduct Variant`", as_dict=True,
         )
     }
     if len(copied) != len(resolved) or any(

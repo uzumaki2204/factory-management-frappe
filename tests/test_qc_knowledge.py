@@ -50,11 +50,12 @@ class KnowledgeTests(unittest.TestCase):
 
         self.frappe = Obj(whitelist=lambda **kw: lambda f: f, PermissionError=PermissionError,
                           db=Obj(sql=sql, exists=Mock(return_value=True)), local=Obj(response_headers={}),
-                          throw=invalid, _=str, get_all=Mock(return_value=[]), get_doc=Mock())
+                          throw=invalid, _=str, get_all=Mock(return_value=[]), get_doc=Mock(),
+                          get_installed_apps=lambda: ["factory_management", "quality_control", "uqqc"])
         self.qc, self.uqqc = Mock(), Mock()
         modules = patch.dict(sys.modules, {
-            'frappe': self.frappe, 'factory_management.api': Obj(_approved_device=self.qc),
-            'factory_management.uqqc.access': Obj(approved_device=self.uqqc, active_endpoint=Mock()),
+            'frappe': self.frappe, 'quality_control.api': Obj(_approved_device=self.qc),
+            'uqqc.access': Obj(approved_device=self.uqqc, active_endpoint=Mock()),
             'frappe.core.api.file': Obj(get_max_file_size=lambda: 4096),
         })
         modules.start()

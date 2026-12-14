@@ -6,12 +6,15 @@ import frappe
 
 
 MODULES = (
+    "quality_control.api.", "quality_control.qc_reports.",
+    "uqqc.qcbrother_reports.", "uqqc.api.",
     "factory_management.api.",
     "factory_management.qc_reports.",
     "factory_management.qcbrother_reports.",
     "factory_management.uqqc.api.",
 )
-COMPRESSIBLE_METHODS = {"factory_management.api.bootstrap", "uqqc-bootstrap",
+COMPRESSIBLE_METHODS = {"quality_control.api.bootstrap", "uqqc.qcbrother_reports.inspection_summary",
+                        "uqqc.qcbrother_reports.inspection_aggregate", "factory_management.api.bootstrap", "uqqc-bootstrap",
                         "factory_management.qcbrother_reports.inspection_summary",
                         "factory_management.qcbrother_reports.inspection_aggregate"}
 
@@ -43,11 +46,10 @@ def direct_qc_response(response, request):
 def is_qc_method(method):
     if method.startswith(MODULES) or method == "qc-inspection-summary":
         return True
-    if not method.startswith("uqqc-"):
-        return False
-    from factory_management.uqqc.access import OPERATIONS
-
-    return method in {alias for _, alias in OPERATIONS.values()}
+    return method in {
+        "uqqc-bootstrap", "uqqc-device-register", "uqqc-device-check", "uqqc-inspections-sync",
+        "uqqc-inspections-snapshot", "uqqc-inspections-detail-snapshot",
+    }
 
 
 def _request_method(request):

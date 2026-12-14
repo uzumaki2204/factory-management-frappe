@@ -54,7 +54,6 @@ class QcResponseTests(unittest.TestCase):
         return response.get_json()
 
     def test_all_business_modules_and_aliases_return_direct_data(self):
-        from factory_management.uqqc.access import OPERATIONS
 
         methods = ["qc-inspection-summary", "factory_management.api.data_epoch",
                    "factory_management.api.sync_events", "factory_management.api.report_detail",
@@ -62,7 +61,9 @@ class QcResponseTests(unittest.TestCase):
                    "factory_management.qcbrother_reports.inspection_summary",
                    "factory_management.qcbrother_reports.inspection_aggregate",
                    "factory_management.uqqc.api.dispatch"]
-        methods += [alias for _, alias in OPERATIONS.values()]
+        methods += ["quality_control.api.bootstrap", "uqqc.qcbrother_reports.inspection_summary",
+                    "uqqc-bootstrap", "uqqc-device-register", "uqqc-device-check", "uqqc-inspections-sync",
+                    "uqqc-inspections-snapshot", "uqqc-inspections-detail-snapshot"]
         for method in methods:
             for data in ([], {}, [{"code": "Áo"}], {"acceptedLocalEventIds": ["offline-1"]},
                          {"message": "business field"}):

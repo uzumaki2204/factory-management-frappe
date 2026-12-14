@@ -3,7 +3,6 @@
 from collections import defaultdict
 
 import frappe
-from frappe.model.rename_doc import rename_doc
 
 from factory_management.device_registry import message
 

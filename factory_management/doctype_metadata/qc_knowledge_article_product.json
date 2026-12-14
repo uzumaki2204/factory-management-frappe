@@ -1,6 +1,6 @@
 {
   "doctype": {
-    "doctype": "DocType", "name": "QC Knowledge Article Product", "module": "Quality Control",
+    "doctype": "DocType", "name": "QC Knowledge Article Product", "module": "Factory Management",
     "custom": 1, "autoname": "hash", "istable": 1, "editable_grid": 1,
     "fields": [
       {"fieldname": "product_section", "fieldtype": "Section Break", "label": "Product"},

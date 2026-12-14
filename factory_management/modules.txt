@@ -1,5 +1,3 @@
-Quality Control
-API Management
-UQQC
 Factory Management
 KTG Master Data
+API Management

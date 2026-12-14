@@ -1,16 +1,3 @@
-QC_REPORT_FORBIDDEN,This user does not have a role allowed for this QC report API
-QC_REPORT_SCRIPT_MIGRATION_REQUIRED,The customized QC Inspection Summary Server Script requires a manual access guard update
-QC_REPORT_DATES_REQUIRED,Both start and end dates are required
-QC_REPORT_INVALID_DATE,Invalid report date
-QC_REPORT_RANGE_TOO_LONG,Report date range cannot exceed 7 days
-QC_REPORT_INVALID_QUANTITY,Invalid summary quantity
-QC_NATIVE_SUMMARY_TITLE,QC inspection summary compatible with .NET
-QC_NATIVE_SUMMARY_DESCRIPTION,"Groups QC Inspection Event records by date and report dimensions, returning .NET DTO fields directly from Frappe. Dates use UTC; maximum range is 7 days."
-QC_NATIVE_SUMMARY_RESPONSE,QC summary rows returned as a direct JSON array
-QC_NATIVE_SUMMARY_BAD_REQUEST,Invalid date or summary quantity
-QC_NATIVE_SUMMARY_FORBIDDEN,QC Report Reader role is required to access this report API
-QC_NATIVE_SUMMARY_DATE_PARAM_DESC,UTC date of occurred_at in YYYY-MM-DD format
-QC_WEB_PAGE_NAME_CONFLICT,The QC page name is already used by another Web Page
 API Documentation,API Documentation
 API Management,API Management
 API Docs,API Docs
@@ -66,23 +53,15 @@ QC Report Reader,QC Report Reader
 Duplicate allowed API role in {0},Duplicate allowed API role in {0}
 Base URL,Base URL
 OpenAPI URL,OpenAPI URL
-QC API,QC API
-Quality Control APIs. Contracts are editable in Frappe Desk.,Quality Control APIs. Contracts are editable in Frappe Desk.
-QC Reports,QC Reports
-QC inspection summary,QC inspection summary
 "Groups QC Inspection Event quantity_delta by date, device, company, factory, line, line group, customer, product, color, size and defect. Maximum date range: 7 days.","Groups QC Inspection Event quantity_delta by date, device, company, factory, line, line group, customer, product, color, size and defect. Maximum date range: 7 days."
 Grouped inspection events,Grouped inspection events
 Missing or invalid date range or quantity,Missing or invalid date range or quantity
 Role allowed for this QC report API required,Role allowed for this QC report API required
-QC report rows,QC report rows
-QC report summary,QC report summary
-QC report detail,QC report detail
 "Groups QC Inspection Event quantities by local date, device, product, line, event type and defect. Maximum date range: 7 days.","Groups QC Inspection Event quantities by local date, device, product, line, event type and defect. Maximum date range: 7 days."
 Returns QC Inspection Event rows. Maximum date range: 7 days.,Returns QC Inspection Event rows. Maximum date range: 7 days.
 UTC date of occurred_at,UTC date of occurred_at
 Frappe Desk session,Frappe Desk session
 token api_key:api_secret,token api_key:api_secret
-You do not have access to this UQQC API.,You do not have access to this UQQC API.
 The registered device was not found.,The registered device was not found.
 "The device must be approved, active and assigned to a company.","The device must be approved, active and assigned to a company."
 The device token is invalid or has been revoked.,The device token is invalid or has been revoked.
@@ -101,23 +80,12 @@ The defect or its group does not exist or is inactive.,The defect or its group d
 The defect position or piece ID is invalid.,The defect position or piece ID is invalid.
 A sync request may contain up to 500 events.,A sync request may contain up to 500 events.
 The event ID has already been used for different data. Pending data is retained.,The event ID has already been used for different data. Pending data is retained.
-The UQQC Server Script name is already in use.,The UQQC Server Script name is already in use.
-The UQQC Web Page name is already used by another route.,The UQQC Web Page name is already used by another route.
 This HTTP method is not supported.,This HTTP method is not supported.
 Sync all pending data and finish the current defective piece before changing devices.,Sync all pending data and finish the current defective piece before changing devices.
 Browser,Browser
 Unable to save data on this device. Check storage capacity and permissions.,Unable to save data on this device. Check storage capacity and permissions.
-UQQC tablet APIs. Contracts and allowed roles are managed in Frappe Desk.,UQQC tablet APIs. Contracts and allowed roles are managed in Frappe Desk.
-Tablets use X-UQQC-Token. Frappe users may read with a role listed in this endpoint Allowed Roles.,Tablets use X-UQQC-Token. Frappe users may read with a role listed in this endpoint Allowed Roles.
-Requires X-UQQC-Token. Device approval and revocation use the shared QC registry.,Requires X-UQQC-Token. Device approval and revocation use the shared QC registry.
 Response data is returned inside message.,Response data is returned directly as JSON.
 Response data is returned directly as JSON.,Response data is returned directly as JSON.
-UQQC bootstrap data,UQQC bootstrap data
-Pair a UQQC device,Pair a UQQC device
-Check a UQQC device,Check a UQQC device
-Sync UQQC events,Sync UQQC events
-UQQC daily scope snapshot,UQQC daily scope snapshot
-UQQC daily device detail snapshot,UQQC daily device detail snapshot
 Event UID,Event UID
 Local Event ID,Local Event ID
 Fingerprint,Fingerprint
@@ -136,24 +104,18 @@ Quantity,Quantity
 Occurred At,Occurred At
 Synced At,Synced At
 Server Date Key,Server Date Key
-The UQQC module or DocType is already used by another application.,The UQQC module or DocType is already used by another application.
 Status,Status
 Token Hash,Token Hash
 Operating System,Operating System
 pass,pass
 rework,rework
 defect,defect
-UQQC Inspection Event,UQQC Inspection Event
 Factory Management,Factory Management
 Factory Device,Factory Device
 Factory Device Client,Factory Device Client
 Service Key,Service Key
 Enabled,Enabled
-"Requires X-UQQC-Token. The device must be approved, active and linked to a company. QC and UQQC share device identity and keep separate tokens in Factory Device Client.","Requires X-UQQC-Token. The device must be approved, active and linked to a company. QC and UQQC share device identity and keep separate tokens in Factory Device Client."
 The sync transaction conflicted. Pending data is retained and will be retried automatically.,The sync transaction conflicted. Pending data is retained and will be retried automatically.
-UQQC Defect,UQQC Defect
-UQQC Defect Position,UQQC Defect Position
-UQQC Catalog Manager,UQQC Catalog Manager
 Code,Code
 Format Code,Format Code
 Title,Title
@@ -167,18 +129,6 @@ Parent Group,Parent Group
 Group,Group
 Defect,Defect
 Position,Position
-Tablets use X-UQQC-Token; Frappe users need a role in Allowed Roles. Defect and position groups are stored as record types in their respective UQQC catalog DocTypes; production masters remain shared.,Tablets use X-UQQC-Token; Frappe users need a role in Allowed Roles. Defect and position groups are stored as record types in their respective UQQC catalog DocTypes; production masters remain shared.
-Requires X-UQQC-Token. defectId and defectPositionId must reference active UQQC catalog records; tablet IDs and payload shape are unchanged.,Requires X-UQQC-Token. defectId and defectPositionId must reference active UQQC catalog records; tablet IDs and payload shape are unchanged.
-SPL PO Import,SPL PO Import
-Import SPL,Import SPL
-SPL Import Settings,SPL Import Settings
-SPL Import Run,SPL Import Run
-SPL Import Runs,SPL Import Runs
-SPL Purchase Order,SPL Purchase Order
-SPL Purchase Order Item,SPL Purchase Order Item
-SPL Base URL,SPL Base URL
-SPL User ID,SPL User ID
-SPL Password,SPL Password
 Client Certificate,Client Certificate
 Certificate Password,Certificate Password
 Automatic Import Enabled,Automatic Import Enabled
@@ -191,8 +141,6 @@ Year Season IDs,Year Season IDs
 Management Factory ID,Management Factory ID
 Document Status IDs,Document Status IDs
 Report Offset,Report Offset
-Test SPL Connection,Test SPL Connection
-Preview SPL Report,Preview SPL Report
 Upload Workbook,Upload Workbook
 Uploading workbook,Uploading workbook
 Import Selected Rows,Import Selected Rows
@@ -215,56 +163,7 @@ Manual,Manual
 Scheduled,Scheduled
 Upload,Upload
 Connection Test,Connection Test
-SPL_JOB_QUEUED,Job queued
-SPL_IMPORT_RUNNING,Importing SPL POs...
-SPL_IMPORT_CHECKING_STATUS,Checking import status again...
-SPL_IMPORT_STATUS_UNAVAILABLE,Could not confirm the import result; check SPL Import Runs
-SPL_PREVIEW_SUMMARY,{0} rows · {1} POs · {2} errors · {3} masters to create
-SPL_FORBIDDEN,Only System Manager can import SPL POs
-SPL_CUSTOMER_REQUIRED,Select a valid Customer in SPL settings
-SPL_HOST_INVALID,SPL Base URL must use HTTPS and an allowed site host
-SPL_CERT_REQUIRED,Select a client certificate
-SPL_CERT_PRIVATE_REQUIRED,Client certificate must be a private File
-SPL_CERT_INVALID,Client certificate or its password is invalid
-SPL_CREDENTIALS_REQUIRED,Enter SPL user ID and password
-SPL_CONNECTION_FAILED,Cannot connect to SPL
-SPL_HTTP_FAILED,SPL returned an HTTP error
-SPL_LOGIN_INVALID,Invalid SPL login response
-SPL_REPORT_INVALID,Invalid SPL report path
-SPL_FILE_TOO_LARGE,SPL workbook exceeds 20 MB
-SPL_FILE_SIZE_INVALID,Workbook is empty or exceeds 20 MB
-SPL_FILE_FORMAT_INVALID,Only .xls or .xlsx workbooks are supported
-SPL_NO_ROWS,Workbook contains no valid PO rows
-SPL_SHEET_MISSING,Worksheet {sheet} is missing
-SPL_COLUMNS_MISSING,Required columns missing: {columns}
-SPL_ROW_LIMIT,"Workbook exceeds 50,000 rows"
-SPL_VALUE_REQUIRED,"Required value missing at row {row}, column {column}"
-SPL_INVALID_DATE,"Invalid date at row {row}, column {column}"
-SPL_INVALID_NUMBER,"Invalid number at row {row}, column {column}"
-SPL_SAMPLE_INVALID,Invalid Sample Code at row {row}
-SPL_UPLOAD_PRIVATE_REQUIRED,Uploaded workbook must be a private File
-SPL_UPLOAD_FAILED,Workbook upload failed
-SPL_CONNECTION_OK,SPL connection succeeded
-SPL_PREVIEW_READY,Preview ready for 15 minutes
-SPL_PREVIEW_INVALID,Preview is invalid or Customer setting changed
-SPL_PREVIEW_EXPIRED,Preview expired; fetch again
-SPL_SELECTION_INVALID,Invalid row selection
-SPL_SELECTION_INCOMPLETE,Select every row of a PO and revision
-SPL_DUPLICATE_ITEM,"PO {po} / revision {revision} has duplicate product, color and size"
-SPL_MARKET_CONFLICT,PO {po} / revision {revision} contains multiple markets
-SPL_GROUP_INVALID,PO {po} / revision {revision} is invalid
-SPL_MASTER_AMBIGUOUS,{doctype} has ambiguous code {code}
-SPL_MASTER_WILL_CREATE,Will create {doctype} code {code}
 Missing Masters,Masters to create
-SPL_ALREADY_RUNNING,Another SPL import is running
-SPL_IMPORT_COMPLETE,SPL PO import completed
-SPL_IMPORT_RESULT_SUMMARY,{0} POs imported · {1} items imported · {2} POs failed
-SPL_IMPORT_PARTIAL,Some POs failed; see import run details
-SPL_IMPORT_FAILED,SPL PO import failed; check settings and data
-SPL_SCHEDULE_INVALID,Schedule times must use HH:MM and cannot be empty when enabled
-SPL_TIMEZONE_INVALID,Invalid schedule time zone
-SPL_TIMEOUT_INVALID,SPL request timeout must be between 10 and 600 seconds
-SPL_OFFSET_INVALID,Report offset cannot be negative
 Allocation Order Number,Allocation Order Number
 Answered Status External,Answered Status External
 Approval Date,Approval Date
@@ -362,37 +261,6 @@ FR Updating,FR Updating
 Status Filters,Status Filters
 Connection and Schedule,Connection and Schedule
 Import Parameters,Import Parameters
-QCBROTHER_RANGE_REQUIRED,Both occurredOnFrom and occurredOnTo are required
-QCBROTHER_RANGE_INVALID,Enter a valid ISO report date range
-QCBROTHER_RANGE_MAX_7,Report date range cannot exceed 7 days including both endpoints
-QCBROTHER_RANGE_MAX_31,Report date range cannot exceed 31 days including both endpoints
-QCBROTHER_COMPANY_ID_INVALID,companyId must be a valid UUID
-QCBROTHER_AGGREGATE_COMPANY_ID_UNSUPPORTED,InspectionAggregate reads Frappe data and cannot filter by a .NET companyId UUID; use companyCode
-QCBROTHER_SQL_CONFIG_REQUIRED,QCBrother SQL Server configuration is missing or invalid
-QCBROTHER_SQL_UNAVAILABLE,The QCBrother reporting database is unavailable. Please try again later
-QCBROTHER_SQL_QUERY_INVALID,The QCBrother report query is not allowed
-QCBROTHER_UQQC_UNAVAILABLE,UQQC inspection data is unavailable. Please try again later
-QCBROTHER_TIME_ZONE_INVALID,The report time zone is missing or invalid
-QCBROTHER_SUMMARY_TITLE,UQQC inspection summary
-QCBROTHER_AGGREGATE_TITLE,UQQC inspection aggregate
-QCBROTHER_REPORTS_TAG,QCBrother Reports
-QCBROTHER_SUMMARY_DESCRIPTION,"Returns the .NET QCBrotherClient InspectionSummary fields from UQQC Inspection Event records in Frappe. Defects have an empty eventNo; pass and rework have PASS and REWORK. Groups by local report day and report dimensions, summing quantity. deviceQc comes from the first QC1/QC2 marker in the device name. poNumbers matches SPL purchase order items by sample, market, color and size and includes eligible latest revisions. UQQC event timestamps are stored in UTC."
-QCBROTHER_AGGREGATE_DESCRIPTION,"Reads UQQC Inspection Event in Frappe and returns daily defect, PASS and REWORK counts by date, full device serial, QC, company, sample, market, color and size. totalPass/totalRework/totalDefect cover all UQQC history by QC, company and sample, ignoring serial, date and variant. plannedQuantity uses the latest SPL PO revision with external document status New or Change."
-QCBROTHER_DATE_RANGE_7,Local report date. Both dates are required; reversed dates are swapped. Maximum inclusive range is 7 days
-QCBROTHER_DATE_RANGE_31,Local report date. Both dates are required; reversed dates are swapped. Maximum inclusive range is 31 days
-QCBROTHER_FILTER_COMPANYID,SQL Server company UUID resolved to the Frappe company code when supplied. An empty UUID does not filter
-QCBROTHER_AGGREGATE_FILTER_COMPANYID,.NET company UUIDs are unsupported for Frappe UQQC data; use companyCode to filter company
-QCBROTHER_FILTER_COMPANYCODE,Company code. Applies after resolving legacy company from its line
-QCBROTHER_FILTER_QC,Case-insensitive substring of the full device name or legacy serial
-QCBROTHER_SUMMARY_FILTER_COMPANYCODE,Company code associated with the UQQC event line
-QCBROTHER_SUMMARY_FILTER_QC,Case-insensitive substring of the UQQC device name
-QCBROTHER_FILTER_SAMPLECODE,Exact sample code
-QCBROTHER_FILTER_EVENTNO,Leave empty for defects and PASS/REWORK events; PASS or REWORK selects that event type. Other values return no rows
-QCBROTHER_SUMMARY_DATE,Start of the local report day with its UTC offset; matches serialization of the .NET local DateTime field
-QCBROTHER_AGGREGATE_DATE,Start of the local report day with the configured UTC offset; matches the .NET aggregate DateTimeOffset field
-QCBROTHER_REPORT_ROWS,QCBrother report rows returned directly as a JSON array
-QCBROTHER_REQUEST_INVALID,Missing or invalid report dates or company UUID
-QCBROTHER_AUTH_REQUIRED,Frappe session or API token authentication required
 Skip all rows with issues ({0}),Skip all rows with issues ({0})
 Undo skip for all rows ({0}),Undo skip for all rows ({0})
 Rows with the same issue ({0}),Rows with the same issue ({0})
@@ -411,7 +279,6 @@ Colors selected: {0},Colors selected: {0}
 Sizes selected: {0},Sizes selected: {0}
 Markets selected: {0},Markets selected: {0}
 Select a product to view its variant combinations.,Select a product to view its variant combinations.
-UQQC Report,UQQC Report
 From Date,From Date
 To Date,To Date
 Run Report,Run Report
@@ -422,14 +289,11 @@ Choose both report dates.,Choose both report dates.
 The start date must be on or before the end date.,The start date must be on or before the end date.
 Loading report...,Loading report...
 Rows: {0},Rows: {0}
-Unable to load the UQQC report.,Unable to load the UQQC report.
 Report request failed.,Report request failed.
 No records found for this period.,No records found for this period.
-UQQC inspection performance,UQQC inspection performance
 Review inspection results by item or device.,Review inspection results by item or device.
 Report period,Report period
 Select any date range for the report.,Select any date range for the report.
-UQQC report type,UQQC report type
 Selected period metrics,Selected period metrics
 Daily quantities and all-time totals,Daily quantities and all-time totals
 Results by device and variant,Results by device and variant
@@ -451,8 +315,6 @@ Search…,Search…
 {0} selected,{0} selected
 No matching values,No matching values
 No data in report,No data in report
-Unable to load UQQC report filters.,Unable to load UQQC report filters.
-Invalid UQQC report type.,Invalid UQQC report type.
 Choose valid report dates.,Choose valid report dates.
 Load more,Load more
 Page {0} · Rows: {1},Page {0} · Rows: {1}
@@ -460,17 +322,16 @@ Total for all matching rows,Total for all matching rows
 Preparing CSV…,Preparing CSV…
 Download CSV,Download CSV
 Export CSV,Export CSV
-UQQC report is preparing historical data. Try again after the backfill finishes.,UQQC report is preparing historical data. Try again after the backfill finishes.
 Invalid report filter.,Invalid report filter.
 Invalid report filters.,Invalid report filters.
 Invalid report cursor.,Invalid report cursor.
 Page size must be between 1 and 500.,Page size must be between 1 and 500.
 Select at most 100 values per filter.,Select at most 100 values per filter.
 Report export failed. Try again.,Report export failed. Try again.
-Showing the first 500 rows. Open UQQC Report for more pages and a complete CSV export.,Showing the first 500 rows. Open UQQC Report for more pages and a complete CSV export.
 Merged Lines,Merged Lines
 Line 1,Line 1
 Line 2,Line 2
 Please select both Line 1 and Line 2.,Please select both Line 1 and Line 2.
 Line 1 and Line 2 must be different production lines.,Line 1 and Line 2 must be different production lines.
 Selected production lines must belong to the same Company and Factory as the Line Group.,Selected production lines must belong to the same Company and Factory as the Line Group.
+QC_REPORT_FORBIDDEN,This user does not have a role allowed for this QC report API

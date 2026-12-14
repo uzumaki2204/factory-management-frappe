@@ -1,1 +1,1 @@
-"""Read-only reports over the original QCBrother SQL Server data."""
+"""Legacy SQL imports only. Reporting lives in UQQC."""

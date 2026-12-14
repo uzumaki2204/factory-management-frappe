@@ -58,6 +58,6 @@ def require_report_access(operation_id):
 
 
 @frappe.whitelist(methods=["GET"])
-def authorize_inspection_summary(**_kwargs):
+def authorize_inspection_summary(**_kwargs: object):
     """Bridge the Desk Server Script to the same policy as Python reports."""
     require_report_access("qcInspectionSummary")

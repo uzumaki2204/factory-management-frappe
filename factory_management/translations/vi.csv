@@ -1,16 +1,3 @@
-QC_REPORT_FORBIDDEN,Người dùng không có vai trò được phép truy cập API báo cáo QC này
-QC_REPORT_SCRIPT_MIGRATION_REQUIRED,Cần cập nhật thủ công phần kiểm tra quyền của Server Script QC Inspection Summary vì nội dung đã được tùy chỉnh
-QC_REPORT_DATES_REQUIRED,Cần nhập đủ ngày bắt đầu và ngày kết thúc
-QC_REPORT_INVALID_DATE,Ngày báo cáo không hợp lệ
-QC_REPORT_RANGE_TOO_LONG,Khoảng ngày báo cáo tối đa 7 ngày
-QC_REPORT_INVALID_QUANTITY,Số lượng tổng hợp không hợp lệ
-QC_NATIVE_SUMMARY_TITLE,Báo cáo tổng hợp QC tương thích .NET
-QC_NATIVE_SUMMARY_DESCRIPTION,"Gom nhóm QC Inspection Event theo ngày và các chiều dữ liệu, trả các trường DTO của .NET trực tiếp từ Frappe. Ngày được tính theo UTC; khoảng ngày tối đa 7 ngày."
-QC_NATIVE_SUMMARY_RESPONSE,Danh sách dòng tổng hợp QC dạng JSON array trực tiếp
-QC_NATIVE_SUMMARY_BAD_REQUEST,Ngày hoặc số lượng tổng hợp không hợp lệ
-QC_NATIVE_SUMMARY_FORBIDDEN,Cần vai trò QC Report Reader để truy cập API báo cáo này
-QC_NATIVE_SUMMARY_DATE_PARAM_DESC,Ngày UTC của occurred_at theo định dạng YYYY-MM-DD
-QC_WEB_PAGE_NAME_CONFLICT,Tên trang QC đã được dùng cho một Web Page khác
 API Documentation,Tài liệu API
 API Management,Quản lý API
 API Docs,Quản lý API
@@ -66,23 +53,15 @@ QC Report Reader,Người đọc báo cáo QC
 Duplicate allowed API role in {0},Vai trò được phép bị trùng trong API {0}
 Base URL,URL máy chủ
 OpenAPI URL,URL OpenAPI
-QC API,API QC
-Quality Control APIs. Contracts are editable in Frappe Desk.,Các API kiểm tra chất lượng. Có thể chỉnh sửa hợp đồng API trong Frappe Desk.
-QC Reports,Báo cáo QC
-QC inspection summary,Tổng hợp kiểm tra QC
 "Groups QC Inspection Event quantity_delta by date, device, company, factory, line, line group, customer, product, color, size and defect. Maximum date range: 7 days.","Tổng hợp quantity_delta của sự kiện kiểm tra QC theo ngày, thiết bị, công ty, xưởng, chuyền, nhóm chuyền, khách hàng, mã hàng, màu, size và lỗi. Khoảng ngày tối đa 7 ngày."
 Grouped inspection events,Các sự kiện kiểm tra đã tổng hợp
 Missing or invalid date range or quantity,Thiếu hoặc sai khoảng ngày hay số lượng
 Role allowed for this QC report API required,Cần vai trò được phép truy cập API báo cáo QC này
-QC report rows,Các dòng báo cáo QC
-QC report summary,Báo cáo tổng hợp QC
-QC report detail,Báo cáo chi tiết QC
 "Groups QC Inspection Event quantities by local date, device, product, line, event type and defect. Maximum date range: 7 days.","Tổng hợp số lượng sự kiện kiểm tra QC theo ngày địa phương, thiết bị, mã hàng, chuyền, loại sự kiện và lỗi. Khoảng ngày tối đa 7 ngày."
 Returns QC Inspection Event rows. Maximum date range: 7 days.,Trả về các dòng sự kiện kiểm tra QC. Khoảng ngày tối đa 7 ngày.
 UTC date of occurred_at,Ngày UTC của thời điểm xảy ra
 Frappe Desk session,Phiên đăng nhập Frappe Desk
 token api_key:api_secret,token api_key:api_secret
-You do not have access to this UQQC API.,Bạn không có quyền gọi API UQQC này.
 The registered device was not found.,Không tìm thấy thiết bị đã đăng ký.
 "The device must be approved, active and assigned to a company.","Thiết bị phải được duyệt, kích hoạt và gán công ty."
 The device token is invalid or has been revoked.,Token thiết bị không hợp lệ hoặc đã bị thu hồi.
@@ -101,23 +80,12 @@ The defect or its group does not exist or is inactive.,Lỗi hoặc nhóm lỗi 
 The defect position or piece ID is invalid.,Vị trí lỗi và mã sản phẩm lỗi không hợp lệ.
 A sync request may contain up to 500 events.,Mỗi lần đồng bộ nhận tối đa 500 sự kiện.
 The event ID has already been used for different data. Pending data is retained.,Mã sự kiện đã được sử dụng cho dữ liệu khác. Dữ liệu chờ vẫn được giữ lại.
-The UQQC Server Script name is already in use.,Tên Server Script UQQC đã được sử dụng.
-The UQQC Web Page name is already used by another route.,Tên Web Page UQQC đã được sử dụng cho route khác.
 This HTTP method is not supported.,Không hỗ trợ phương thức HTTP này.
 Sync all pending data and finish the current defective piece before changing devices.,Hãy đồng bộ hết dữ liệu và hoàn tất sản phẩm lỗi trước khi đổi thiết bị.
 Browser,Trình duyệt
 Unable to save data on this device. Check storage capacity and permissions.,Không thể lưu dữ liệu trên thiết bị. Hãy kiểm tra dung lượng và quyền lưu trữ.
-UQQC tablet APIs. Contracts and allowed roles are managed in Frappe Desk.,API tablet UQQC. Hợp đồng và role được quản lý trong Frappe Desk.
-Tablets use X-UQQC-Token. Frappe users may read with a role listed in this endpoint Allowed Roles.,Tablet dùng X-UQQC-Token. User Frappe có thể đọc bằng role trong Allowed Roles của API.
-Requires X-UQQC-Token. Device approval and revocation use the shared QC registry.,Yêu cầu X-UQQC-Token. Việc duyệt và thu hồi thiết bị dùng chung registry QC.
 Response data is returned inside message.,Dữ liệu được trả trực tiếp dưới dạng JSON.
 Response data is returned directly as JSON.,Dữ liệu được trả trực tiếp dưới dạng JSON.
-UQQC bootstrap data,Dữ liệu khởi tạo UQQC
-Pair a UQQC device,Ghép nối thiết bị UQQC
-Check a UQQC device,Kiểm tra thiết bị UQQC
-Sync UQQC events,Đồng bộ sự kiện UQQC
-UQQC daily scope snapshot,Tổng hợp UQQC theo lựa chọn trong ngày
-UQQC daily device detail snapshot,Chi tiết UQQC trong ngày của thiết bị
 Event UID,Mã sự kiện duy nhất
 Local Event ID,Mã sự kiện cục bộ
 Fingerprint,Dấu vân tay dữ liệu
@@ -136,24 +104,18 @@ Quantity,Số lượng
 Occurred At,Thời gian phát sinh
 Synced At,Thời gian đồng bộ
 Server Date Key,Ngày tại site
-The UQQC module or DocType is already used by another application.,Module hoặc DocType UQQC đã được sử dụng bởi ứng dụng khác.
 Status,Trạng thái
 Token Hash,Băm token
 Operating System,Hệ điều hành
 pass,Đạt
 rework,Làm lại
 defect,Lỗi
-UQQC Inspection Event,Sự kiện kiểm tra UQQC
 Factory Management,Quản lý nhà máy
 Factory Device,Thiết bị nhà máy
 Factory Device Client,Client thiết bị nhà máy
 Service Key,Mã dịch vụ
 Enabled,Đã bật
-"Requires X-UQQC-Token. The device must be approved, active and linked to a company. QC and UQQC share device identity and keep separate tokens in Factory Device Client.","Yêu cầu X-UQQC-Token. Thiết bị phải được duyệt, đang hoạt động và gán công ty. QC và UQQC dùng chung thiết bị nhưng giữ token riêng trong Factory Device Client."
 The sync transaction conflicted. Pending data is retained and will be retried automatically.,Giao dịch đồng bộ đang xung đột. Dữ liệu chờ được giữ lại và sẽ tự động thử lại.
-UQQC Defect,Lỗi UQQC
-UQQC Defect Position,Vị trí lỗi UQQC
-UQQC Catalog Manager,Người quản lý danh mục UQQC
 Code,Mã
 Format Code,Mã định dạng
 Title,Tên
@@ -167,18 +129,6 @@ Parent Group,Nhóm cha
 Group,Nhóm
 Defect,Lỗi
 Position,Vị trí
-Tablets use X-UQQC-Token; Frappe users need a role in Allowed Roles. Defect and position groups are stored as record types in their respective UQQC catalog DocTypes; production masters remain shared.,Tablet dùng X-UQQC-Token; User Frappe cần role trong Allowed Roles. Nhóm lỗi và nhóm vị trí được lưu thành các loại bản ghi trong DocType danh mục UQQC tương ứng; dữ liệu sản xuất tiếp tục dùng chung.
-Requires X-UQQC-Token. defectId and defectPositionId must reference active UQQC catalog records; tablet IDs and payload shape are unchanged.,Yêu cầu X-UQQC-Token. defectId và defectPositionId phải tham chiếu danh mục UQQC đang hoạt động; ID và cấu trúc payload tablet được giữ nguyên.
-SPL PO Import,Nhập PO từ SPL
-Import SPL,Import SPL
-SPL Import Settings,Cấu hình nhập SPL
-SPL Import Run,Lượt nhập SPL
-SPL Import Runs,Lịch sử nhập SPL
-SPL Purchase Order,Đơn hàng SPL
-SPL Purchase Order Item,Dòng đơn hàng SPL
-SPL Base URL,Địa chỉ SPL
-SPL User ID,Tài khoản SPL
-SPL Password,Mật khẩu SPL
 Client Certificate,Chứng chỉ client
 Certificate Password,Mật khẩu chứng chỉ
 Automatic Import Enabled,Bật nhập tự động
@@ -191,8 +141,6 @@ Year Season IDs,Mã năm mùa
 Management Factory ID,Mã nhà máy quản lý
 Document Status IDs,Mã trạng thái tài liệu
 Report Offset,Vị trí bắt đầu báo cáo
-Test SPL Connection,Kiểm tra kết nối SPL
-Preview SPL Report,Xem trước báo cáo SPL
 Upload Workbook,Tải workbook lên
 Uploading workbook,Đang tải workbook lên
 Import Selected Rows,Nhập các dòng đã chọn
@@ -215,56 +163,7 @@ Manual,Thủ công
 Scheduled,Theo lịch
 Upload,Tải lên
 Connection Test,Kiểm tra kết nối
-SPL_JOB_QUEUED,Đã đưa tác vụ vào hàng đợi
-SPL_IMPORT_RUNNING,Đang nhập PO từ SPL...
-SPL_IMPORT_CHECKING_STATUS,Đang kiểm tra lại trạng thái nhập...
-SPL_IMPORT_STATUS_UNAVAILABLE,Chưa xác nhận được kết quả nhập; hãy xem Lịch sử nhập SPL
-SPL_PREVIEW_SUMMARY,{0} dòng · {1} PO · {2} lỗi · {3} master cần tạo
-SPL_FORBIDDEN,Chỉ System Manager được nhập PO SPL
-SPL_CUSTOMER_REQUIRED,Cần chọn Customer hợp lệ trong cấu hình SPL
-SPL_HOST_INVALID,SPL Base URL phải là HTTPS và thuộc danh sách host cho phép của site
-SPL_CERT_REQUIRED,Cần chọn chứng chỉ client
-SPL_CERT_PRIVATE_REQUIRED,Chứng chỉ client phải là File riêng tư
-SPL_CERT_INVALID,Không đọc được chứng chỉ client hoặc mật khẩu chứng chỉ không đúng
-SPL_CREDENTIALS_REQUIRED,Cần nhập tài khoản và mật khẩu SPL
-SPL_CONNECTION_FAILED,Không kết nối được tới SPL
-SPL_HTTP_FAILED,SPL trả về lỗi HTTP
-SPL_LOGIN_INVALID,Phản hồi đăng nhập SPL không hợp lệ
-SPL_REPORT_INVALID,Đường dẫn báo cáo SPL không hợp lệ
-SPL_FILE_TOO_LARGE,Workbook SPL vượt giới hạn 20 MB
-SPL_FILE_SIZE_INVALID,Workbook trống hoặc vượt giới hạn 20 MB
-SPL_FILE_FORMAT_INVALID,Chỉ hỗ trợ workbook .xls hoặc .xlsx
-SPL_NO_ROWS,Workbook không có dòng PO hợp lệ
-SPL_SHEET_MISSING,Thiếu sheet {sheet}
-SPL_COLUMNS_MISSING,Thiếu cột bắt buộc: {columns}
-SPL_ROW_LIMIT,Workbook vượt giới hạn 50.000 dòng
-SPL_VALUE_REQUIRED,"Thiếu dữ liệu dòng {row}, cột {column}"
-SPL_INVALID_DATE,"Ngày không hợp lệ ở dòng {row}, cột {column}"
-SPL_INVALID_NUMBER,"Số không hợp lệ ở dòng {row}, cột {column}"
-SPL_SAMPLE_INVALID,Sample Code không hợp lệ ở dòng {row}
-SPL_UPLOAD_PRIVATE_REQUIRED,Workbook tải lên phải là File riêng tư
-SPL_UPLOAD_FAILED,Không tải được workbook lên
-SPL_CONNECTION_OK,Kết nối SPL thành công
-SPL_PREVIEW_READY,Đã tạo bản xem trước; có hiệu lực 15 phút
-SPL_PREVIEW_INVALID,Bản xem trước không hợp lệ hoặc cấu hình Customer đã thay đổi
-SPL_PREVIEW_EXPIRED,Bản xem trước đã hết hạn; hãy tải lại
-SPL_SELECTION_INVALID,Lựa chọn dòng không hợp lệ
-SPL_SELECTION_INCOMPLETE,Phải chọn đủ mọi dòng của một PO và revision
-SPL_DUPLICATE_ITEM,"PO {po} / revision {revision} có dòng hàng trùng mã hàng, màu và size"
-SPL_MARKET_CONFLICT,PO {po} / revision {revision} chứa nhiều market
-SPL_GROUP_INVALID,PO {po} / revision {revision} không hợp lệ
-SPL_MASTER_AMBIGUOUS,{doctype} có nhiều bản ghi cho mã {code}
-SPL_MASTER_WILL_CREATE,Sẽ tạo {doctype} mã {code}
 Missing Masters,Master cần tạo
-SPL_ALREADY_RUNNING,Đã có tác vụ nhập SPL đang chạy
-SPL_IMPORT_COMPLETE,Nhập PO SPL hoàn tất
-SPL_IMPORT_RESULT_SUMMARY,Đã nhập {0} PO · {1} dòng hàng · {2} PO lỗi
-SPL_IMPORT_PARTIAL,Một số PO nhập thất bại; xem chi tiết lượt nhập
-SPL_IMPORT_FAILED,Nhập PO SPL thất bại; kiểm tra cấu hình và dữ liệu
-SPL_SCHEDULE_INVALID,Giờ chạy lịch phải có dạng HH:MM và không được trống khi bật lịch
-SPL_TIMEZONE_INVALID,Múi giờ chạy lịch không hợp lệ
-SPL_TIMEOUT_INVALID,Thời gian chờ SPL phải từ 10 đến 600 giây
-SPL_OFFSET_INVALID,Vị trí bắt đầu báo cáo không được âm
 Allocation Order Number,Số đơn phân bổ
 Answered Status External,Trạng thái trả lời từ SPL
 Approval Date,Ngày duyệt
@@ -376,37 +275,6 @@ FR Updating,Đang cập nhật FR
 Status Filters,Bộ lọc trạng thái
 Connection and Schedule,Kết nối và lịch chạy
 Import Parameters,Tham số import
-QCBROTHER_RANGE_REQUIRED,Bắt buộc nhập cả occurredOnFrom và occurredOnTo
-QCBROTHER_RANGE_INVALID,Vui lòng nhập khoảng ngày báo cáo ISO hợp lệ
-QCBROTHER_RANGE_MAX_7,Khoảng ngày báo cáo không được vượt quá 7 ngày tính cả hai đầu
-QCBROTHER_RANGE_MAX_31,Khoảng ngày báo cáo không được vượt quá 31 ngày tính cả hai đầu
-QCBROTHER_COMPANY_ID_INVALID,companyId phải là UUID hợp lệ
-QCBROTHER_AGGREGATE_COMPANY_ID_UNSUPPORTED,InspectionAggregate đọc dữ liệu Frappe nên không hỗ trợ lọc theo companyId dạng UUID .NET; hãy dùng companyCode
-QCBROTHER_SQL_CONFIG_REQUIRED,Thiếu hoặc sai cấu hình SQL Server cho báo cáo QCBrother
-QCBROTHER_SQL_UNAVAILABLE,Không thể kết nối cơ sở dữ liệu báo cáo QCBrother. Vui lòng thử lại sau
-QCBROTHER_SQL_QUERY_INVALID,Truy vấn báo cáo QCBrother không được phép
-QCBROTHER_UQQC_UNAVAILABLE,Không thể đọc dữ liệu kiểm tra UQQC. Vui lòng thử lại sau
-QCBROTHER_TIME_ZONE_INVALID,Thiếu hoặc sai múi giờ báo cáo
-QCBROTHER_SUMMARY_TITLE,Báo cáo tổng hợp kiểm tra UQQC
-QCBROTHER_AGGREGATE_TITLE,Báo cáo thống kê kiểm tra UQQC
-QCBROTHER_REPORTS_TAG,Báo cáo QCBrother
-QCBROTHER_SUMMARY_DESCRIPTION,"Trả các trường InspectionSummary của .NET QCBrotherClient từ UQQC Inspection Event trong Frappe. Lỗi có eventNo rỗng; pass và rework có PASS và REWORK. Gộp theo ngày báo cáo local và các chiều dữ liệu rồi cộng quantity. deviceQc lấy mã QC1/QC2 xuất hiện đầu tiên trong tên thiết bị. poNumbers tra chi tiết SPL PO theo mã hàng, thị trường, màu, size và chọn revision mới nhất hợp lệ. Thời gian sự kiện UQQC được lưu theo UTC."
-QCBROTHER_AGGREGATE_DESCRIPTION,"Đọc UQQC Inspection Event trong Frappe; trả số lượng lỗi, PASS và REWORK theo ngày, mã thiết bị đầy đủ, QC, công ty, mã hàng, thị trường, màu và size. totalPass/totalRework/totalDefect tính toàn bộ lịch sử UQQC theo QC, công ty và mã hàng; bỏ qua thiết bị đầy đủ, ngày và biến thể. plannedQuantity lấy SPL PO revision mới nhất có trạng thái chứng từ ngoài là New hoặc Change."
-QCBROTHER_DATE_RANGE_7,Ngày báo cáo local. Bắt buộc nhập cả hai ngày; tự đảo nếu nhập ngược. Khoảng ngày tối đa 7 ngày tính cả hai đầu
-QCBROTHER_DATE_RANGE_31,Ngày báo cáo local. Bắt buộc nhập cả hai ngày; tự đảo nếu nhập ngược. Khoảng ngày tối đa 31 ngày tính cả hai đầu
-QCBROTHER_FILTER_COMPANYID,UUID công ty trong SQL Server được đổi sang mã công ty Frappe khi truyền vào. UUID rỗng không áp dụng bộ lọc
-QCBROTHER_AGGREGATE_FILTER_COMPANYID,Không hỗ trợ UUID .NET với nguồn UQQC trong Frappe; dùng companyCode để lọc công ty
-QCBROTHER_FILTER_COMPANYCODE,Mã công ty. Áp dụng sau khi resolve công ty legacy từ chuyền
-QCBROTHER_FILTER_QC,Chuỗi con không phân biệt hoa thường trong tên thiết bị đầy đủ hoặc serial legacy
-QCBROTHER_SUMMARY_FILTER_COMPANYCODE,Mã công ty liên kết với chuyền của sự kiện UQQC
-QCBROTHER_SUMMARY_FILTER_QC,Chuỗi con không phân biệt hoa thường trong tên thiết bị UQQC
-QCBROTHER_FILTER_SAMPLECODE,Mã hàng chính xác
-QCBROTHER_FILTER_EVENTNO,Để trống để lấy lỗi và sự kiện PASS/REWORK; PASS hoặc REWORK chỉ lấy loại tương ứng. Giá trị khác trả danh sách rỗng
-QCBROTHER_SUMMARY_DATE,Đầu ngày báo cáo local kèm UTC offset; tương ứng cách xuất DateTime local của summary .NET
-QCBROTHER_AGGREGATE_DATE,Đầu ngày báo cáo local kèm UTC offset đã cấu hình; tương ứng DateTimeOffset của aggregate .NET
-QCBROTHER_REPORT_ROWS,Các dòng báo cáo QCBrother được trả trực tiếp dưới dạng mảng JSON
-QCBROTHER_REQUEST_INVALID,Thiếu hoặc sai ngày báo cáo hay UUID công ty
-QCBROTHER_AUTH_REQUIRED,Cần xác thực bằng phiên Frappe hoặc API token
 Skip all rows with issues ({0}),Bỏ qua tất cả dòng có lỗi ({0})
 Undo skip for all rows ({0}),Khôi phục tất cả dòng đã bỏ qua ({0})
 Rows with the same issue ({0}),Các dòng có cùng lỗi ({0})
@@ -425,7 +293,6 @@ Colors selected: {0},Màu đã chọn: {0}
 Sizes selected: {0},Size đã chọn: {0}
 Markets selected: {0},Thị trường đã chọn: {0}
 Select a product to view its variant combinations.,Chọn mã hàng để xem tổ hợp biến thể.
-UQQC Report,Báo cáo UQQC
 From Date,Từ ngày
 To Date,Đến ngày
 Run Report,Xem báo cáo
@@ -436,14 +303,11 @@ Choose both report dates.,Vui lòng chọn đủ ngày bắt đầu và ngày k�
 The start date must be on or before the end date.,Ngày bắt đầu phải nhỏ hơn hoặc bằng ngày kết thúc.
 Loading report...,Đang tải báo cáo...
 Rows: {0},Số dòng: {0}
-Unable to load the UQQC report.,Không thể tải báo cáo UQQC.
 Report request failed.,Yêu cầu báo cáo thất bại.
 No records found for this period.,Không có dữ liệu trong khoảng thời gian này.
-UQQC inspection performance,Kết quả kiểm tra UQQC
 Review inspection results by item or device.,Theo dõi kết quả kiểm tra theo mã hàng hoặc thiết bị.
 Report period,Khoảng thời gian báo cáo
 Select any date range for the report.,Chọn khoảng ngày tùy ý để xem báo cáo.
-UQQC report type,Loại báo cáo UQQC
 Selected period metrics,Chỉ số trong kỳ đã chọn
 Daily quantities and all-time totals,Số lượng theo ngày và lũy kế toàn thời gian
 Results by device and variant,Kết quả theo thiết bị và biến thể
@@ -465,8 +329,6 @@ Search…,Tìm giá trị…
 {0} selected,Đã chọn {0}
 No matching values,Không tìm thấy giá trị
 No data in report,Không có dữ liệu trong báo cáo
-Unable to load UQQC report filters.,Không thể tải bộ lọc báo cáo UQQC.
-Invalid UQQC report type.,Loại báo cáo UQQC không hợp lệ.
 Choose valid report dates.,Vui lòng chọn ngày báo cáo hợp lệ.
 Load more,Tải thêm
 Page {0} · Rows: {1},Trang {0} · Số dòng: {1}
@@ -474,14 +336,12 @@ Total for all matching rows,Tổng theo toàn bộ bộ lọc
 Preparing CSV…,Đang chuẩn bị CSV…
 Download CSV,Tải CSV
 Export CSV,Xuất CSV
-UQQC report is preparing historical data. Try again after the backfill finishes.,Báo cáo UQQC đang chuẩn bị dữ liệu lịch sử. Vui lòng thử lại sau khi xử lý xong.
 Invalid report filter.,Bộ lọc báo cáo không hợp lệ.
 Invalid report filters.,Các bộ lọc báo cáo không hợp lệ.
 Invalid report cursor.,Vị trí trang báo cáo không hợp lệ.
 Page size must be between 1 and 500.,Số dòng mỗi trang phải từ 1 đến 500.
 Select at most 100 values per filter.,Chọn tối đa 100 giá trị cho mỗi bộ lọc.
 Report export failed. Try again.,Xuất báo cáo thất bại. Vui lòng thử lại.
-Showing the first 500 rows. Open UQQC Report for more pages and a complete CSV export.,Đang hiển thị 500 dòng đầu. Mở Báo cáo UQQC để xem các trang tiếp theo và xuất CSV đầy đủ.
 Contract Management Only,Chỉ dùng cho Quản lý hợp đồng
 Identity,Thông tin định danh
 Brand,Nhận diện thương hiệu
@@ -526,3 +386,4 @@ Line 2,Chuyền 2
 Please select both Line 1 and Line 2.,Vui lòng chọn đầy đủ cả Chuyền 1 và Chuyền 2.
 Line 1 and Line 2 must be different production lines.,Chuyền 1 và Chuyền 2 phải khác nhau.
 Selected production lines must belong to the same Company and Factory as the Line Group.,Các chuyền được chọn phải thuộc cùng Công ty và Nhà máy với Chuyền gộp.
+QC_REPORT_FORBIDDEN,Người dùng không có vai trò được phép truy cập API báo cáo QC này

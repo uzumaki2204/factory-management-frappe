@@ -164,7 +164,7 @@ cp -a "$SCRIPT_DIR/factory_management" "$TEMP_DIR/context/factory_management"
 cp "$SCRIPT_DIR/pyproject.toml" "$TEMP_DIR/context/pyproject.toml"
 cp "$SCRIPT_DIR/installer/docker/Containerfile" "$TEMP_DIR/context/Containerfile"
 docker build --pull=false --build-arg "BASE_IMAGE=$BASE_IMAGE" -f "$TEMP_DIR/context/Containerfile" -t "$APP_IMAGE" "$TEMP_DIR/context"
-docker run --rm --entrypoint /home/frappe/frappe-bench/env/bin/python "$APP_IMAGE" -c 'import importlib; [importlib.import_module("factory_management." + module) for module in ("api_management", "quality_control", "uqqc", "factory_management", "ktg_master_data")]'
+docker run --rm --entrypoint /home/frappe/frappe-bench/env/bin/python "$APP_IMAGE" -c 'import importlib; [importlib.import_module("factory_management." + module) for module in ("api_management", "factory_management", "ktg_master_data")]'
 msg build_complete "$APP_IMAGE"
 printf '\n'
 

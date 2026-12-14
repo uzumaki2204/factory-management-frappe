@@ -8,7 +8,6 @@ import json
 
 import frappe
 
-from factory_management.api_docs import retire_inspection_event_contract_fields
 from factory_management.data_epoch import rotate
 from factory_management.device_registry import message
 from factory_management.install import ensure_schema
@@ -82,6 +81,11 @@ def _remove_field_metadata():
 
 def execute():
     """Clear the two event tables, rotate the browser epoch, and drop only retired columns."""
+    if not {"quality_control", "uqqc"}.issubset(frappe.get_installed_apps()):
+        frappe.throw(frappe._("Both inspection apps are required."))
+    from quality_control.api_docs import retire_inspection_event_contract_fields
+    from uqqc.rollup import clear_after_event_reset
+
     # Old columns provide a durable idempotency marker. A second execution must
     # not delete events recorded after this migration.
     columns = {
@@ -98,7 +102,6 @@ def execute():
 
     for doctype in RETIRED_FIELDS:
         frappe.db.delete(doctype)
-    from factory_management.uqqc.rollup import clear_after_event_reset
     clear_after_event_reset()
     rotate()
 

@@ -115,27 +115,8 @@ MASTER_TYPES = {
         field("is_active", "Active", "Check", default="1"),
         field("legacy_id", "Legacy ID", read_only=1),
     ],
-    "QC Defect": [
-        field("record_type", "Record Type", "Select", "Group\nDefect", reqd=1, default="Defect", in_list_view=1),
-        field("code", "Code", reqd=1, in_list_view=1),
-        field("title", "Title", reqd=1, in_list_view=1),
-        field("defect_group", "Parent Group", "Link", "QC Defect"),
-        field("severity", "Severity"),
-        field("is_active", "Active", "Check", default="1"),
-        field("legacy_id", "Legacy ID", read_only=1),
-    ],
-    "QC Defect Position": [
-        field("record_type", "Record Type", "Select", "Group\nPosition", reqd=1, default="Position", in_list_view=1),
-        field("code", "Code", reqd=1, in_list_view=1),
-        field("title", "Title", reqd=1, in_list_view=1),
-        field("position_group", "Parent Group", "Link", "QC Defect Position"),
-        field("is_active", "Active", "Check", default="1"),
-        field("legacy_id", "Legacy ID", read_only=1),
-    ],
 }
 
-# Shared factory masters are owned by KTG Master Data. The remaining entries
-# are QC-specific masters and stay in Quality Control.
 MASTER_TYPE_MODULES = {
     "Company": "KTG Master Data",
     "Department": "KTG Master Data",
@@ -163,8 +144,6 @@ DOCTYPE_SETTINGS = {
         "title_field": "device_name", "show_title_field_in_link": 1,
         "autoname": "", "naming_rule": "By script",
     },
-    "UQQC Defect": {"title_field": "code", "show_title_field_in_link": 1},
-    "UQQC Defect Position": {"title_field": "code", "show_title_field_in_link": 1},
     "Customer": {"autoname": "hash", "allow_rename": 1},
     "Factory": {
         "naming_rule": "By fieldname",
@@ -173,7 +152,6 @@ DOCTYPE_SETTINGS = {
     },
     "Product Color": {"naming_rule": "By fieldname", "autoname": "field:color_code", "allow_rename": 1},
     "Production Season": {"naming_rule": "By fieldname", "autoname": "field:season_code", "allow_rename": 1},
-    "QC Defect": {"naming_rule": "By fieldname", "autoname": "field:code", "allow_rename": 1},
     "ProductSize": {"naming_rule": "By fieldname", "autoname": "field:size_label", "allow_rename": 1},
     "Line Group": {"naming_rule": "By fieldname", "autoname": "field:group_code", "allow_rename": 1},
     "Market": {"naming_rule": "By fieldname", "autoname": "field:code", "allow_rename": 1},
@@ -223,36 +201,6 @@ DOCUMENTATION_TYPES = {
     ],
 }
 
-TRANSACTION_TYPES = {
-    "QC Legacy Map": [
-        field("mapping_uid", "Mapping UID", reqd=1, unique=1),
-        field("source_table", "Source Table", reqd=1, in_list_view=1),
-        field("legacy_id", "Legacy ID", reqd=1),
-        field("target_doctype", "Target DocType", reqd=1, in_list_view=1),
-        field("target_name", "Target Name", reqd=1, in_list_view=1),
-    ],
-    "QC Inspection Event": [
-        field("event_uid", "Event UID", reqd=1, unique=1),
-        field("local_event_id", "Local Event ID", reqd=1),
-        field("device", "Device", "Link", "Factory Device", reqd=1, in_list_view=1),
-        field("event_type", "Event Type", reqd=1, in_list_view=1),
-        field("product", "Product", "Link", "Product", in_list_view=1),
-        field("line", "Line", "Link", "Production Line"),
-        field("color", "Color", "Link", "Product Color"),
-        field("size", "Size", "Link", "ProductSize"),
-        field("defect", "Defect", "Link", "QC Defect"),
-        field("quantity_delta", "Quantity Delta", "Int"),
-        field("occurred_at", "Occurred At", "Datetime", reqd=1, in_list_view=1),
-        field("synced_at", "Synced At", "Datetime"),
-        field("server_date_key", "Server Date Key"),
-    ],
-    "QC Favorite": [
-        field("favorite_uid", "Favorite UID", reqd=1, unique=1),
-        field("device", "Device", "Link", "Factory Device", reqd=1, in_list_view=1),
-        field("defect", "Defect", "Link", "QC Defect", reqd=1, in_list_view=1),
-    ],
-}
-
 DEVICE_TYPES = {
     "Factory Data Epoch": [
         field("generation", "Generation", reqd=1, unique=1, in_list_view=1),
@@ -272,7 +220,7 @@ DEVICE_TYPES = {
 
 
 def ensure_module():
-    for module_name in ("Factory Management", "Quality Control", "API Management", "KTG Master Data", "UQQC"):
+    for module_name in ("Factory Management", "API Management", "KTG Master Data"):
         owner = frappe.db.get_value("Module Def", module_name, "app_name")
         if module_name == "Factory Management" and owner and owner != "factory_management":
             from factory_management.device_registry import message
@@ -474,8 +422,8 @@ def _sync_missing_list_view_fields(doctype, fields):
         doc.save(ignore_permissions=True)
 
 
-def ensure_doctype(name, fields, module="Quality Control", is_child=False, *, directory=METADATA_DIRECTORY):
-    snapshot = _load_doctype_snapshot(name, directory)
+def ensure_doctype(name, fields, module="Factory Management", is_child=False):
+    snapshot = _load_doctype_snapshot(name)
     if snapshot:
         _apply_doctype_snapshot(name, snapshot)
         return
@@ -496,20 +444,14 @@ def ensure_doctype(name, fields, module="Quality Control", is_child=False, *, di
 
 def export_doctype_metadata():
     """Export current app-managed DocType metadata for source-controlled releases."""
-    from factory_management.uqqc.provision import CATALOG_TYPES
-    from factory_management.spl_po.schema import TYPES as SPL_TYPES
     from factory_management.trim.schema import TYPES as TRIM_TYPES
 
     names = (
         *MASTER_TYPES,
         *DEVICE_TYPES,
-        *TRANSACTION_TYPES,
         "QC Knowledge Article Product", "QC Knowledge Article",
         *DOCUMENTATION_TYPES,
-        *CATALOG_TYPES,
-        *SPL_TYPES,
         *TRIM_TYPES,
-        "UQQC Inspection Event",
     )
     return export_snapshots(names, METADATA_DIRECTORY)
 
@@ -583,45 +525,8 @@ def ensure_custom_field(dt, name, label, kind="Data", options=None):
         frappe.get_doc(data).insert(ignore_permissions=True)
 
 
-QC_REPORT_INDEXES = (
-    (
-        "QC Inspection Event",
-        ["occurred_at", "device", "line", "product", "defect", "event_type", "quantity_delta"],
-        "idx_qc_occurred_report",
-    ),
-    (
-        "Line Group Assignment",
-        ["line", "is_active", "line_group"],
-        "idx_lga_line_active",
-    ),
-)
-
-
-def ensure_index(doctype, fields, name):
-    """Avoid redundant ALTER TABLE work on populated report and event tables."""
-    rows = frappe.db.sql(
-        "SELECT INDEX_NAME AS index_name, COLUMN_NAME AS column_name FROM information_schema.STATISTICS "
-        "WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = %s ORDER BY INDEX_NAME, SEQ_IN_INDEX",
-        ("tab" + doctype,), as_dict=True,
-    )
-    indexes = {}
-    for row in rows:
-        indexes.setdefault(row.index_name, []).append(row.column_name)
-    if any(columns[:len(fields)] == list(fields) for columns in indexes.values()):
-        return
-    frappe.db.add_index(doctype, fields, name)
-
-
-def ensure_qc_device_index():
-    frappe.db.add_index("QC Inspection Event", ["device"], "qc_event_device")
-
-
-def ensure_qc_favorite_device_index():
-    frappe.db.add_index("QC Favorite", ["device"], "qc_favorite_device")
-
-
-def _ensure_online_index(doctype: str, fields: list[str], index_name: str):
-    """Add a composite index idempotently, preferring online non-blocking DDL."""
+def ensure_index(doctype: str, fields: list[str], index_name: str, *, online=False):
+    """Skip covered indexes and optionally prefer non-blocking DDL on large tables."""
     table = f"tab{doctype}"
     rows = frappe.db.sql(
         "SELECT INDEX_NAME AS index_name, COLUMN_NAME AS column_name "
@@ -636,9 +541,12 @@ def _ensure_online_index(doctype: str, fields: list[str], index_name: str):
         existing.setdefault(row["index_name"], []).append(row["column_name"])
     if index_name in existing or any(cols[: len(fields)] == list(fields) for cols in existing.values()):
         return
+    if not online:
+        frappe.db.add_index(doctype, fields, index_name)
+        return
     cols = ", ".join(f"`{col}`" for col in fields)
     try:
-        # Identifiers come solely from QC_REPORT_INDEXES constants.
+        # Only for application-owned index definitions, never request parameters.
         frappe.db.sql_ddl(
             f"ALTER TABLE `{table}` ADD INDEX `{index_name}` ({cols}), ALGORITHM=INPLACE, LOCK=NONE"
         )
@@ -646,9 +554,57 @@ def _ensure_online_index(doctype: str, fields: list[str], index_name: str):
         frappe.db.add_index(doctype, fields, index_name)
 
 
-def ensure_qc_report_indexes():
-    for doctype, fields, index_name in QC_REPORT_INDEXES:
-        _ensure_online_index(doctype, fields, index_name)
+def ensure_app_metadata(directory, module, names, *, previous_module=None):
+    """Apply only the owning app's snapshots; never silently fall back to empty fields."""
+    snapshots = [_load_doctype_snapshot(name, directory) for name in names]
+    for name, snapshot in zip(names, snapshots):
+        data = snapshot and snapshot.get("doctype")
+        if not data or data.get("name") != name or data.get("module") != module or not data.get("custom"):
+            frappe.throw(frappe._("Invalid or missing snapshot for {0}").format(name))
+        current = frappe.db.get_value("DocType", name, ["module", "custom"], as_dict=True)
+        if current and (not current.custom or not current.module or current.module not in (module, previous_module)):
+            frappe.throw(frappe._("Unexpected owner for {0}: {1}").format(name, current.module))
+    _ensure_snapshot_doctype_shells(directory)
+    for name, snapshot in zip(names, snapshots):
+        _apply_doctype_snapshot(name, snapshot)
+
+
+def before_migrate():
+    from factory_management.trim.provision import ensure_role
+
+    # Abort incomplete cutovers before Frappe syncs jobs or removes orphan Desk entities.
+    apps = frappe.get_installed_apps()
+    targets = {"Quality Control": "quality_control", "SPL": "spl", "UQQC": "uqqc"}
+    owners = {module: frappe.db.get_value("Module Def", module, "app_name") for module in targets}
+    legacy = ("factory_management" in owners.values()
+              or frappe.db.get_value("DocType", "SPL Purchase Order", "module") == "Factory Management")
+    for module, app in targets.items():
+        if not legacy and app not in apps:
+            continue
+        if app not in apps or module not in frappe.get_module_list(app):
+            frappe.throw(frappe._("Incomplete factory split: install the transition apps and deploy all four releases before migrating."))
+        if owners[module] not in (app, "factory_management") or frappe.db.get_value("Module Def", module, "custom"):
+            frappe.throw(frappe._("Unexpected module owner: {0}").format(module))
+    if "uqqc" in apps and ("spl" not in apps or apps.index("spl") > apps.index("uqqc")):
+        frappe.throw(frappe._("Install SPL before UQQC."))
+    if legacy:
+        expected = Path(__file__).with_name("legacy_patches.txt").read_text(encoding="utf-8").splitlines()
+        completed = frappe.get_all("Patch Log", filters={"skipped": 0, "patch": ["in", expected]}, pluck="patch")
+        if set(expected).difference(completed):
+            frappe.throw(frappe._("Run all Factory Management 0.1.100 patches before splitting the apps."))
+        # Desk can skip a standard file if its DB timestamp is newer than the file.
+        page = frappe.db.get_value("Page", "spl-po-import", ["module", "standard"], as_dict=True)
+        if page and (page.standard != "Yes" or page.module not in ("Factory Management", "SPL")):
+            frappe.throw(frappe._("Review the existing SPL PO Import page before migration."))
+        if page and page.module == "Factory Management":
+            frappe.db.set_value("Page", "spl-po-import", "module", "SPL", update_modified=False)
+        for module, app in targets.items():
+            if owners[module] == "factory_management":
+                frappe.db.set_value("Module Def", module, "app_name", app, update_modified=False)
+            sidebar = frappe.db.get_value("Sidebar", module, ["standard", "app", "module"], as_dict=True)
+            if sidebar and sidebar.standard and sidebar.module == module and sidebar.app == "factory_management":
+                frappe.db.set_value("Sidebar", module, "app", app, update_modified=False)
+    ensure_role()
 
 
 def ensure_content_role():
@@ -663,18 +619,13 @@ def ensure_schema():
     prepare()
     _ensure_snapshot_doctype_shells()
     for name, fields in MASTER_TYPES.items():
-        ensure_doctype(name, fields, module=MASTER_TYPE_MODULES.get(name, "Quality Control"))
+        ensure_doctype(name, fields, module=MASTER_TYPE_MODULES[name])
     finalize()
     for name in ("QC Knowledge Article Product", "QC Knowledge Article"):
         _apply_doctype_snapshot(name, _load_doctype_snapshot(name))
     from factory_management.qc_knowledge import migrate_article_files
     migrate_article_files()
     ensure_device_schema()
-    for name, fields in TRANSACTION_TYPES.items():
-        ensure_doctype(name, fields, module=MASTER_TYPE_MODULES.get(name, "Quality Control"))
-    ensure_qc_device_index()
-    ensure_qc_favorite_device_index()
-    ensure_qc_report_indexes()
     for name, fields in DOCUMENTATION_TYPES.items():
         ensure_doctype(name, fields, "API Management", is_child=name == "API Documentation Endpoint Role")
     ensure_report_reader_role()
@@ -685,25 +636,8 @@ def ensure_schema():
     ensure_custom_field("Product", "production_season", "Production Season", "Link", "Production Season")
     from factory_management.api_docs import ensure_catalog
     ensure_catalog()
-    from factory_management.qc_web_page import ensure_qc_web_page, ensure_qc_web_page_permissions
-    ensure_qc_web_page_permissions()
-    ensure_qc_web_page()
-    from factory_management.uqqc.provision import ensure as ensure_uqqc
-    ensure_uqqc()
-    from factory_management.spl_po.provision import ensure as ensure_spl_po
-    ensure_spl_po()
     from factory_management.trim.provision import ensure as ensure_trim
     ensure_trim()
-    from factory_management.patches.unpin_import_spl_desktop_icon import (
-        move_factory_device_sidebar_link,
-        remove_qc_internal_dataset_report,
-        sync_sidebar_icons,
-        unpin_import_spl,
-    )
-    unpin_import_spl()
-    remove_qc_internal_dataset_report()
-    sync_sidebar_icons()
-    move_factory_device_sidebar_link()
     frappe.clear_cache()
 
 

@@ -37,9 +37,6 @@ def validate_article(doc, method=None):
 
 
 def _authorize(surface, device, product):
-    from factory_management.api import _approved_device
-    from factory_management.uqqc.access import approved_device
-
     _require(surface in ("qc", "uqqc"))
     try:
         _require(str(UUID(_identifier(device))) == device.lower())
@@ -47,9 +44,13 @@ def _authorize(surface, device, product):
         raise frappe.PermissionError from None
     _identifier(product)
     if surface == "qc":
+        _require("quality_control" in frappe.get_installed_apps())
+        from quality_control.api import _approved_device
         _approved_device(device)
         _require(frappe.db.exists("Product", {"name": product, "is_active": 1}))
         return
+    _require("uqqc" in frappe.get_installed_apps())
+    from uqqc.access import approved_device
     approved_device(device)
     # Same active variant dimensions and customer as /uqqc validVariants().
     _require(frappe.db.sql("""
@@ -295,7 +296,8 @@ def media():
     _require(args.get("scope") == "qc-media-v1" and 0 < args.get("exp", 0, type=int) - int(time()) <= TTL)
     surface = args["surface"]
     if surface == "uqqc":
-        from factory_management.uqqc.access import active_endpoint
+        _require("uqqc" in frappe.get_installed_apps())
+        from uqqc.access import active_endpoint
         active_endpoint("knowledge")
     _authorize(surface, decrypt(args["device"]), args["product"])
     row = _article(surface, args["product"], args["article"])

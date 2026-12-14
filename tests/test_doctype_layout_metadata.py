@@ -11,10 +11,7 @@ BREAKS = {"Tab Break", "Section Break", "Column Break"}
 TARGETS = set("""
 company customer department factory factory_device line_group line_group_assignment
 market product product_color product_variant production_line production_season productsize
-qc_defect qc_defect_position qc_favorite qc_inspection_event qc_legacy_map
 qc_knowledge_article qc_knowledge_article_product
-spl_import_run spl_purchase_order spl_purchase_order_item
-uqqc_defect uqqc_defect_position uqqc_inspection_event
 api_documentation_endpoint api_documentation_service
 """.split())
 
@@ -49,7 +46,7 @@ class DocTypeLayoutMetadataTests(unittest.TestCase):
                             self.assertTrue(field.get("label"))
 
     def test_lists_are_compact_and_property_setters_agree(self):
-        for name in sorted(TARGETS - {"spl_purchase_order_item", "qc_knowledge_article_product"}):
+        for name in sorted(TARGETS - {"qc_knowledge_article_product"}):
             with self.subTest(doctype=name):
                 snapshot = load(name)
                 fields = {field["fieldname"]: field for field in snapshot["doctype"]["fields"]}
@@ -68,28 +65,6 @@ class DocTypeLayoutMetadataTests(unittest.TestCase):
                     if setter.get("property") == "in_list_view":
                         field = fields[setter["field_name"]]
                         self.assertEqual(int(setter["value"]), int(bool(field.get("in_list_view"))))
-
-    def test_inspection_opens_business_fields_before_sync_identifiers(self):
-        for prefix in ("qc", "uqqc"):
-            with self.subTest(prefix=prefix):
-                fields = load(f"{prefix}_inspection_event")["doctype"]["fields"]
-                tabs = [field for field in fields if field["fieldtype"] == "Tab Break"]
-                self.assertEqual([field["label"] for field in tabs], ["Details", "Sync"])
-                split = fields.index(tabs[1])
-                business = {field["fieldname"] for field in fields[:split]}
-                technical = {field["fieldname"] for field in fields[split:]}
-                self.assertTrue({"device", "product", "occurred_at"}.issubset(business))
-                self.assertTrue({"local_event_id", "synced_at"}.issubset(technical))
-                self.assertNotIn("local_event_id", business)
-
-    def test_purchase_order_items_keep_full_width_on_first_tab(self):
-        fields = load("spl_purchase_order")["doctype"]["fields"]
-        first = fields[1:next(i for i in range(1, len(fields)) if fields[i]["fieldtype"] == "Tab Break")]
-        names = [field["fieldname"] for field in first]
-        self.assertTrue({"po_number", "customer", "status", "items"}.issubset(names))
-        section = names.index("spl_po_items_section")
-        table = names.index("items")
-        self.assertFalse(any(field["fieldtype"] == "Column Break" for field in first[section:table]))
 
     def test_layout_labels_have_vietnamese_translations(self):
         path = ROOT / "factory_management/translations/vi.csv"

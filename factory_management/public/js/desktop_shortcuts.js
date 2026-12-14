@@ -8,20 +8,6 @@
             systemManagerOnly: true,
         },
         {
-            id: "qc",
-            label: "QC",
-            logo: "/assets/factory_management/images/qc-desktop.svg",
-            href: "/desk/quality-control",
-            roles: ["QC Report Reader", "System Manager"],
-        },
-        {
-            id: "uqqc",
-            label: "UQQC",
-            logo: "/assets/factory_management/uqqc/icon.svg",
-            href: "/desk/uqqc",
-            roles: ["QC Report Reader", "UQQC Catalog Manager", "System Manager"],
-        },
-        {
             id: "api-management",
             label: "API Management",
             logo: "/assets/factory_management/images/api-management-desktop.svg",

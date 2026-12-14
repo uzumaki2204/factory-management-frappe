@@ -214,21 +214,21 @@ def _rewrite_device_filters():
             form[key] = json.dumps(rewritten, ensure_ascii=False)
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["GET", "POST"])
 @frappe.read_only()
 def get():
     _rewrite_device_filters()
     return reportview.get()
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["GET", "POST"])
 @frappe.read_only()
 def get_list():
     _rewrite_device_filters()
     return reportview.get_list()
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["GET", "POST"])
 @frappe.read_only()
 def get_count():
     _rewrite_device_filters()

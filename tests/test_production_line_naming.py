@@ -135,33 +135,6 @@ class ProductionLineNamingTests(unittest.TestCase):
             "factory_management.production_line_naming.validate_unique_line_code",
         )
 
-    def test_importer_existing_scopes_production_lines_by_company(self):
-        calls = []
-        self.frappe.db = types.SimpleNamespace(
-            get_value=lambda dt, filters, field: calls.append((dt, filters, field)) or "matched-name"
-        )
-        api_mod = types.ModuleType("factory_management.api")
-        api_mod._data = lambda v, d=None: v
-        api_mod._fail = lambda k, e=None: None
-        spec = importlib.util.spec_from_file_location(
-            "importer_under_test", ROOT / "factory_management" / "importer.py"
-        )
-        importer = importlib.util.module_from_spec(spec)
-        with patch.dict(sys.modules, {"frappe": self.frappe, "factory_management.api": api_mod}):
-            spec.loader.exec_module(importer)
-
-        result = importer._existing(
-            "Production Line",
-            "ProductionLines",
-            {"line_code": "001", "company": "KT2"},
-            "line_code",
-        )
-        self.assertEqual(result, "matched-name")
-        self.assertEqual(
-            calls,
-            [("Production Line", {"line_code": "001", "company": "KT2"}, "name")],
-        )
-
     def test_patch_drops_unique_index_and_syncs_doctype(self):
         ddl = []
         self.frappe.db = types.SimpleNamespace(

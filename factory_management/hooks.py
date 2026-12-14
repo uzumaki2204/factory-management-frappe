@@ -1,7 +1,7 @@
 app_name = "factory_management"
 app_title = "Factory Management"
 app_publisher = "Onichan"
-app_description = "Quality Control"
+app_description = "Factory master data, devices, API Management and Trim"
 app_email = ""
 app_license = "Proprietary"
 add_to_apps_screen = [{
@@ -13,14 +13,10 @@ add_to_apps_screen = [{
 }]
 
 before_install = ["factory_management.trim.provision.ensure_role", "factory_management.install.ensure_content_role"]
-before_migrate = before_install
+before_migrate = ["factory_management.install.before_migrate", "factory_management.install.ensure_content_role"]
 after_install = "factory_management.install.after_install"
 after_migrate = "factory_management.install.ensure_schema"
 after_request = ["factory_management.api_response.direct_qc_response"]
-data_import_providers = {
-    "UQQC Inspection Event": "factory_management.uqqc.import_provider.UqqcInspectionEventImportProvider",
-    "QC Inspection Event": "factory_management.quality_control.import_provider.QCInspectionEventImportProvider",
-}
 override_whitelisted_methods = {
     "frappe.desk.reportview.get": "factory_management.list_filters.get",
     "frappe.desk.reportview.get_list": "factory_management.list_filters.get_list",
@@ -28,51 +24,26 @@ override_whitelisted_methods = {
 }
 doctype_js = {
     "Data Import": "public/js/data_import_bulk_skip.js",
+    "Product": "public/js/product_variant_combinations.js",
 }
 doctype_list_js = {
     "Trim": "public/js/trim_list.js",
 }
-scheduler_events = {
-    "cron": {"* * * * *": ["factory_management.spl_po.schedule.tick",
-                                "factory_management.uqqc.report_schema.enqueue_backfill"]},
-    "daily": ["factory_management.spl_po.service.cleanup_snapshots",
-              "factory_management.trim.service.cleanup_snapshots",
-              "factory_management.uqqc.report_export.cleanup"],
-}
-update_website_context = [
-    "factory_management.qc_web_page.update_website_context",
-    "factory_management.uqqc.web_page.update_website_context",
-]
+scheduler_events = {"daily": ["factory_management.trim.service.cleanup_snapshots"]}
 has_permission = {"Web Page": "factory_management.web_page_permissions.has_permission"}
 permission_query_conditions = {"Web Page": "factory_management.web_page_permissions.query_conditions"}
 extend_doctype_class = {"File": ["factory_management.qc_knowledge.PrivateArticleFile"]}
 doc_events = {
     "QC Knowledge Article": {"validate": "factory_management.qc_knowledge.validate_article"},
-    "UQQC Inspection Event": {
-        "before_save": "factory_management.uqqc.rollup.before_save",
-        "on_update": "factory_management.uqqc.rollup.on_update",
-        "on_trash": "factory_management.uqqc.rollup.on_trash",
-    },
-    "SPL Import Settings": {"validate": "factory_management.spl_po.settings.validate"},
     "API Documentation Service": {"validate": "factory_management.api_docs.validate_service"},
     "API Documentation Endpoint": {"validate": "factory_management.api_docs.validate_endpoint"},
-    "QC Defect": {"validate": "factory_management.catalog.validate_qc_defect"},
-    "QC Defect Position": {"validate": "factory_management.catalog.validate_qc_position"},
-    "UQQC Defect": {"validate": "factory_management.catalog.validate_uqqc_defect"},
-    "UQQC Defect Position": {"validate": "factory_management.catalog.validate_uqqc_position"},
     "Factory Device": {
-        "after_rename": "factory_management.uqqc.rollup.after_rename",
         "before_naming": "factory_management.device_registry.before_naming",
         "autoname": "factory_management.device_registry.autoname",
     },
     "Production Line": {
         "validate": "factory_management.production_line_naming.validate_unique_line_code",
-        "after_rename": "factory_management.uqqc.rollup.after_rename",
     },
-    "Product": {"after_rename": "factory_management.uqqc.rollup.after_rename"},
-    "Market": {"after_rename": "factory_management.uqqc.rollup.after_rename"},
-    "Product Color": {"after_rename": "factory_management.uqqc.rollup.after_rename"},
-    "ProductSize": {"after_rename": "factory_management.uqqc.rollup.after_rename"},
     "Trim": {"before_validate": "factory_management.trim.identity.set_derived_fields"},
     "Factory": {"before_naming": "factory_management.factory_naming.before_naming"},
     "Line Group": {
@@ -92,11 +63,8 @@ app_include_js = [
     "/assets/factory_management/js/dock_url_fix_v1.js",
     "/assets/factory_management/js/desktop_shortcuts.js",
     "/assets/factory_management/js/sidebar_page_icons.js",
-    "/assets/factory_management/js/spl_import_settings.js",
 ]
 app_include_css = [
     "/assets/factory_management/css/desktop_shortcuts.css",
     "/assets/factory_management/css/import_pages.css",
-    "/assets/factory_management/css/spl_import_settings.css",
-    "/assets/factory_management/css/uqqc_report.css",
 ]

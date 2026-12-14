@@ -12,7 +12,7 @@
   "for_user": "",
   "icon": "factory",
   "sequence_id": 10,
-  "content": "[{\"id\":\"fmDevices\",\"type\":\"card\",\"data\":{\"card_name\":\"Devices & Setup\",\"col\":6}},{\"id\":\"fmSplTrim\",\"type\":\"card\",\"data\":{\"card_name\":\"SPL & Trim\",\"col\":6}}]",
+  "content": "[{\"id\":\"fmDevices\",\"type\":\"card\",\"data\":{\"card_name\":\"Devices & Setup\",\"col\":6}},{\"id\":\"fmTrim\",\"type\":\"card\",\"data\":{\"card_name\":\"Trim\",\"col\":6}}]",
   "links": [
     {
       "type": "Card Break",
@@ -33,33 +33,8 @@
     },
     {
       "type": "Card Break",
-      "label": "SPL & Trim",
-      "link_count": 7
-    },
-    {
-      "type": "Link",
-      "label": "SPL PO Import",
-      "link_type": "Page",
-      "link_to": "spl-po-import",
-      "icon": "upload"
-    },
-    {
-      "type": "Link",
-      "label": "SPL Purchase Order",
-      "link_type": "DocType",
-      "link_to": "SPL Purchase Order"
-    },
-    {
-      "type": "Link",
-      "label": "SPL Import Run",
-      "link_type": "DocType",
-      "link_to": "SPL Import Run"
-    },
-    {
-      "type": "Link",
-      "label": "SPL Import Settings",
-      "link_type": "DocType",
-      "link_to": "SPL Import Settings"
+      "label": "Trim",
+      "link_count": 3
     },
     {
       "type": "Link",

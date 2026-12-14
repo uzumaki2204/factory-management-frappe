@@ -1,6 +1,6 @@
 {
   "doctype": {
-    "doctype": "DocType", "name": "QC Knowledge Article", "module": "Quality Control",
+    "doctype": "DocType", "name": "QC Knowledge Article", "module": "Factory Management",
     "custom": 1, "autoname": "hash", "istable": 0, "track_changes": 1,
     "title_field": "title", "show_title_field_in_link": 1, "show_preview_popup": 1,
     "make_attachments_public": 0, "protect_attached_files": 1,
