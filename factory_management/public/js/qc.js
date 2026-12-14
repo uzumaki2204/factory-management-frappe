@@ -286,8 +286,16 @@
     if (typeof event.composedPath === 'function') return event.composedPath().includes(button);
     return event.target instanceof Node && button.contains(event.target);
   }
+  function repromoteOpenDialogs() {
+    if (!document.fullscreenElement || !document.querySelectorAll) return;
+    document.querySelectorAll('dialog[open]').forEach(dialog => {
+      dialog.close();
+      dialog.showModal();
+    });
+    fitPageLock();
+  }
   function autoEnterFullscreen(event) {
-    if (!state.pageUnlocked || !event?.isTrusted || isFullscreenButtonEvent(event) || document.hidden || autoFullscreenActivated || autoFullscreenPending) return;
+    if (!state.pageUnlocked || !event?.isTrusted || isFullscreenButtonEvent(event) || document.hidden || autoFullscreenActivated || autoFullscreenPending || document.querySelector?.('dialog[open]')) return;
     if (document.fullscreenElement) {
       autoFullscreenActivated = true;
       return;
@@ -1362,13 +1370,12 @@
       renderPickers();
     });
     $('fullscreen').addEventListener('click', toggleFullscreen);
-    document.addEventListener('pointerup', autoEnterFullscreen, {capture: true, passive: true});
-    document.addEventListener('click', autoEnterFullscreen, {capture: true, passive: true});
-    document.addEventListener('fullscreenchange', renderToolbar);
+    document.addEventListener('click', autoEnterFullscreen, {passive: true});
+    document.addEventListener('fullscreenchange', () => { renderToolbar(); repromoteOpenDialogs(); });
     document.querySelectorAll('[data-close]').forEach(button =>
       button.addEventListener('click', () => $(button.dataset.close).close()));
     $('close-device').addEventListener('click', closeDevice);
-    $('device-dialog').addEventListener('close', stopCamera);
+    $('device-dialog').addEventListener('close', () => { if (!$('device-dialog').open) stopCamera(); });
     $('register').addEventListener('click', register);
     $('clear-device-cache').addEventListener('click', clearDeviceCache);
     $('check').addEventListener('click', () => check());

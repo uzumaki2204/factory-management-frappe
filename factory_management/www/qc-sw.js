@@ -1,4 +1,4 @@
-const CACHE = 'factory-qc-v63';
+const CACHE = 'factory-qc-v64';
 const QC_SCRIPT_PATH = '/assets/factory_management/js/qc.js';
 const SHELL = ['/assets/factory_management/js/qc-i18n.json?v=47', '/assets/factory_management/css/qc-layout.css?v=13', '/assets/factory_management/images/qc-logo.png', '/assets/factory_management/manifest.json',
   '/assets/factory_management/js/qc-knowledge.js?v=1', '/assets/factory_management/css/qc-knowledge.css?v=1'];

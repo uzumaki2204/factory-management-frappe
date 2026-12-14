@@ -13,7 +13,7 @@ const clientUrl = clientMatch[1];
 const clientVersion = clientMatch[2];
 const layoutUrl = pageHead.match(/href="([^"]*\/qc-layout\.css\?v=\d+)"/)[1];
 const cacheName = source.match(/const CACHE = '([^']+)'/)[1];
-const oldCacheName = 'factory-qc-v61';
+const oldCacheName = 'factory-qc-v63';
 assert.notEqual(cacheName, oldCacheName);
 
 class MockResponse {

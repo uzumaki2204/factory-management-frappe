@@ -201,6 +201,44 @@ test('QC opens the lock without window focus and fits above the tablet keyboard'
     context.autoEnterFullscreen({ isTrusted: true });
 });
 
+test('QC defers auto fullscreen while a modal dialog is open and keeps dialogs above fullscreen', () => {
+    let requests = 0;
+    const calls = [];
+    const productDialog = {
+        open: true,
+        close() { this.open = false; calls.push('close'); },
+        showModal() { this.open = true; calls.push('showModal'); }
+    };
+    const context = {
+        state: { pageUnlocked: true },
+        autoFullscreenActivated: false,
+        autoFullscreenPending: false,
+        isFullscreenButtonEvent: () => false,
+        fitPageLock() { calls.push('fitPageLock'); },
+        document: {
+            hidden: false,
+            fullscreenElement: null,
+            documentElement: { requestFullscreen() { requests++; return Promise.resolve(); } },
+            querySelector: selector => selector === 'dialog[open]' ? (productDialog.open ? productDialog : null) : null,
+            querySelectorAll: selector => selector === 'dialog[open]' && productDialog.open ? [productDialog] : []
+        }
+    };
+    vm.runInNewContext([
+        productionFunction('repromoteOpenDialogs'),
+        productionFunction('autoEnterFullscreen')
+    ].join('\n'), context);
+    context.autoEnterFullscreen({ isTrusted: true });
+    assert.equal(requests, 0);
+    context.document.fullscreenElement = context.document.documentElement;
+    context.repromoteOpenDialogs();
+    assert.equal(productDialog.open, true);
+    assert.deepEqual(calls, ['close', 'showModal', 'fitPageLock']);
+    productDialog.open = false;
+    context.document.fullscreenElement = null;
+    context.autoEnterFullscreen({ isTrusted: true });
+    assert.equal(requests, 1);
+});
+
 test('QC takes a PIN while startup requests are pending but stays locked until ready', async () => {
     let finishLanguage, finishEpoch, reloaded = false;
     const input = { value: 'wrong', select() {} };
