@@ -3,6 +3,8 @@
 import frappe
 import time
 
+from factory_management.install import ensure_index
+
 from factory_management.uqqc.rollup import COUNTERS, DAILY, DIMENSIONS, EVENT, LIFETIME
 
 
@@ -72,21 +74,6 @@ def retry_backfill():
 def require_ready():
     if frappe.db.get_value(STATE, "current", "status") != "Ready":
         frappe.throw(frappe._("UQQC report is preparing historical data. Try again after the backfill finishes."))
-
-
-def ensure_index(doctype, fields, name):
-    """Avoid redundant ALTER TABLE work on populated report and event tables."""
-    rows = frappe.db.sql(
-        "SELECT INDEX_NAME AS index_name, COLUMN_NAME AS column_name FROM information_schema.STATISTICS "
-        "WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = %s ORDER BY INDEX_NAME, SEQ_IN_INDEX",
-        ("tab" + doctype,), as_dict=True,
-    )
-    indexes = {}
-    for row in rows:
-        indexes.setdefault(row.index_name, []).append(row.column_name)
-    if any(columns[:len(fields)] == list(fields) for columns in indexes.values()):
-        return
-    frappe.db.add_index(doctype, fields, name)
 
 
 def _field(name, kind="Data", **extra):

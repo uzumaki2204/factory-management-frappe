@@ -6,12 +6,10 @@ from dataclasses import dataclass, replace
 from datetime import date, datetime, time, timedelta, timezone, tzinfo
 from uuid import UUID
 
+from factory_management.sqlserver import ReportSourceError
+
 
 class ReportInputError(ValueError):
-    pass
-
-
-class ReportSourceError(RuntimeError):
     pass
 
 

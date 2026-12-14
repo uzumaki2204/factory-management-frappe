@@ -111,7 +111,7 @@ def ensure_schema():
         _field("occurred_at", "Datetime", reqd=1, in_list_view=1),
         _field("synced_at", "Datetime", reqd=1),
     ], module="UQQC")
-    from factory_management.uqqc.report_schema import ensure_index
+    from factory_management.install import ensure_index
     ensure_index("UQQC Inspection Event", ["device", "occurred_at"], "uqqc_device_occurred")
     ensure_index("UQQC Inspection Event", ["occurred_at"], "uqqc_occurred_at")
     ensure_index("UQQC Inspection Event", ["occurred_at", "name"], "uqqc_occurred_name")

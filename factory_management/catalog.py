@@ -2,7 +2,7 @@
 
 import frappe
 
-from factory_management.uqqc.i18n import text
+from factory_management.device_registry import message as text
 
 
 def _validate(doc, group_type, item_type, parent_field):

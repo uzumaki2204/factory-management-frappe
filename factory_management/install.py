@@ -305,8 +305,8 @@ def _clean_metadata_value(value, child=False):
     return value
 
 
-def _load_doctype_snapshot(name):
-    path = METADATA_DIRECTORY / _metadata_filename(name)
+def _load_doctype_snapshot(name, directory=METADATA_DIRECTORY):
+    path = directory / _metadata_filename(name)
     if not path.is_file():
         return None
     return json.loads(path.read_text(encoding="utf-8"))
@@ -339,7 +339,7 @@ def _doctype_definition(name, fields, module, is_child):
     return data
 
 
-def _ensure_snapshot_doctype_shells():
+def _ensure_snapshot_doctype_shells(directory=METADATA_DIRECTORY):
     """Create empty app-owned DocTypes before syncing fields and custom fields.
 
     Metadata snapshots can contain Link fields whose target DocType appears later
@@ -347,7 +347,7 @@ def _ensure_snapshot_doctype_shells():
     validates those targets immediately, so make every snapshot-backed DocType
     available first, then let the normal schema pass apply its complete metadata.
     """
-    for path in sorted(METADATA_DIRECTORY.glob("*.json")):
+    for path in sorted(directory.glob("*.json")):
         snapshot = json.loads(path.read_text(encoding="utf-8"))
         data = snapshot.get("doctype") or {}
         name = data.get("name")
@@ -474,8 +474,8 @@ def _sync_missing_list_view_fields(doctype, fields):
         doc.save(ignore_permissions=True)
 
 
-def ensure_doctype(name, fields, module="Quality Control", is_child=False):
-    snapshot = _load_doctype_snapshot(name)
+def ensure_doctype(name, fields, module="Quality Control", is_child=False, *, directory=METADATA_DIRECTORY):
+    snapshot = _load_doctype_snapshot(name, directory)
     if snapshot:
         _apply_doctype_snapshot(name, snapshot)
         return
@@ -511,7 +511,11 @@ def export_doctype_metadata():
         *TRIM_TYPES,
         "UQQC Inspection Event",
     )
-    METADATA_DIRECTORY.mkdir(parents=True, exist_ok=True)
+    return export_snapshots(names, METADATA_DIRECTORY)
+
+
+def export_snapshots(names, directory):
+    directory.mkdir(parents=True, exist_ok=True)
     exported = []
     for name in names:
         if not frappe.db.exists("DocType", name):
@@ -548,7 +552,7 @@ def export_doctype_metadata():
             for role_name in sorted(role_names)
             if frappe.db.exists("Role", role_name)
         ]
-        path = METADATA_DIRECTORY / _metadata_filename(name)
+        path = directory / _metadata_filename(name)
         path.write_text(json.dumps(snapshot, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         exported.append(path.name)
     return exported
@@ -591,6 +595,21 @@ QC_REPORT_INDEXES = (
         "idx_lga_line_active",
     ),
 )
+
+
+def ensure_index(doctype, fields, name):
+    """Avoid redundant ALTER TABLE work on populated report and event tables."""
+    rows = frappe.db.sql(
+        "SELECT INDEX_NAME AS index_name, COLUMN_NAME AS column_name FROM information_schema.STATISTICS "
+        "WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = %s ORDER BY INDEX_NAME, SEQ_IN_INDEX",
+        ("tab" + doctype,), as_dict=True,
+    )
+    indexes = {}
+    for row in rows:
+        indexes.setdefault(row.index_name, []).append(row.column_name)
+    if any(columns[:len(fields)] == list(fields) for columns in indexes.values()):
+        return
+    frappe.db.add_index(doctype, fields, name)
 
 
 def ensure_qc_device_index():

@@ -36,7 +36,18 @@
     "error.factory_key_schema_missing": "Không thể tạo cột khóa định danh cho DocType {doctype}; quá trình đổi tên Factory đã dừng an toàn.",
     "error.device_id_name_mismatch": "ID của thiết bị {device} không hợp lệ hoặc không khớp với Device ID cũ; đã dừng migration để giữ nguyên liên kết.",
     "error.device_id_invalid": "ID thiết bị phải là UUID hợp lệ ở dạng chuẩn.",
-    "error.device_client_referenced": "Factory Device Client vẫn được trường hoặc Server Script khác tham chiếu; đã dừng migration."
+    "error.device_client_referenced": "Factory Device Client vẫn được trường hoặc Server Script khác tham chiếu; đã dừng migration.",
+    "catalog.missing_group": "Không thể chuyển danh mục: {doctype} {record} tham chiếu nhóm {group} không tồn tại.",
+    "catalog.missing_history": "Không thể chuyển danh mục: sự kiện UQQC {event} tham chiếu bản ghi {reference} không tồn tại trong danh mục UQQC.",
+    "catalog.event_link_conflict": "Không thể chuyển danh mục: trường {field} của sự kiện UQQC có liên kết không được hỗ trợ.",
+    "catalog.group_cannot_have_parent": "Bản ghi nhóm không được liên kết đến nhóm cha.",
+    "catalog.invalid_record_type": "Loại bản ghi danh mục không hợp lệ.",
+    "catalog.parent_required": "Hãy chọn nhóm cha cho bản ghi lỗi hoặc vị trí.",
+    "catalog.parent_must_be_group": "Bản ghi cha phải là một nhóm.",
+    "catalog.merge_missing_group": "{doctype}: bản ghi {record} tham chiếu đến nhóm không tồn tại: {group}.",
+    "catalog.merge_custom_field_conflict": "Không thể gộp trường tùy chỉnh {field} từ {source} vào {target} vì cấu hình trường bị trùng nhưng khác nhau.",
+    "catalog.merge_property_conflict": "Không thể gộp cài đặt trường {field} từ {source} vào {target} vì giá trị cài đặt bị xung đột.",
+    "catalog.merge_report_script": "Server Script QC Inspection Summary tùy chỉnh vẫn tham chiếu đến DocType QC Defect Group. Hãy cập nhật truy vấn này trước khi chạy migrate."
   },
   "en": {
     "error.standard_doctype_missing": "Standard DocType {doctype} was not found; install the Frappe app that provides it before syncing.",
@@ -75,6 +86,17 @@
     "error.factory_key_schema_missing": "Could not create the identity key column for DocType {doctype}; the Factory rename migration stopped safely.",
     "error.device_id_name_mismatch": "Device {device} has an invalid record ID or it differs from the legacy Device ID; migration stopped to preserve links.",
     "error.device_id_invalid": "Device ID must be a canonical UUID.",
-    "error.device_client_referenced": "Factory Device Client is still referenced by a field or Server Script; migration stopped."
+    "error.device_client_referenced": "Factory Device Client is still referenced by a field or Server Script; migration stopped.",
+    "catalog.missing_group": "Cannot migrate catalog: {doctype} {record} references missing group {group}.",
+    "catalog.missing_history": "Cannot migrate catalog: UQQC event {event} references {reference}, which is missing from the UQQC catalog.",
+    "catalog.event_link_conflict": "Cannot migrate catalog: UQQC event field {field} has an unsupported link.",
+    "catalog.group_cannot_have_parent": "A group record cannot have a parent group.",
+    "catalog.invalid_record_type": "The catalog record type is invalid.",
+    "catalog.parent_required": "Select a parent group for each defect or position record.",
+    "catalog.parent_must_be_group": "The parent record must be a group.",
+    "catalog.merge_missing_group": "{doctype}: record {record} refers to a missing group: {group}.",
+    "catalog.merge_custom_field_conflict": "Cannot merge custom field {field} from {source} into {target} because the target has a different field definition.",
+    "catalog.merge_property_conflict": "Cannot merge the property setter for {field} from {source} into {target} because the target value conflicts.",
+    "catalog.merge_report_script": "The customized QC Inspection Summary Server Script still references QC Defect Group. Update that query before running migrate."
   }
 }

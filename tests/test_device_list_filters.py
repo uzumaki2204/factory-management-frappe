@@ -11,7 +11,7 @@ from unittest.mock import patch
 
 
 ROOT = Path(__file__).parents[1]
-MODULE_PATH = ROOT / "factory_management/uqqc/list_filters.py"
+MODULE_PATH = ROOT / "factory_management/list_filters.py"
 
 
 def load_module():
