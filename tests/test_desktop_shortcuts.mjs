@@ -58,3 +58,14 @@ test("places unknown app tiles after the 14 configured apps in original order", 
         ["Factory Management", "Framework", "Custom Z", "Custom A"],
     );
 });
+
+test("hides redundant UQQC, UQQC Report, QC, and Import SPL pins without hiding canonical app tiles", () => {
+    assert.equal(desk.isRedundantDesktopPin({ href: "/desk/uqqc", title: "UQQC" }), true);
+    assert.equal(desk.isRedundantDesktopPin({ href: "/desk/uqqc-report", title: "UQQC Report" }), true);
+    assert.equal(desk.isRedundantDesktopPin({ href: "/qc", title: "QC" }), true);
+    assert.equal(desk.isRedundantDesktopPin({ href: "/desk/spl-po-import", title: "Import SPL" }), true);
+
+    assert.equal(desk.isRedundantDesktopPin({ href: "/desk/uqqc", title: "UQ Quality Control" }), false);
+    assert.equal(desk.isRedundantDesktopPin({ href: "/desk/quality-control", title: "Quality Control" }), false);
+    assert.equal(desk.isRedundantDesktopPin({ href: "/desk/quality-control", title: "QC" }), false);
+});

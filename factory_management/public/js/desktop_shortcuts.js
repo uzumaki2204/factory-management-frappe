@@ -156,11 +156,22 @@
         };
     }
 
+    function isRedundantDesktopPin({ href = "", title = "" }) {
+        const route = normalizeRoute(href);
+        const rawTitle = String(title || "").trim();
+        if (href.includes("spl-po-import") || rawTitle === "Import SPL") return true;
+        if (href.includes("uqqc-report") || rawTitle === "UQQC Report") return true;
+        if (rawTitle === "UQQC") return true;
+        // Canonical Quality Control tile (/desk/quality-control) is relabeled to "QC" by applyLabelsAndOrder.
+        if (rawTitle === "QC" && route !== "/desk/quality-control") return true;
+        return false;
+    }
+
     function hideRedundantSplPin(grid) {
         for (const item of grid.querySelectorAll(".desktop-icon, a")) {
             const href = item.getAttribute("href") || item.querySelector("a")?.getAttribute("href") || "";
             const title = (item.textContent || "").trim();
-            if (href.includes("spl-po-import") || title === "Import SPL" || title === "UQQC Report") {
+            if (isRedundantDesktopPin({ href, title })) {
                 const tile = item.closest(".desktop-icon") || item;
                 if (!tile.dataset.factoryShortcut && tile.style.display !== "none") {
                     tile.style.display = "none";
@@ -302,6 +313,7 @@
             shortcuts,
             resolveTileRule,
             computeSortedTiles,
+            isRedundantDesktopPin,
         };
     }
 })();

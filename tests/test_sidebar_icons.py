@@ -196,5 +196,36 @@ class UnpinImportSplAndSidebarIconsTests(unittest.TestCase):
                         self.assertNotIn(entry.get("icon"), invalid_icons, f"Invalid icon in {path}: {entry}")
 
 
+    def test_unpin_uqqc_and_qc_desktop_icons(self):
+        deleted = []
+        frappe_stub = types.ModuleType("frappe")
+        frappe_stub.utils = types.ModuleType("frappe.utils")
+        frappe_stub.db = types.SimpleNamespace(exists=lambda dt, name=None: dt == "DocType" and name == "Desktop Icon")
+        frappe_stub.get_all = lambda dt, fields=None, limit_page_length=None: [
+            {"name": "UQQC", "label": "UQQC", "link_to": "UQQC"},
+            {"name": "UQQC Report", "label": "UQQC Report", "link_to": "uqqc-report"},
+            {"name": "QC", "label": "QC", "link_to": "qc"},
+            {"name": "UQ Quality Control", "label": "UQ Quality Control", "link_to": "UQQC"},
+            {"name": "Quality Control", "label": "Quality Control", "link_to": "Quality Control"},
+        ]
+        frappe_stub.delete_doc = lambda dt, name, **kw: deleted.append((dt, name))
+        frappe_stub.clear_cache = lambda: None
+
+        mod = _load_module(
+            "unpin_uqqc_qc_under_test",
+            "factory_management/patches/unpin_uqqc_and_qc_desktop_icons.py",
+            frappe_stub,
+        )
+        mod.execute()
+        self.assertEqual(
+            deleted,
+            [
+                ("Desktop Icon", "UQQC"),
+                ("Desktop Icon", "UQQC Report"),
+                ("Desktop Icon", "QC"),
+            ],
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
