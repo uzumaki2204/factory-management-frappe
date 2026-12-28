@@ -1,10 +1,24 @@
 # Factory Management cho Frappe
 
+## Flow Agent
+
+App đăng ký Agent site-managed **Trợ lý Kim Thành Group** khi Frappe Flow đã cài. Agent tạo mới mặc định tắt, không public và dùng vai trò `System Manager`. Khi migration lại, app đồng bộ mô tả, hướng dẫn từ `factory_management/flow_agent/instructions.md` và giữ nguyên trạng thái bật/tắt cũng như các tool đọc mà quản trị viên đã gắn thêm.
+
+Các tool chỉ đọc của app (`factory_context`, `factory_search`, `factory_get_record`, `factory_list_doctypes`) kiểm tra quyền Frappe hiện hành và trả kèm đường dẫn bản ghi `/desk/...`.
+
+Sau migration, quản trị viên có thể kiểm tra cấu hình bằng:
+
+```text
+pilot frappe --site SITE execute factory_management.flow_agent.setup.verify
+```
+
+Bật Agent trong Desk sau khi kiểm tra tool và quyền. Không thêm Knowledge Base hoặc Skill dùng chung nếu chưa rà soát dữ liệu được chia sẻ.
+
 `factory_management` quản lý KTG Master Data, Factory Device, Data Epoch, API Management và Trim. Ba app nghiệp vụ dùng chung site và database.
 
 | Repo trong `uzumaki2204` | App | Phiên bản sau tách | Cài trước |
 |---|---|---|---|
-| `factory-management-frappe` | `factory_management` | `0.1.101` | Frappe `>=16.53.0,<17` |
+| `factory-management-frappe` | `factory_management` | `0.1.102` | Frappe `>=16.53.0,<17` |
 | `quality-control-frappe` | `quality_control` | `0.1.0` | `factory_management` |
 | `spl-frappe` | `spl` | `0.1.0` | `factory_management` |
 | `uqqc-frappe` | `uqqc` | `0.1.0` | `factory_management`, `spl` |
