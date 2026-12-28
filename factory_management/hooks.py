@@ -15,7 +15,10 @@ add_to_apps_screen = [{
 before_install = ["factory_management.trim.provision.ensure_role", "factory_management.install.ensure_content_role"]
 before_migrate = ["factory_management.install.before_migrate", "factory_management.install.ensure_content_role"]
 after_install = "factory_management.install.after_install"
-after_migrate = "factory_management.install.ensure_schema"
+after_migrate = [
+    "factory_management.install.ensure_schema",
+    "factory_management.flow_agent.setup.after_migrate",
+]
 after_request = ["factory_management.api_response.direct_qc_response"]
 override_whitelisted_methods = {
     "frappe.desk.reportview.get": "factory_management.list_filters.get",
@@ -29,6 +32,13 @@ doctype_js = {
 doctype_list_js = {
     "Trim": "public/js/trim_list.js",
 }
+flow_tools = [
+    "factory_management.flow_agent.tools.factory_context",
+    "factory_management.flow_agent.tools.factory_search",
+    "factory_management.flow_agent.tools.factory_get_record",
+    "factory_management.flow_agent.tools.factory_list_doctypes",
+]
+
 scheduler_events = {"daily": ["factory_management.trim.service.cleanup_snapshots"]}
 has_permission = {"Web Page": "factory_management.web_page_permissions.has_permission"}
 permission_query_conditions = {"Web Page": "factory_management.web_page_permissions.query_conditions"}
