@@ -93,7 +93,7 @@ def _ensure_agent():
         agent = frappe.get_doc(
             {
                 "doctype": "Flow Agent",
-                "name": AGENT_NAME,
+                "title": AGENT_NAME,
                 "description": AGENT_DESCRIPTION,
                 "enabled": 0,
                 "public": 0,

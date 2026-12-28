@@ -164,6 +164,7 @@ class FlowAgentSetupTests(unittest.TestCase):
 
         class AgentDoc:
             name = self.constants.AGENT_NAME
+            title = self.constants.AGENT_NAME
             is_system_generated = 0
             description = "old"
             enabled = 1
