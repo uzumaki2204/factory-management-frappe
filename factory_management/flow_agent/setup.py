@@ -13,6 +13,11 @@ def after_migrate() -> None:
     if not frappe.db.exists("DocType", "Flow Agent"):
         return
     _ensure_tools()
+    if not _get_model():
+        frappe.logger("factory_management").warning(
+            "Skipping Flow Agent setup because no enabled Flow Model exists."
+        )
+        return
     _ensure_agent()
 
 
@@ -23,6 +28,8 @@ def configure() -> dict[str, object]:
         frappe.throw(_("Frappe Flow is not installed."))
     _ensure_tools()
     agent = _ensure_agent()
+    if not agent:
+        frappe.throw(_("Create an enabled Flow Model before configuring this Agent."))
     return {"agent": agent.name, "enabled": bool(agent.enabled), "status": "configured"}
 
 
@@ -76,6 +83,15 @@ def _ensure_tools() -> None:
         ).insert(ignore_permissions=True)
 
 
+def _get_model() -> str | None:
+    return frappe.db.get_value(
+        "Flow Model",
+        {"enabled": 1},
+        "name",
+        order_by="modified desc",
+    )
+
+
 def _initial_tools() -> list[str]:
     tools = list(FLOW_TOOL_NAMES)
     for name in BUILTIN_READ_TOOLS:
@@ -94,6 +110,7 @@ def _ensure_agent():
             {
                 "doctype": "Flow Agent",
                 "title": AGENT_NAME,
+                "model": _get_model(),
                 "description": AGENT_DESCRIPTION,
                 "enabled": 0,
                 "public": 0,

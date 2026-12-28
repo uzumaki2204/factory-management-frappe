@@ -186,7 +186,9 @@ class FlowAgentSetupTests(unittest.TestCase):
                 or (dt == "Flow Agent" and name == self.constants.AGENT_NAME)
                 or dt == "Flow Tool"
             ),
+            get_value=lambda *args, **kwargs: "Gemini Helium High",
         )
+        self.frappe.logger = lambda _name: types.SimpleNamespace(warning=lambda _message: None)
         self.frappe.get_doc = lambda dt, name=None: agent if dt == "Flow Agent" else types.SimpleNamespace(
             import_path=f"factory_management.flow_agent.tools.{name.split('/', 1)[1]}",
             type="Imported",
