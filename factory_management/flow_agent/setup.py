@@ -100,14 +100,21 @@ def _get_model() -> str | None:
 
 def _initial_tools() -> list[str]:
     tools = list(FLOW_TOOL_NAMES)
-    for name in (*BUILTIN_READ_TOOLS, *OPTIONAL_REPORT_TOOLS):
+    for name in (*BUILTIN_READ_TOOLS, *_available_report_tools()):
         if frappe.db.exists("Flow Tool", name) and name not in tools:
             tools.append(name)
     return tools
 
 
 def _available_report_tools() -> list[str]:
-    return [name for name in OPTIONAL_REPORT_TOOLS if frappe.db.exists("Flow Tool", name)]
+    installed_apps = set(frappe.get_installed_apps())
+    return [
+        name
+        for app, names in OPTIONAL_REPORT_TOOLS.items()
+        if app in installed_apps
+        for name in names
+        if frappe.db.exists("Flow Tool", name)
+    ]
 
 
 def _ensure_agent():

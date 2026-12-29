@@ -188,6 +188,7 @@ class FlowAgentSetupTests(unittest.TestCase):
             ),
             get_value=lambda *args, **kwargs: "Gemini Helium High",
         )
+        self.frappe.get_installed_apps = lambda: ["factory_management", "quality_control", "uqqc"]
         self.frappe.logger = lambda _name: types.SimpleNamespace(warning=lambda _message: None)
         self.frappe.get_doc = lambda dt, name=None: agent if dt == "Flow Agent" else types.SimpleNamespace(
             import_path=f"factory_management.flow_agent.tools.{name.split('/', 1)[1]}",
@@ -203,8 +204,9 @@ class FlowAgentSetupTests(unittest.TestCase):
         self.assertIn("frappe/read_records", tool_names)
         for name in self.constants.FLOW_TOOL_NAMES:
             self.assertIn(name, tool_names)
-        for name in self.constants.OPTIONAL_REPORT_TOOLS:
-            self.assertIn(name, tool_names)
+        for names in self.constants.OPTIONAL_REPORT_TOOLS.values():
+            for name in names:
+                self.assertIn(name, tool_names)
 
 
 if __name__ == "__main__":
