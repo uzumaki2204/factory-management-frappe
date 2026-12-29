@@ -4,7 +4,7 @@
 
 App đăng ký Agent site-managed **Trợ lý Kim Thành Group** khi Frappe Flow đã cài. Agent tạo mới mặc định tắt, không public và dùng vai trò `System Manager`. Khi migration lại, app đồng bộ mô tả, hướng dẫn từ `factory_management/flow_agent/instructions.md` và giữ nguyên trạng thái bật/tắt cũng như các tool đọc mà quản trị viên đã gắn thêm.
 
-Các tool chỉ đọc của app (`factory_context`, `factory_search`, `factory_get_record`, `factory_list_doctypes`) kiểm tra quyền Frappe hiện hành và trả kèm đường dẫn bản ghi `/desk/...`.
+Các tool chỉ đọc của app (`factory_context`, `factory_search`, `factory_get_record`, `factory_list_doctypes`) kiểm tra quyền Frappe hiện hành và trả kèm đường dẫn bản ghi `/desk/...`. Nếu `quality_control` hoặc `uqqc` đã cài, Agent tự gắn các Flow Tool báo cáo tương ứng khi chúng đã được đăng ký: `quality_control/read_qc_report`, `uqqc/read_uqqc_report` và `uqqc/find_uqqc_report_filters`. Các tool tùy chọn này không tạo dependency giữa app và không làm migrate thất bại nếu app báo cáo chưa cài. Chúng dùng quyền của User đang chat.
 
 Sau migration, quản trị viên có thể kiểm tra cấu hình bằng:
 

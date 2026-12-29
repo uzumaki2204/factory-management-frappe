@@ -18,6 +18,12 @@ BUILTIN_READ_TOOLS = (
     "frappe/read_records",
 )
 
+OPTIONAL_REPORT_TOOLS = (
+    "quality_control/read_qc_report",
+    "uqqc/read_uqqc_report",
+    "uqqc/find_uqqc_report_filters",
+)
+
 DOCTYPE_FIELDS: dict[str, tuple[str, ...]] = {
     "Company": ("company_name", "company_code", "short_name", "active"),
     "Factory": ("factory_name", "factory_code", "factory_key", "company", "is_active"),

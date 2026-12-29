@@ -5,7 +5,13 @@ from pathlib import Path
 import frappe
 from frappe import _
 
-from .constants import AGENT_DESCRIPTION, AGENT_NAME, BUILTIN_READ_TOOLS, FLOW_TOOL_NAMES
+from .constants import (
+    AGENT_DESCRIPTION,
+    AGENT_NAME,
+    BUILTIN_READ_TOOLS,
+    FLOW_TOOL_NAMES,
+    OPTIONAL_REPORT_TOOLS,
+)
 
 
 def after_migrate() -> None:
@@ -94,10 +100,14 @@ def _get_model() -> str | None:
 
 def _initial_tools() -> list[str]:
     tools = list(FLOW_TOOL_NAMES)
-    for name in BUILTIN_READ_TOOLS:
+    for name in (*BUILTIN_READ_TOOLS, *OPTIONAL_REPORT_TOOLS):
         if frappe.db.exists("Flow Tool", name) and name not in tools:
             tools.append(name)
     return tools
+
+
+def _available_report_tools() -> list[str]:
+    return [name for name in OPTIONAL_REPORT_TOOLS if frappe.db.exists("Flow Tool", name)]
 
 
 def _ensure_agent():
@@ -134,7 +144,11 @@ def _ensure_agent():
         changed = True
 
     existing_tools = [row.tool for row in agent.tools]
-    desired_tools = list(dict.fromkeys([*existing_tools, *FLOW_TOOL_NAMES]))
+    desired_tools = list(dict.fromkeys([
+        *existing_tools,
+        *FLOW_TOOL_NAMES,
+        *_available_report_tools(),
+    ]))
     if existing_tools != desired_tools:
         agent.set("tools", [{"tool": name} for name in desired_tools])
         changed = True

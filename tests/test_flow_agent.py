@@ -203,6 +203,8 @@ class FlowAgentSetupTests(unittest.TestCase):
         self.assertIn("frappe/read_records", tool_names)
         for name in self.constants.FLOW_TOOL_NAMES:
             self.assertIn(name, tool_names)
+        for name in self.constants.OPTIONAL_REPORT_TOOLS:
+            self.assertIn(name, tool_names)
 
 
 if __name__ == "__main__":
