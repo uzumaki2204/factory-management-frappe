@@ -173,14 +173,21 @@ def _is_scalar(value: Any) -> bool:
     return isinstance(value, (int, float, bool))
 
 
+def _meta_has_field(meta: Any, field: str) -> bool:
+    has_field = getattr(meta, "has_field", None)
+    if callable(has_field):
+        return bool(has_field(field))
+    return False
+
+
 def _allowed_fields(doctype: str) -> list[str]:
     meta = frappe.get_meta(doctype)
     fields = ["name"]
     for field in DOCTYPE_FIELDS.get(doctype, ()):
-        if field in meta and field not in fields:
+        if _meta_has_field(meta, field) and field not in fields:
             fields.append(field)
     for field in meta.get_search_fields()[:6]:
-        if field in meta and field not in fields:
+        if _meta_has_field(meta, field) and field not in fields:
             fields.append(field)
     return fields
 

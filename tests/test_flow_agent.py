@@ -71,7 +71,7 @@ class FlowAgentToolTests(unittest.TestCase):
             def get_search_fields(self):
                 return []
 
-            def __contains__(self, field):
+            def has_field(self, field):
                 return field in self._fields
 
         self.frappe.get_meta = lambda doctype: Meta(
